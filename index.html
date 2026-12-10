@@ -1,10 +1,39 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>DOOM: REBORN</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090c;color:#eee;font-family:Consolas,monospace}#game{display:block;width:100vw;height:100vh;image-rendering:pixelated;cursor:crosshair}#hud{position:fixed;left:0;right:0;bottom:0;min-height:84px;background:linear-gradient(transparent,#08090cee 24%);display:flex;align-items:end;justify-content:space-around;padding:24px 10px 12px;pointer-events:none;text-shadow:2px 2px #000;font-weight:bold} .stat{font-size:clamp(13px,2vw,19px);color:#ddd}.stat b{color:#e9bd55;font-size:1.35em}#help{position:fixed;top:12px;left:50%;transform:translateX(-50%);font-size:12px;text-align:center;color:#ddd;background:#0009;padding:8px 12px;border:1px solid #ffffff25;pointer-events:none}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#050609d9;text-align:center;padding:20px}#panel{max-width:560px;border:2px solid #a83b2d;background:linear-gradient(#1c1718,#090a0d);padding:28px;box-shadow:0 0 50px #a21e1855}h1{font-size:clamp(34px,8vw,64px);margin:0;color:#d94c37;letter-spacing:4px;text-shadow:4px 4px #310c08}#panel p{line-height:1.6;color:#ccc}button{font: bold 18px Consolas,monospace;background:#9e3025;color:#fff;border:0;padding:13px 28px;cursor:pointer}button:hover{background:#c44732}.small{font-size:12px;color:#999}#mobile{display:none;position:fixed;inset:0;pointer-events:none;touch-action:none;z-index:5}#stickBase{position:absolute;left:22px;bottom:28px;width:150px;height:150px;border:2px solid #ffffff70;border-radius:50%;background:#111a;pointer-events:auto;touch-action:none}#stickKnob{position:absolute;left:45px;top:45px;width:56px;height:56px;border-radius:50%;background:#d9d9d988;border:2px solid #fff;pointer-events:none}#lookBase{position:absolute;right:22px;bottom:28px;width:150px;height:150px;border:2px solid #ffffff70;border-radius:50%;background:#111a;pointer-events:auto;touch-action:none}#lookKnob{position:absolute;left:45px;top:45px;width:56px;height:56px;border-radius:50%;background:#d9d9d988;border:2px solid #fff;pointer-events:none}#mobile .actions{position:absolute;right:16px;bottom:190px;display:flex;gap:9px;align-items:end;pointer-events:none}#mobile button{pointer-events:auto;opacity:.82;padding:14px 16px;font-size:14px;min-width:64px;min-height:54px;border:1px solid #ffffff66;border-radius:10px;touch-action:none;box-shadow:0 2px 10px #0009}#mobile #fire{min-width:84px;min-height:72px;background:#b52f24}#mobile #run{background:#765323}#mobile #use{background:#345b70}@media(pointer:coarse),(max-width:900px){#mobile{display:block}#help{top:8px;font-size:10px;max-width:94vw}#hud{min-height:64px;padding:18px 5px 8px}.stat{font-size:11px}#overlay{z-index:10}}@media(orientation:portrait) and (max-width:900px){#help:after{content:' · ROTATE PHONE FOR LANDSCAPE';color:#ffd36b}}
+
+html,body{overscroll-behavior:none}
+#hud{z-index:3;bottom:0;min-height:58px;padding:14px 10px 8px;gap:10px;background:linear-gradient(transparent,#08090cf2 35%)}
+#mobile{z-index:5}
+#stickBase,#lookBase{bottom:max(16px,env(safe-area-inset-bottom));width:clamp(112px,17vw,146px);height:clamp(112px,17vw,146px)}
+#stickBase{left:max(16px,env(safe-area-inset-left))}
+#lookBase{right:max(16px,env(safe-area-inset-right))}
+#stickKnob,#lookKnob{left:calc(50% - 28px);top:calc(50% - 28px)}
+#mobile .actions{right:clamp(12px,3vw,28px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + clamp(118px,18vw,152px));gap:7px}
+#mobile button{min-width:58px;min-height:48px;padding:10px 12px;font-size:12px}
+#mobile #fire{min-width:72px;min-height:62px}
+#rotatePrompt{display:none;position:fixed;inset:0;z-index:20;background:#08090c;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotatePrompt .rotateCard{max-width:330px;border:1px solid #a83b2d;background:linear-gradient(#211819,#090a0d);padding:28px;box-shadow:0 0 45px #a21e1855}
+#rotatePrompt .phone{font-size:54px;display:block;margin-bottom:12px;color:#f0c66b}
+#rotatePrompt h2{color:#e45a40;letter-spacing:2px;margin:0 0 10px}
+#rotatePrompt p{color:#ccc;line-height:1.5;margin:0}
+@media(orientation:landscape) and (max-width:1000px){
+ #help{top:5px;font-size:10px}
+ #hud{left:50%;right:auto;transform:translateX(-50%);width:min(62vw,620px);justify-content:center;bottom:0;min-height:44px;padding:10px 6px 5px;gap:clamp(12px,3vw,28px)}
+ .stat{font-size:clamp(10px,1.5vw,14px)}
+ #stickBase,#lookBase{width:clamp(96px,16vh,132px);height:clamp(96px,16vh,132px);bottom:max(10px,env(safe-area-inset-bottom))}
+ #stickKnob,#lookKnob{left:calc(50% - 28px);top:calc(50% - 28px)}
+ #mobile .actions{right:clamp(10px,2vw,22px);bottom:calc(max(10px,env(safe-area-inset-bottom)) + clamp(100px,17vh,138px))}
+}
+@media(orientation:portrait) and (max-width:1000px){
+ #rotatePrompt{display:flex}
+ #mobile{visibility:hidden}
+ #hud{visibility:hidden}
+}
 </style>
 </head>
 <body>
@@ -12,6 +41,7 @@
 <div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E USE · ESC PAUSE</div>
 <div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">KEY <b id="key">NO</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
+<div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
 <div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>A hostile facility. A red keycard. One way out.<br>Clear the corridors, collect supplies, and reach the exit.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to use the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
@@ -69,21 +99,50 @@ for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*M
 let sprites=[];for(const e of enemies)if(e.alive)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
-// Shaped retro demon silhouette: horns, shoulders, torso, arms and clawed legs.
-const hurt=s.obj.hit>0;ctx.save();ctx.translate(sx,sy);ctx.fillStyle=hurt?'#fff':'#74251f';
-ctx.beginPath();ctx.moveTo(-sz*.16,sz*.2);ctx.lineTo(-sz*.28,sz*.08);ctx.lineTo(-sz*.34,sz*.27);ctx.lineTo(-sz*.25,sz*.42);ctx.lineTo(-sz*.2,sz*.76);ctx.lineTo(-sz*.1,sz*.73);ctx.lineTo(0,sz*.82);ctx.lineTo(sz*.1,sz*.73);ctx.lineTo(sz*.2,sz*.76);ctx.lineTo(sz*.25,sz*.42);ctx.lineTo(sz*.34,sz*.27);ctx.lineTo(sz*.28,sz*.08);ctx.lineTo(sz*.16,sz*.2);ctx.closePath();ctx.fill();
-ctx.fillStyle=hurt?'#fff':'#b84a35';ctx.beginPath();ctx.moveTo(-sz*.18,sz*.2);ctx.lineTo(-sz*.13,-sz*.02);ctx.lineTo(-sz*.08,sz*.12);ctx.lineTo(0,sz*.04);ctx.lineTo(sz*.08,sz*.12);ctx.lineTo(sz*.13,-sz*.02);ctx.lineTo(sz*.18,sz*.2);ctx.lineTo(sz*.14,sz*.43);ctx.lineTo(-sz*.14,sz*.43);ctx.closePath();ctx.fill();
-ctx.fillStyle='#d6a28b';ctx.beginPath();ctx.ellipse(0,sz*.13,sz*.145,sz*.17,0,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#f5cf54';ctx.beginPath();ctx.arc(-sz*.065,sz*.13,sz*.025,0,Math.PI*2);ctx.arc(sz*.065,sz*.13,sz*.025,0,Math.PI*2);ctx.fill();
-ctx.fillStyle='#211719';ctx.fillRect(-sz*.07,sz*.23,sz*.14,sz*.025);
-ctx.fillStyle=hurt?'#fff':'#3a1717';ctx.beginPath();ctx.moveTo(-sz*.2,sz*.72);ctx.lineTo(-sz*.12,sz*.7);ctx.lineTo(-sz*.1,sz*.96);ctx.lineTo(-sz*.22,sz*.99);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(sz*.2,sz*.72);ctx.lineTo(sz*.12,sz*.7);ctx.lineTo(sz*.1,sz*.96);ctx.lineTo(sz*.22,sz*.99);ctx.closePath();ctx.fill();ctx.restore();
+const frame=Math.floor(performance.now()/145)%4;
+const sprite=demonFrames[frame];
+const drawW=sz*.76,drawH=sz*.98;
+ctx.save();ctx.imageSmoothingEnabled=false;
+if(s.obj.hit>0){ctx.globalAlpha=.9;ctx.filter='brightness(2.8) saturate(.25)'}
+ctx.drawImage(sprite,sx-drawW/2,sy+sz*.02,drawW,drawH);
+ctx.restore();
 }
 else{ctx.fillStyle=s.type==='key'?'#e44b3b':s.type==='health'?'#4be078':s.type==='armor'?'#4bb5e8':'#e7c34b';ctx.fillRect(sx-sz*.12,sy+sz*.25,sz*.24,sz*.28);ctx.fillStyle='#fff';ctx.fillRect(sx-sz*.04,sy+sz*.29,sz*.08,sz*.2)}}
 drawWeapon();if(damage>0){ctx.fillStyle='rgba(220,0,0,'+(damage*1.3)+')';ctx.fillRect(0,0,W,H)}}
 function shadeColor(hex,f){let n=parseInt(hex.slice(1),16),r=Math.floor(((n>>16)&255)*f),g=Math.floor(((n>>8)&255)*f),b=Math.floor((n&255)*f);return 'rgb('+r+','+g+','+b+')'}
+function makeDemonFrame(frame){
+const c=document.createElement('canvas');c.width=64;c.height=80;const g=c.getContext('2d');
+const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+const leg=frame===1?3:frame===3?-3:0,arm=frame===1?-2:frame===3?2:0;
+px(13,19,8,20,'#321316');px(43,19,8,20,'#321316');
+px(14,12,7,12,'#9d382b');px(43,12,7,12,'#9d382b');
+px(10,18,13,12,'#6e211f');px(41,18,13,12,'#6e211f');
+px(19,24,26,29,'#8e3028');px(22,28,20,23,'#bd4935');
+px(25,31,14,17,'#d06a48');px(27,37,10,5,'#6b1c1b');
+px(28,39,2,2,'#f0d8b0');px(34,39,2,2,'#f0d8b0');
+px(22,7,20,18,'#b95b43');px(24,4,16,8,'#d17a59');
+px(20,9,5,10,'#74231f');px(39,9,5,10,'#74231f');
+px(21,2,5,9,'#d7c5a0');px(38,2,5,9,'#d7c5a0');
+px(25,14,4,3,'#ffdf62');px(35,14,4,3,'#ffdf62');
+px(27,18,10,3,'#341416');px(29,19,2,2,'#fff0c8');px(34,19,2,2,'#fff0c8');
+px(8,29+arm,8,18,'#8b2b25');px(48,29-arm,8,18,'#8b2b25');
+px(7,43+arm,10,8,'#c45a40');px(47,43-arm,10,8,'#c45a40');
+px(23,51,8,17+leg,'#54201e');px(34,51,8,17-leg,'#54201e');
+px(20,67+leg,13,7,'#261719');px(32,67-leg,13,7,'#261719');
+px(18,72+leg,5,3,'#d9c9a8');px(41,72-leg,5,3,'#d9c9a8');
+px(14,24,4,5,'#d27a55');px(46,24,4,5,'#d27a55');
+px(24,27,3,3,'#f0a27a');px(37,27,3,3,'#f0a27a');
+return c;
+}
+const demonFrames=[0,1,2,3].map(makeDemonFrame);
 function drawWeapon(){let scale=Math.min(W,H)/700,x=W/2,y=H-15;ctx.fillStyle='#24272b';ctx.beginPath();ctx.moveTo(x-65*scale,y);ctx.lineTo(x-45*scale,y-105*scale);ctx.lineTo(x+45*scale,y-105*scale);ctx.lineTo(x+65*scale,y);ctx.fill();ctx.fillStyle='#555b60';ctx.fillRect(x-25*scale,y-135*scale,50*scale,70*scale);ctx.fillStyle='#17191d';ctx.fillRect(x-13*scale,y-165*scale,26*scale,45*scale);if(flash>0){ctx.fillStyle='#ffe89a';ctx.beginPath();ctx.arc(x,y-180*scale,35*scale,0,Math.PI*2);ctx.fill()}}
 function end(title,msg){running=false;document.exitPointerLock?.();document.getElementById('panel').innerHTML='<h1>'+title+'</h1><p>'+msg+'</p><p>Kills: '+kills+' / '+enemies.length+'</p><button id="restart">TRY AGAIN</button>';document.getElementById('overlay').style.display='grid';document.getElementById('restart').onclick=reset}
-function reset(){player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;enemies.forEach((e,i)=>{let starts=[[5.5,2.5],[12.5,2.5],[3.5,7.5],[10.5,8.5],[7.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';running=true;last=performance.now();canvas.requestPointerLock?.()}
+function requestLandscape(){
+if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
+document.documentElement.requestFullscreen().then(()=>{try{screen.orientation?.lock?.('landscape')}catch(e){}}).catch(()=>{});
+}else{try{screen.orientation?.lock?.('landscape')}catch(e){}}
+}
+function reset(){player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;enemies.forEach((e,i)=>{let starts=[[5.5,2.5],[12.5,2.5],[3.5,7.5],[10.5,8.5],[7.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 document.addEventListener('keydown',e=>{keys[e.key===' '?' ':e.key.toLowerCase()]=true;if(e.key==='e')useExit()});document.addEventListener('keyup',e=>keys[e.key===' '?' ':e.key.toLowerCase()]=false);
