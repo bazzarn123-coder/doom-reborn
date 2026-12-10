@@ -90,18 +90,15 @@ document.addEventListener('keydown',e=>{keys[e.key===' '?' ':e.key.toLowerCase()
 canvas.addEventListener('click',()=>{if(running){canvas.requestPointerLock?.();shoot()}});document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&running)player.a+=e.movementX*.0025});document.addEventListener('mousedown',()=>mouseDown=true);document.addEventListener('mouseup',()=>mouseDown=false);
 // Mobile twin-stick controls: left thumb moves, right thumb aims.
 const stick=document.getElementById('stickBase'),knob=document.getElementById('stickKnob'),look=document.getElementById('lookBase'),lookKnob=document.getElementById('lookKnob');
-let stickPointer=null;
-function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=48,len=Math.hypot(dx,dy);if(len>lim){dx=dx/len*lim;dy=dy/len*lim}stickX=dx/lim;stickY=dy/lim;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
-function clearStick(){stickPointer=null;stickX=stickY=0;knob.style.transform='translate(0,0)'}
-stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer){e.preventDefault();setStick(e)}});
-stick.addEventListener('pointerup',e=>{if(e.pointerId===stickPointer)clearStick()});stick.addEventListener('pointercancel',clearStick);
-let lookPointer=null;
-function setLook(e){const r=look.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,lim=48,len=Math.hypot(dx,dy);if(len>lim){dx=dx/len*lim;dy=dy/len*lim}lookX=dx/lim;lookY=dy/lim;lookKnob.style.transform='translate('+dx+'px,'+dy+'px)'}
-function clearLook(){lookPointer=null;lookActive=false;lookX=lookY=0;lookKnob.style.transform='translate(0,0)'}
-look.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();lookPointer=e.pointerId;lookActive=true;look.setPointerCapture(e.pointerId);setLook(e)});
-look.addEventListener('pointermove',e=>{if(e.pointerId===lookPointer){e.preventDefault();setLook(e)}});
-look.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)clearLook()});look.addEventListener('pointercancel',clearLook);
+// Mobile joystick input uses Touch Events directly. This avoids browsers that
+// synthesize incomplete pointer-move streams for two simultaneous thumb touches.
+let moveTouchId=null,aimTouchId=null;
+function axisFromTouch(el,knob,touch){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=touch.clientX-cx,dy=touch.clientY-cy;const limit=48,len=Math.hypot(dx,dy);if(len>limit){dx=dx/len*limit;dy=dy/len*limit}knob.style.transform='translate('+dx+'px,'+dy+'px)';return {x:dx/limit,y:dy/limit}}
+stick.addEventListener('touchstart',e=>{e.preventDefault();if(moveTouchId!==null)return;const t=e.changedTouches[0];moveTouchId=t.identifier;const v=axisFromTouch(stick,knob,t);stickX=v.x;stickY=v.y},{passive:false});
+look.addEventListener('touchstart',e=>{if(!running)return;e.preventDefault();if(aimTouchId!==null)return;const t=e.changedTouches[0];aimTouchId=t.identifier;lookActive=true;const v=axisFromTouch(look,lookKnob,t);lookX=v.x;lookY=v.y},{passive:false});
+document.addEventListener('touchmove',e=>{let t=null;if(moveTouchId!==null){for(const q of e.changedTouches)if(q.identifier===moveTouchId){t=q;break}if(!t){for(const q of e.touches)if(q.identifier===moveTouchId){t=q;break}}if(t){e.preventDefault();const v=axisFromTouch(stick,knob,t);stickX=v.x;stickY=v.y}}if(aimTouchId!==null){t=null;for(const q of e.changedTouches)if(q.identifier===aimTouchId){t=q;break}if(!t){for(const q of e.touches)if(q.identifier===aimTouchId){t=q;break}}if(t){e.preventDefault();const v=axisFromTouch(look,lookKnob,t);lookX=v.x;lookY=v.y}}},{passive:false});
+function finishTouch(e){for(const t of e.changedTouches){if(t.identifier===moveTouchId){moveTouchId=null;stickX=stickY=0;knob.style.transform='translate(0,0)'}if(t.identifier===aimTouchId){aimTouchId=null;lookActive=false;lookX=lookY=0;lookKnob.style.transform='translate(0,0)'}}}
+document.addEventListener('touchend',finishTouch,{passive:true});document.addEventListener('touchcancel',finishTouch,{passive:true});
 const fireBtn=document.getElementById('fire');fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();mouseDown=true;shoot()});['pointerup','pointercancel','pointerleave'].forEach(n=>fireBtn.addEventListener(n,()=>mouseDown=false));
 const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown',e=>{e.preventDefault();keys.run=true});['pointerup','pointercancel','pointerleave'].forEach(n=>runBtn.addEventListener(n,()=>keys.run=false));
 document.getElementById('use').addEventListener('pointerdown',e=>{e.preventDefault();useExit()});
