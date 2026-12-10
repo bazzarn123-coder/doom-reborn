@@ -34,6 +34,12 @@ html,body{overscroll-behavior:none}
  #mobile{visibility:hidden}
  #hud{visibility:hidden}
 }
+
+/* Mobile browser chrome: keep the start panel and button inside the dynamic viewport. */
+html,body{height:100%;height:100dvh}
+#overlay{inset:0;height:100%;height:100dvh;overflow-y:auto;overscroll-behavior:contain;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+#panel{width:min(560px,100%);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);overflow-y:auto;padding:clamp(12px,3vh,28px)}
+@media(orientation:landscape) and (max-width:1000px) and (max-height:520px){#panel{padding:10px 18px}#panel h1{font-size:clamp(26px,5vw,38px);letter-spacing:2px}#panel p{margin:7px 0;line-height:1.3}#panel .small{font-size:10px}#panel button{padding:10px 18px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -51,25 +57,25 @@ function resize(){W=canvas.width=Math.max(320,innerWidth);H=canvas.height=Math.m
 addEventListener('resize',resize);resize();
 const raw=[
 "1111111111111111",
-"1000000000000001",
-"1020000100003001",
-"1000000100000001",
-"1000110000110001",
-"1000100000010001",
-"1000000000010001",
-"1030000000000001",
-"1000001100000001",
-"1000001000002001",
-"1000001000000001",
-"1000000000000001",
+"1000100010001001",
+"1020100010001001",
+"1000000010003001",
+"1101110111011011",
+"1000100000001001",
+"1000100010001001",
+"1000100010001001",
+"1110111011101101",
+"1000100000001001",
+"1000100010001001",
+"1000100010001001",
 "1111111111111111"
 ];
 const map=raw.map(r=>r.split('').map(Number));
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,key:false};
 let enemies=[
-{x:5.5,y:2.5,hp:50,alive:true,hit:0},{x:10.5,y:2.5,hp:50,alive:true,hit:0},
-{x:3.5,y:7.5,hp:50,alive:true,hit:0},{x:10.5,y:8.5,hp:50,alive:true,hit:0},
-{x:7.5,y:10.5,hp:50,alive:true,hit:0},{x:13.5,y:10.5,hp:50,alive:true,hit:0}
+{x:2.5,y:2.5,hp:50,alive:true,hit:0},{x:10.5,y:2.5,hp:50,alive:true,hit:0},
+{x:3.5,y:6.5,hp:50,alive:true,hit:0},{x:10.5,y:7.5,hp:50,alive:true,hit:0},
+{x:6.5,y:10.5,hp:50,alive:true,hit:0},{x:13.5,y:10.5,hp:50,alive:true,hit:0}
 ];
 let pickups=[{x:3.5,y:2.5,type:'ammo',taken:false},{x:12.5,y:7.5,type:'health',taken:false},{x:9.5,y:6.5,type:'key',taken:false},{x:5.5,y:11.5,type:'armor',taken:false}];
 const switches=[{x:3.5,y:3.5,active:false},{x:10.5,y:5.5,active:false},{x:4.5,y:10.5,active:false}];
@@ -163,7 +169,7 @@ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
 document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }else lock();
 }
-function reset(){player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[5.5,2.5],[10.5,2.5],[3.5,7.5],[10.5,8.5],[7.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
+function reset(){player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[2.5,2.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 document.addEventListener('keydown',e=>{keys[e.key===' '?' ':e.key.toLowerCase()]=true;if(e.key==='e')useWorld()});document.addEventListener('keyup',e=>keys[e.key===' '?' ':e.key.toLowerCase()]=false);
