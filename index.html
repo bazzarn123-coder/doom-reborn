@@ -67,12 +67,12 @@ const raw=[
 const map=raw.map(r=>r.split('').map(Number));
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,key:false};
 let enemies=[
-{x:5.5,y:2.5,hp:50,alive:true,hit:0},{x:12.5,y:2.5,hp:50,alive:true,hit:0},
+{x:5.5,y:2.5,hp:50,alive:true,hit:0},{x:10.5,y:2.5,hp:50,alive:true,hit:0},
 {x:3.5,y:7.5,hp:50,alive:true,hit:0},{x:10.5,y:8.5,hp:50,alive:true,hit:0},
 {x:7.5,y:10.5,hp:50,alive:true,hit:0},{x:13.5,y:10.5,hp:50,alive:true,hit:0}
 ];
-let pickups=[{x:2.5,y:2.5,type:'ammo',taken:false},{x:12.5,y:7.5,type:'health',taken:false},{x:8.5,y:5.5,type:'key',taken:false},{x:5.5,y:11.5,type:'armor',taken:false}];
-const switches=[{x:3.5,y:3.5,active:false},{x:11.5,y:5.5,active:false},{x:4.5,y:10.5,active:false}];
+let pickups=[{x:3.5,y:2.5,type:'ammo',taken:false},{x:12.5,y:7.5,type:'health',taken:false},{x:9.5,y:6.5,type:'key',taken:false},{x:5.5,y:11.5,type:'armor',taken:false}];
+const switches=[{x:3.5,y:3.5,active:false},{x:10.5,y:5.5,active:false},{x:4.5,y:10.5,active:false}];
 const exitDoor={x:14.25,y:11.5};
 const keys={};let mouseDown=false,kills=0,shotCooldown=0;
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
@@ -163,7 +163,7 @@ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
 document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }else lock();
 }
-function reset(){player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[5.5,2.5],[12.5,2.5],[3.5,7.5],[10.5,8.5],[7.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
+function reset(){player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[5.5,2.5],[10.5,2.5],[3.5,7.5],[10.5,8.5],[7.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 document.addEventListener('keydown',e=>{keys[e.key===' '?' ':e.key.toLowerCase()]=true;if(e.key==='e')useWorld()});document.addEventListener('keyup',e=>keys[e.key===' '?' ':e.key.toLowerCase()]=false);
