@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DOOM: REBORN</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090c;color:#eee;font-family:Consolas,monospace}#game{display:block;width:100vw;height:100vh;image-rendering:pixelated;cursor:crosshair}#hud{position:fixed;left:0;right:0;bottom:0;min-height:84px;background:linear-gradient(transparent,#08090cee 24%);display:flex;align-items:end;justify-content:space-around;padding:24px 10px 12px;pointer-events:none;text-shadow:2px 2px #000;font-weight:bold} .stat{font-size:clamp(13px,2vw,19px);color:#ddd}.stat b{color:#e9bd55;font-size:1.35em}#help{position:fixed;top:12px;left:50%;transform:translateX(-50%);font-size:12px;text-align:center;color:#ddd;background:#0009;padding:8px 12px;border:1px solid #ffffff25;pointer-events:none}#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#050609d9;text-align:center;padding:20px}#panel{max-width:560px;border:2px solid #a83b2d;background:linear-gradient(#1c1718,#090a0d);padding:28px;box-shadow:0 0 50px #a21e1855}h1{font-size:clamp(34px,8vw,64px);margin:0;color:#d94c37;letter-spacing:4px;text-shadow:4px 4px #310c08}#panel p{line-height:1.6;color:#ccc}button{font: bold 18px Consolas,monospace;background:#9e3025;color:#fff;border:0;padding:13px 28px;cursor:pointer}button:hover{background:#c44732}.small{font-size:12px;color:#999}#mobile{display:none;position:fixed;bottom:100px;left:12px;right:12px;justify-content:space-between;pointer-events:none}#mobile button{pointer-events:auto;opacity:.65;padding:16px;font-size:15px;touch-action:none}@media(pointer:coarse){#mobile{display:flex}#help{top:8px;font-size:10px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E USE · ESC PAUSE</div>
+<div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">KEY <b id="key">NO</b></div></div>
+<div id="mobile"><button id="left">◀</button><button id="fire">FIRE</button><button id="right">▶</button></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>A hostile facility. A red keycard. One way out.<br>Clear the corridors, collect supplies, and reach the exit.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to use the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight, zbuf=[],running=false,dead=false,won=false,last=0,flash=0,damage=0;
+function resize(){W=canvas.width=Math.max(320,innerWidth);H=canvas.height=Math.max(240,innerHeight);zbuf=new Array(W)}
+addEventListener('resize',resize);resize();
+const raw=[
+"1111111111111111",
+"1000000000000001",
+"1020000100003001",
+"1000000100000001",
+"1000110000110001",
+"1000100000010001",
+"1000000000010001",
+"1030000000000001",
+"1000001100000001",
+"1000001000002001",
+"1000001000000001",
+"1000000000000001",
+"1111111111111111"
+];
+const map=raw.map(r=>r.split('').map(Number));
+const player={x:1.7,y:1.7,a:0.15,hp:100,armor:25,ammo:40,key:false};
+let enemies=[
+{x:5.5,y:2.5,hp:50,alive:true,hit:0},{x:12.5,y:2.5,hp:50,alive:true,hit:0},
+{x:3.5,y:7.5,hp:50,alive:true,hit:0},{x:10.5,y:8.5,hp:50,alive:true,hit:0},
+{x:7.5,y:10.5,hp:50,alive:true,hit:0},{x:13.5,y:10.5,hp:50,alive:true,hit:0}
+];
+let pickups=[{x:2.5,y:2.5,type:'ammo',taken:false},{x:12.5,y:7.5,type:'health',taken:false},{x:8.5,y:5.5,type:'key',taken:false},{x:5.5,y:11.5,type:'armor',taken:false}];
+const keys={};let mouseDown=false,kills=0,shotCooldown=0;
+function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
+function move(dx,dy){if(!wall(player.x+dx,player.y))player.x+=dx;if(!wall(player.x,player.y+dy))player.y+=dy}
+function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
+function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.13&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){best.hp-=25;best.hit=.16;if(best.hp<=0){best.alive=false;kills++;document.getElementById('kills').textContent=kills}}}
+function update(dt){if(!running)return;shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
+let speed=(keys.Shift?3.8:2.5)*dt,dx=0,dy=0;
+if(keys.w||keys.ArrowUp){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
+if(keys.s||keys.ArrowDown){dx-=Math.cos(player.a)*speed;dy-=Math.sin(player.a)*speed}
+if(keys.a){dx+=Math.cos(player.a-Math.PI/2)*speed;dy+=Math.sin(player.a-Math.PI/2)*speed}
+if(keys.d){dx+=Math.cos(player.a+Math.PI/2)*speed;dy+=Math.sin(player.a+Math.PI/2)*speed}
+if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
+move(dx,dy);if(keys[' ']||mouseDown)shoot();
+for(const e of enemies){if(!e.alive)continue;e.hit=Math.max(0,e.hit-dt);let vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);if(dist<7&&dist>0.65){let sp=.48*dt;let nx=e.x+vx/dist*sp,ny=e.y+vy/dist*sp;if(!wall(nx,e.y))e.x=nx;if(!wall(e.x,ny))e.y=ny}if(dist<.85&&Math.random()<dt*.7){let dmg=8;if(player.armor>0){let absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}player.hp=Math.max(0,player.hp-dmg);damage=.2;if(player.hp<=0){dead=true;end('YOU DIED','The facility claimed another marine.');}}}
+for(const p of pickups){if(p.taken||Math.hypot(player.x-p.x,player.y-p.y)>.48)continue;p.taken=true;if(p.type==='ammo')player.ammo+=20;if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key')player.key=true}
+document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent=player.key?'YES':'NO';
+}
+function draw(){ctx.fillStyle='#171b27';ctx.fillRect(0,0,W,H/2);ctx.fillStyle='#292321';ctx.fillRect(0,H/2,W,H/2);
+let horizon=H/2+Math.sin(performance.now()*.001)*1.2;
+for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=hit.cell===2?'#687b8a':hit.cell===3?'#76634d':'#77716b';let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000022';ctx.fillRect(x,top+height-3,3,3)}
+let sprites=[];for(const e of enemies)if(e.alive)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
+if(s.type==='enemy'){ctx.fillStyle=s.obj.hit?'#fff':'#a82d24';ctx.fillRect(sx-sz*.19,sy+sz*.15,sz*.38,sz*.62);ctx.fillStyle='#d9b29a';ctx.fillRect(sx-sz*.14,sy,sz*.28,sz*.24);ctx.fillStyle='#ffe45a';ctx.fillRect(sx-sz*.1,sy+sz*.09,sz*.055,sz*.035);ctx.fillRect(sx+sz*.045,sy+sz*.09,sz*.055,sz*.035);ctx.fillStyle='#282020';ctx.fillRect(sx-sz*.23,sy+sz*.72,sz*.16,sz*.22);ctx.fillRect(sx+sz*.07,sy+sz*.72,sz*.16,sz*.22)}
+else{ctx.fillStyle=s.type==='key'?'#e44b3b':s.type==='health'?'#4be078':s.type==='armor'?'#4bb5e8':'#e7c34b';ctx.fillRect(sx-sz*.12,sy+sz*.25,sz*.24,sz*.28);ctx.fillStyle='#fff';ctx.fillRect(sx-sz*.04,sy+sz*.29,sz*.08,sz*.2)}}
+drawWeapon();if(damage>0){ctx.fillStyle='rgba(220,0,0,'+(damage*1.3)+')';ctx.fillRect(0,0,W,H)}}
+function shadeColor(hex,f){let n=parseInt(hex.slice(1),16),r=Math.floor(((n>>16)&255)*f),g=Math.floor(((n>>8)&255)*f),b=Math.floor((n&255)*f);return 'rgb('+r+','+g+','+b+')'}
+function drawWeapon(){let scale=Math.min(W,H)/700,x=W/2,y=H-15;ctx.fillStyle='#24272b';ctx.beginPath();ctx.moveTo(x-65*scale,y);ctx.lineTo(x-45*scale,y-105*scale);ctx.lineTo(x+45*scale,y-105*scale);ctx.lineTo(x+65*scale,y);ctx.fill();ctx.fillStyle='#555b60';ctx.fillRect(x-25*scale,y-135*scale,50*scale,70*scale);ctx.fillStyle='#17191d';ctx.fillRect(x-13*scale,y-165*scale,26*scale,45*scale);if(flash>0){ctx.fillStyle='#ffe89a';ctx.beginPath();ctx.arc(x,y-180*scale,35*scale,0,Math.PI*2);ctx.fill()}}
+function end(title,msg){running=false;document.exitPointerLock?.();document.getElementById('panel').innerHTML='<h1>'+title+'</h1><p>'+msg+'</p><p>Kills: '+kills+' / '+enemies.length+'</p><button id="restart">TRY AGAIN</button>';document.getElementById('overlay').style.display='grid';document.getElementById('restart').onclick=reset}
+function reset(){player.x=1.7;player.y=1.7;player.a=.15;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;enemies.forEach((e,i)=>{let starts=[[5.5,2.5],[12.5,2.5],[3.5,7.5],[10.5,8.5],[7.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';running=true;last=performance.now();canvas.requestPointerLock?.()}
+function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
+document.getElementById('start').onclick=reset;
+document.addEventListener('keydown',e=>{keys[e.key===' '?' ':e.key.toLowerCase()]=true;if(e.key==='e'&&running){if(player.key&&player.x>13&&player.y>10)end('FACILITY CLEARED','You found the exit. The nightmare is over.');else if(player.x>13&&player.y>10)document.getElementById('key').textContent='NEED KEY'}});document.addEventListener('keyup',e=>keys[e.key===' '?' ':e.key.toLowerCase()]=false);
+canvas.addEventListener('click',()=>{if(running){canvas.requestPointerLock?.();shoot()}});document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&running)player.a+=e.movementX*.0025});document.addEventListener('mousedown',()=>mouseDown=true);document.addEventListener('mouseup',()=>mouseDown=false);
+document.getElementById('left').ontouchstart=e=>{e.preventDefault();keys.ArrowLeft=true};document.getElementById('left').ontouchend=()=>keys.ArrowLeft=false;document.getElementById('right').ontouchstart=e=>{e.preventDefault();keys.ArrowRight=true};document.getElementById('right').ontouchend=()=>keys.ArrowRight=false;document.getElementById('fire').ontouchstart=e=>{e.preventDefault();shoot();mouseDown=true};document.getElementById('fire').ontouchend=()=>mouseDown=false;
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&running){running=false;document.getElementById('panel').innerHTML='<h1>PAUSED</h1><p>Click below to return to the facility.</p><button id="resume">RESUME</button>';document.getElementById('overlay').style.display='grid';document.getElementById('resume').onclick=()=>{document.getElementById('overlay').style.display='none';running=true;last=performance.now();canvas.requestPointerLock?.()}}});
+requestAnimationFrame(frame);
+})();
+</script></body></html>
