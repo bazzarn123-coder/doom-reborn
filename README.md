@@ -58,6 +58,17 @@ This log records durable project decisions, work performed, and the next hand-of
 
 **Next hand-off:** Inspect exact sprite-cell bounds and determine a reliable background-removal/cropping method. Then integrate the appropriate frames incrementally without changing enemy movement, combat, or progression.
 
+### 2026-12-11 — Demon spritesheet integration
+
+- Inspected the actual 1152 × 864 PNG. The visible layout has a narrow 22px label gutter, five art columns, and four animation rows: idle, walk, attack, and death.
+- Integrated the uploaded sheet into `index.html`. The game now loads idle, walking, attack, and fallen-corpse frames from the PNG, while retaining the procedural frames as an image-load fallback.
+- Added per-cell cropping inside the visible grid rules and edge-connected removal of low-saturation grey background pixels. This avoids drawing the sheet's cell borders and most of its textured background in-game.
+- Left enemy movement, damage, attack timing, controls, pickups, keycards, switches, and exit progression unchanged.
+- Updated the corpse presentation to use a prone death-sheet frame.
+- **Testing:** repository changes committed. Browser gameplay, visual edge quality, and GitHub Pages deployment have not yet been tested. In particular, inspect the extracted sprite edges in-game; background removal may need threshold tuning if any grey halo or lost detail is visible.
+
+**Next hand-off:** Open the deployed game on desktop and mobile, verify the demon idle/walk/attack/death frames and transparent edges, then tune crop bounds or background-removal thresholds only if needed. Continue to preserve working combat and progression.
+ 
 ## Deployment
 
 The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the configured deployment branch trigger the workflow.
