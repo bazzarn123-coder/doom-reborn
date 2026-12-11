@@ -222,7 +222,7 @@ if(nearest){
  return;
 }
 const exitD=Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y);
-if(exitD<1.6){document.getElementById('help').textContent=doorOpen?'EXIT OPEN · WALK THROUGH THE DOOR':'EXIT SEALED · ACTIVATE THE RED SWITCH';return}
+if(exitD<1.6){document.getElementById('help').textContent=doorOpen?'EXIT OPEN · WALK THROUGH THE DOOR':'EXIT SEALED · ACTIVATE THE BLUE SWITCH';return}
 document.getElementById('help').textContent='NO SWITCH IN REACH · WALK OVER KEYCARDS TO COLLECT THEM';
 }
 
