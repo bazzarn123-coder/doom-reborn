@@ -4,14 +4,14 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 ## Current project state
 
-- Three playable levels: the original Level One facility, the Lower Foundry (Level Two), and the Iron Maze (Level Three), linked by their unlocked exits.
+- Four playable levels: the original Level One facility, the Lower Foundry (Level Two), the Iron Maze (Level Three), and the Blackout Ward (Level Four), linked by their unlocked exits.
 - First-person movement, mouse look, keyboard controls, and mobile twin-stick controls.
 - Demon enemies with movement, attack wind-up, damage, hit reactions, and death states.
 - Shooting, ammunition, health, armour, pickups, and kill counter.
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
 - HUD, sound toggle, automap, and mobile landscape prompt.
-- Walls use repeating procedural grey concrete blocks with staggered joints. Doors, switches and machinery retain a weathered rust-brown metal finish.
+- Walls use repeating procedural grey concrete blocks with staggered joints. Doors, switches and machinery retain a weathered rust-brown metal finish. Level Four uses darker concrete, weak flickering wall bulbs and a heavy vignette.
 
 ## Art assets
 
@@ -109,3 +109,17 @@ This log records durable project decisions, work performed, and the next hand-of
 ## Deployment
 
 The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the configured deployment branch trigger the workflow.
+
+
+### 2026-12-11 — Level Four: The Blackout Ward
+
+- Added Level Four, **The Blackout Ward**, which loads automatically after the Iron Maze exit is unlocked and reached.
+- Built a separate 13 × 10 chamber maze (27 × 21 map tiles) with a different fixed-seed layout and several cross-links.
+- Added exactly 12 demon enemies. Their movement and damage retain the harder Level Three combat settings.
+- Darkened the concrete wall material and the ceiling/floor palette, reduced the number and brightness of wall lamps, added subtle bulb flicker, and applied a dark edge vignette. Rusty doors, switches and machinery remain.
+- Kept the three-key/three-switch progression and added a final completion screen after the Level Four exit.
+- Updated the start screen to describe the four-level route.
+- **Checks performed:** JavaScript syntax parsed successfully. A programmatic map check confirmed all 265 walkable tiles are connected and all 12 enemy spawn points, pickups, switches and exit are on reachable floor tiles.
+- **Not yet tested:** Full browser playthrough, lighting appearance, combat balance and mobile controls. These still need hands-on playtesting.
+
+**Next hand-off:** Play through the Iron Maze exit into the Blackout Ward. Check that the low-light effect remains readable, wall bulbs are visible but weak, and all 12 enemies and progression items behave correctly.
