@@ -16,6 +16,7 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 ## Art assets
 
 - `demon-spritesheet.png` — uploaded demon artwork. It is in the repository, but the current game code still creates its own demon frames with `makeDemonFrame()`. The next art integration task is to load this uploaded sheet, slice it into animation frames, and use those frames for idle/walk/attack/death presentation. Confirm the sheet's frame layout before slicing it.
+- **Verified spritesheet layout (2026-12-11):** PNG dimensions are 1152 × 864. The artwork is arranged as 5 columns × 4 rows (nominal cell size 230.4 × 216 pixels). The rows show idle poses, walking poses, attack poses, and death poses, respectively. The sheet includes visible cell borders and a textured background; do not draw the full rectangular cells directly into the game without first handling the background/borders. Inspect exact cell boundaries and background-removal options before integrating.
 
 ## Level One completion plan
 
@@ -47,6 +48,15 @@ This log records durable project decisions, work performed, and the next hand-of
 - No gameplay code was changed in this session. No new gameplay feature or fix has been implemented or tested.
 
 **Next hand-off:** Continue from the existing code and established project plan. Preserve working controls, combat, and progression. Before changing demon animation code, inspect the actual spritesheet dimensions and frame layout. Continue with incremental changes and record what was actually changed and tested in this log.
+
+### 2026-12-11 — Spritesheet inspection
+
+- Inspected `demon-spritesheet.png` directly from the repository. Verified its dimensions are 1152 × 864 and its layout is 5 columns × 4 rows.
+- Identified the row groups visually as idle, walk, attack, and death poses. Individual cell boundaries and exact animation timing still need verification before slicing.
+- Noted that the sheet visibly contains cell borders and a textured background. Directly drawing rectangular cells would also draw the background; background handling is required before using these frames in the game.
+- No gameplay code was changed. No sprite integration or in-browser gameplay test was performed.
+
+**Next hand-off:** Inspect exact sprite-cell bounds and determine a reliable background-removal/cropping method. Then integrate the appropriate frames incrementally without changing enemy movement, combat, or progression.
 
 ## Deployment
 
