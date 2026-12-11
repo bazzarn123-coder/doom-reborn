@@ -48,7 +48,7 @@ html,body{height:100%;height:100dvh}
 <button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
-<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Level One: collect the keycards, activate the matching wall switches and reach the exit. Escaping Level One opens the larger Lower Foundry in Level Two, with a new layout, relocated keys and switches, brick walls and rusted ironwork.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Level One leads into the Lower Foundry (Level Two), then the Iron Maze (Level Three). Level Three is a tighter maze with more demons, faster attacks, grey concrete block walls and rusty metal doors and machinery.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -129,6 +129,50 @@ function loadLevelTwo(){
  document.getElementById('overlay').style.display='none';
 }
 
+
+function buildLevelThreeMap(){
+ const cols=13,rows=10,w=cols*2+1,h=rows*2+1,m=Array.from({length:h},()=>Array(w).fill(1));
+ const visited=Array.from({length:rows},()=>Array(cols).fill(false)),stack=[[0,0]];
+ m[1][1]=0;visited[0][0]=true;
+ // Fixed-seed depth-first maze carving: every chamber connects, with plenty of turns and short dead ends.
+ let seed=7319;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ while(stack.length){
+  const [cx,cy]=stack[stack.length-1],opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>cx+dx>=0&&cx+dx<cols&&cy+dy>=0&&cy+dy<rows&&!visited[cy+dy][cx+dx]);
+  if(!opts.length){stack.pop();continue}
+  const [dx,dy]=opts[Math.floor(rand()*opts.length)],nx=cx+dx,ny=cy+dy;
+  visited[ny][nx]=true;m[1+cy*2+dy][1+cx*2+dx]=0;m[1+ny*2][1+nx*2]=0;stack.push([nx,ny]);
+ }
+ // A handful of loops prevent the maze from becoming a single forced route.
+ for(const [x,y] of [[6,2],[12,7],[18,10],[22,15],[8,17]])m[y][x]=0;
+ return m;
+}
+function loadLevelThree(){
+ levelNumber=3;map=buildLevelThreeMap();seen=map.map(r=>r.map(()=>false));
+ player.x=1.5;player.y=1.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ const spawn=(cx,cy)=>({x:cx*2+1.5,y:cy*2+1.5,...enemyState()});
+ enemies=[
+  spawn(3,0),spawn(6,1),spawn(10,0),spawn(12,2),spawn(2,3),
+  spawn(5,4),spawn(9,3),spawn(11,5),spawn(1,6),spawn(4,7),
+  spawn(7,6),spawn(10,7),spawn(3,9),spawn(8,9),spawn(12,8)
+ ];
+ pickups=[
+  {x:9.5,y:1.5,type:'ammo',taken:false},{x:23.5,y:7.5,type:'health',taken:false},
+  {x:9.5,y:3.5,type:'key',color:'yellow',taken:false},
+  {x:21.5,y:3.5,type:'key',color:'red',locked:true,taken:false},
+  {x:3.5,y:17.5,type:'key',color:'blue',locked:true,taken:false},
+  {x:15.5,y:17.5,type:'armor',taken:false},{x:17.5,y:9.5,type:'ammo',taken:false}
+ ];
+ switches=[
+  {x:5.5,y:9.5,color:'yellow',active:false},
+  {x:21.5,y:11.5,color:'red',active:false},
+  {x:15.5,y:15.5,color:'blue',active:false}
+ ];
+ exitDoor={x:25.5,y:19.5};revealMap();
+ document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
+ document.getElementById('help').textContent='LEVEL 3 · THE IRON MAZE · FIND THE YELLOW ACCESS CARD';
+ document.getElementById('overlay').style.display='none';
+}
+
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
 function enemyWall(x,y){const r=.27;if(wall(x,y))return true;for(let i=0;i<16;i++){const a=i*Math.PI/8;if(wall(x+Math.cos(a)*r,y+Math.sin(a)*r))return true}return false}
 function moveEnemy(e,dx,dy){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.06)),sx=dx/steps,sy=dy/steps;for(let i=0;i<steps;i++){if(!enemyWall(e.x+sx,e.y))e.x+=sx;if(!enemyWall(e.x,e.y+sy))e.y+=sy}}
@@ -148,7 +192,7 @@ dx+=(Math.cos(player.a)*forward+Math.cos(player.a+Math.PI/2)*strafe)*speed;
 dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
-if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else{end('FOUNDRY CLEARED','You escaped the lower foundry. The facility is clear.');return}}if(keys[' ']||mouseDown)shoot();
+if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else if(levelNumber===2){loadLevelThree();return}else{end('IRON MAZE CLEARED','You survived the Iron Maze. The facility is finally clear.');return}}if(keys[' ']||mouseDown)shoot();
 for(const e of enemies){
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
@@ -157,7 +201,7 @@ for(const e of enemies){
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
  const angle=Math.atan2(vy,vx),visible=dist<7&&cast(angle).d>dist-.35;
  if(visible&&dist>.78){
-  const sp=.62*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
+  const sp=(levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
   moveEnemy(e,ux*sp,uy*sp);
   if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.15){
    const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({dx:Math.cos(base+a)*sp,dy:Math.sin(base+a)*sp}));
@@ -171,7 +215,7 @@ for(const e of enemies){
  if(e.attackWindup>0){
   e.attackWindup-=dt;
   if(e.attackWindup<=0&&visible&&dist<1.5){
-   let dmg=10;
+   let dmg=levelNumber===3?14:10;
    if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}
    player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.28;
    if(player.hp<=0){dead=true;end('YOU DIED','The facility claimed another marine.');return}
@@ -183,21 +227,19 @@ document.getElementById('health').textContent=Math.ceil(player.hp);document.getE
 }
 function draw(){const now=performance.now();ctx.fillStyle='#101722';ctx.fillRect(0,0,W,H/2);ctx.fillStyle='#292321';ctx.fillRect(0,H/2,W,H/2);
 let horizon=H/2+Math.sin(now*.001)*1.2;
-for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=hit.cell===2?'#526f82':hit.cell===3?'#76604a':(levelNumber===2?'#79513b':'#686b68');let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%6===0;
+for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=hit.cell===2?'#526f82':hit.cell===3?'#76513a':'#747879';let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%6===0;
 const seamY=top+height*(.18+Math.floor(tex*4)*.2);
 ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
-// Repeating procedural masonry with staggered vertical joints.
-const mortar=levelNumber===2?'#30231d':'#292d2d',brickLight=levelNumber===2?'#a16a49':'#b5aa91';
-const courses=5,courseH=height/courses;
+// Repeating grey concrete blocks with staggered joints; doors and machinery keep their rusty metal finish.
+const mortar='#34393a',block='#92999a',courses=5,courseH=height/courses;
 for(let course=0;course<courses;course++){
  const by=top+course*courseH,stagger=course%2?.5:0,joint=((tex*4+stagger)%1+1)%1;
- ctx.fillStyle=shadeColor(mortar,shade*.95);ctx.fillRect(x,by,3,Math.max(1,height*.012));
- if(joint<.075){ctx.fillStyle=shadeColor('#241b17',shade*.9);ctx.fillRect(x,by+1,3,Math.max(1,courseH*.94))}
- const variation=((tileX*13+tileY*7+course*5)%7)/100;
- ctx.fillStyle=shadeColor(brickLight,shade*(.16+variation));ctx.fillRect(x,by+courseH*.16,2,Math.max(1,courseH*.68));
+ ctx.fillStyle=shadeColor(mortar,shade*.95);ctx.fillRect(x,by,3,Math.max(1,height*.018));
+ if(joint<.075){ctx.fillStyle=shadeColor('#252a2b',shade*.92);ctx.fillRect(x,by+1,3,Math.max(1,courseH*.94))}
+ const variation=((tileX*13+tileY*7+course*5)%9)/100;
+ ctx.fillStyle=shadeColor(block,shade*(.15+variation));ctx.fillRect(x,by+courseH*.12,2,Math.max(1,courseH*.72));
 }
-if(levelNumber===2){const rust=((tileX*17+tileY*11+Math.floor(tex*9))%5);if(rust===0){ctx.fillStyle=shadeColor('#8e452b',shade*.32);ctx.fillRect(x,top+height*.31,3,Math.max(1,height*.08))}}
-else if(Math.floor(tex*6)%2===0){ctx.fillStyle=shadeColor('#b5aa91',shade*.22);ctx.fillRect(x,top+height*.12,1,height*.16);ctx.fillRect(x,top+height*.46,1,height*.16);ctx.fillRect(x,top+height*.80,1,height*.12);}
+if((tileX*7+tileY*11)%9===0){ctx.fillStyle=shadeColor('#5b6263',shade*.22);ctx.fillRect(x,top+height*.68,3,Math.max(1,height*.07))}
 
 if(tex<.035||tex>.965){ctx.fillStyle=shadeColor('#c0b9a7',shade*.34);ctx.fillRect(x,top+height*.045,2,height*.91);ctx.fillStyle=shadeColor('#15191a',shade*.8);ctx.fillRect(x,top+height*.12,2,height*.76)}
 if(Math.floor(tex*8)%2===0){ctx.fillStyle=shadeColor('#c1b8a4',shade*.16);ctx.fillRect(x,top+height*.08,1,height*.84)}
@@ -356,7 +398,7 @@ function reset(){
  switches=levelOneSwitches.map(q=>({...q,active:false}));exitDoor={...levelOneExit};revealMap();
  document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
  kills=0;dead=false;won=false;document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';
- document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';
+ document.getElementById('help').textContent='LEVEL 1 · COLLECT ACCESS CARDS AND ACTIVATE THE COLOURED PANELS';
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
  requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
 }
