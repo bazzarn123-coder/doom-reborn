@@ -4,14 +4,14 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 ## Current project state
 
-- Two playable levels: the original Level One facility and the expanded Lower Foundry (Level Two), loaded by walking through the unlocked Level One exit.
+- Three playable levels: the original Level One facility, the Lower Foundry (Level Two), and the Iron Maze (Level Three), linked by their unlocked exits.
 - First-person movement, mouse look, keyboard controls, and mobile twin-stick controls.
 - Demon enemies with movement, attack wind-up, damage, hit reactions, and death states.
 - Shooting, ammunition, health, armour, pickups, and kill counter.
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
 - HUD, sound toggle, automap, and mobile landscape prompt.
-- Walls use a repeating procedural masonry pattern; Level Two uses warmer aged brick with staggered mortar joints. Metal doors, switches and exit hardware use a weathered rust-brown finish.
+- Walls use repeating procedural grey concrete blocks with staggered joints. Doors, switches and machinery retain a weathered rust-brown metal finish.
 
 ## Art assets
 
@@ -79,6 +79,19 @@ This log records durable project decisions, work performed, and the next hand-of
 
 **Next hand-off:** Continue visual testing of the integrated demon sprites in the game. Use the existing repository PNG if further inspection or sprite processing is needed.
 
+
+
+### 2026-12-11 — Level Three and concrete-block visual pass
+
+- Added Level Three, **The Iron Maze**, which loads automatically after the Level Two exit is unlocked and reached.
+- Built a 13 × 10 chamber maze (27 × 21 map tiles) using a fixed-seed carving routine. Every chamber is connected; the keycards, switches and exit have been checked as reachable.
+- Added 15 demon spawns to Level Three, compared with 9 in Level Two. Demons move faster and deal more damage in Level Three.
+- Changed the wall treatment to repeating grey concrete blocks with staggered joints. Rust-brown metal remains on switch frames and exit hardware.
+- Updated the opening instructions to explain the three-level route.
+- **Checks performed:** JavaScript syntax parsed successfully. Maze connectivity and all key, switch and exit locations were checked programmatically.
+- **Not yet tested:** Full browser playthrough of Level Three, combat balance, visual appearance and mobile controls. Please playtest before treating the new level as final.
+
+**Next hand-off:** Test the route from Level Two into the Iron Maze, then verify the three key/switch stages, combat difficulty and exit.
 
 ### 2026-12-11 — Level Two, brickwork and weathered metal
 
