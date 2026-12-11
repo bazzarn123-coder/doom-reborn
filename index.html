@@ -263,7 +263,7 @@ function loadLevelFive(){
  levelNumber=5;map=buildLevelFiveMap();seen=map.map(r=>r.map(()=>false));
  player.x=2.5;player.y=9.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
  // 600 HP at 25 damage per shot means 24 confirmed hits to defeat the boss.
- enemies=[{x:23.0,y:10.0,...enemyState(),hp:600,boss:true}];
+ enemies=[{x:23.0,y:10.0,...enemyState(),hp:600,boss:true,patrolIndex:0,rangedCooldown:1.0,rangedShot:false}];
  pickups=[
   {x:5.5,y:9.5,type:'ammo',taken:false},{x:11.5,y:9.5,type:'ammo',taken:false},
   {x:11.5,y:3.5,type:'health',taken:false},{x:11.5,y:16.5,type:'armor',taken:false},
@@ -301,7 +301,28 @@ for(const e of enemies){
  e.attackAnim=Math.max(0,e.attackAnim-dt);
  e.attackCooldown=Math.max(0,e.attackCooldown-dt);
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
- const angle=Math.atan2(vy,vx),visible=dist<7&&cast(angle).d>dist-.35;
+ const angle=Math.atan2(vy,vx),visible=dist<(e.boss?14:7)&&cast(angle).d>dist-.35;
+ if(e.boss){
+  e.rangedCooldown=Math.max(0,(e.rangedCooldown||0)-dt);
+  e.walk+=dt*8;
+  const patrol=[[23,10],[22,4],[16,3],[11,9],[16,16],[22,16]];
+  const target=patrol[e.patrolIndex||0];
+  if(!visible){
+   if(Math.hypot(target[0]-e.x,target[1]-e.y)<.65)e.patrolIndex=((e.patrolIndex||0)+1)%patrol.length;
+   const p=patrol[e.patrolIndex||0],px=p[0]-e.x,py=p[1]-e.y,pd=Math.hypot(px,py);
+   if(pd>.1){const step=Math.min(1.25*dt,pd),ox=e.x,oy=e.y;moveEnemy(e,px/pd*step,py/pd*step);if(Math.hypot(e.x-ox,e.y-oy)<step*.2)e.patrolIndex=((e.patrolIndex||0)+1)%patrol.length;}
+  }else{
+   const ux=vx/dist,uy=vy/dist;
+   // Hold a dangerous firing distance instead of blindly walking into the player.
+   let mx=0,my=0;
+   if(dist>7.2){mx=ux;my=uy}else if(dist<4.2){mx=-ux;my=-uy}else{const side=(Math.sin(performance.now()*.0012)>0?1:-1);mx=-uy*side;my=ux*side;}
+   const step=1.35*dt,ox=e.x,oy=e.y;moveEnemy(e,mx*step,my*step);
+   if(Math.hypot(e.x-ox,e.y-oy)<step*.15){moveEnemy(e,-my*step,mx*step)}
+   if(dist>2.6&&e.rangedCooldown<=0&&e.attackWindup<=0){e.attackWindup=.62;e.attackAnim=.62;e.rangedShot=true;e.rangedCooldown=1.85;}
+  }
+  if(e.attackWindup>0){e.attackWindup-=dt;if(e.attackWindup<=0){const d=Math.hypot(player.x-e.x,player.y-e.y),a=Math.atan2(player.y-e.y,player.x-e.x);if(e.rangedShot&&d<14&&cast(a).d>d-.35){let dmg=15;if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb;}player.hp=Math.max(0,player.hp-dmg);sound('hurt');damage=.32;if(player.hp<=0){dead=true;end('YOU DIED','The Warden’s cannon found its mark.');return;}}e.rangedShot=false;}}
+  continue;
+ }
  if(visible){
   e.walk+=dt*7;
   if(dist<(e.boss?6.5:4.2)&&dist>.78){
@@ -374,7 +395,7 @@ if(!s.obj.alive){
  const frame=s.obj.attackAnim>0?4+((s.obj.attackAnim>.24)?0:1):Math.floor(s.obj.walk*1.6)%4;
  const sprite=demonFrames[frame];
  const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
- const drawW=sz*(s.obj.boss?1.72:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?1.48:.98);
+ const drawW=sz*(s.obj.boss?2.58:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?2.22:.98);
  if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
  let art=sprite;
  if(s.obj.boss&&bossFrames.length){
@@ -383,7 +404,7 @@ if(!s.obj.alive){
    :Math.floor(s.obj.walk*1.5)%5;
   art=bossFrames[bossFrame];
  }
- ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*.42:0),drawW,drawH);
+ ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*.72:0),drawW,drawH);
 }
 ctx.restore();
 }
