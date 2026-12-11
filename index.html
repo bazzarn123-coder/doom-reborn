@@ -269,7 +269,7 @@ function loadDemonSpritesheet(){
    const frame=g.getImageData(0,0,cellW,cellH),px=frame.data;
    for(let i=0;i<px.length;i+=4){
     const hi=Math.max(px[i],px[i+1],px[i+2]),lo=Math.min(px[i],px[i+1],px[i+2]),chroma=hi-lo,brightness=(px[i]+px[i+1]+px[i+2])/3;
-    if(chroma<42&&brightness>68)px[i+3]=chroma<14?0:Math.round(px[i+3]*Math.max(0,(chroma-14)/28));
+    if(brightness>68&&chroma<48)px[i+3]=chroma<30?0:Math.round(px[i+3]*((chroma-30)/18));
    }
    g.putImageData(frame,0,0);return c;
   };
