@@ -80,16 +80,18 @@ const seen=map.map(r=>r.map(()=>false));let mapVisible=true;
 function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(let y=Math.max(0,py-3);y<=Math.min(map.length-1,py+3);y++)for(let x=Math.max(0,px-3);x<=Math.min(map[y].length-1,px+3);x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<3.6)seen[y][x]=true;}
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false;
+const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0});
 let enemies=[
-{x:2.5,y:5.5,hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0},{x:10.5,y:2.5,hp:50,alive:true,hit:0},
-{x:3.5,y:6.5,hp:50,alive:true,hit:0},{x:10.5,y:7.5,hp:50,alive:true,hit:0},
-{x:6.5,y:10.5,hp:50,alive:true,hit:0},{x:11.5,y:9.5,hp:50,alive:true,hit:0}
+{x:2.5,y:5.5,...enemyState()},{x:10.5,y:2.5,...enemyState()},
+{x:3.5,y:6.5,...enemyState()},{x:10.5,y:7.5,...enemyState()},
+{x:6.5,y:10.5,...enemyState()},{x:11.5,y:9.5,...enemyState()}
 ];
 let pickups=[{x:1.5,y:2.5,type:'ammo',taken:false},{x:13.5,y:7.5,type:'health',taken:false},{x:9.5,y:6.5,type:'key',color:'yellow',taken:false},{x:1.5,y:9.5,type:'key',color:'blue',locked:true,taken:false},{x:13.5,y:3.5,type:'key',color:'red',locked:true,taken:false},{x:5.5,y:11.5,type:'armor',taken:false}];
 const switches=[{x:3.5,y:3.5,color:'yellow',active:false},{x:10.5,y:5.5,color:'red',active:false},{x:5.5,y:10.5,color:'blue',active:false}];
 const exitDoor={x:14.25,y:11.5};
 const keys={};let mouseDown=false,kills=0,shotCooldown=0;
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
+function enemyWall(x,y){const r=.22;return wall(x-r,y)||wall(x+r,y)||wall(x,y-r)||wall(x,y+r)||wall(x-r*.7,y-r*.7)||wall(x+r*.7,y-r*.7)||wall(x-r*.7,y+r*.7)||wall(x+r*.7,y+r*.7)}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;if(!wall(nx,player.y)&&(doorOpen||Math.floor(nx)!==14||Math.floor(player.y)!==11))player.x=nx;if(!wall(player.x,ny)&&(doorOpen||Math.floor(player.x)!==14||Math.floor(ny)!==11))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
 function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.13&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
