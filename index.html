@@ -48,7 +48,7 @@ html,body{height:100%;height:100dvh}
 <button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">KEY <b id="key">NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
-<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>A hostile facility. Three security switches. One sealed exit.<br>Find and activate every switch to unlock your way out.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to use the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>A hostile facility. Find the red keycard and activate all three security switches to unlock the exit.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to use the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -128,7 +128,7 @@ ctx.fillStyle='#090c0e';ctx.fillRect(sx-w*.2,top+sz*.34,w*.4,sz*.27);ctx.fillSty
 ctx.strokeStyle=active?'#7affad':'#e8c36b';ctx.lineWidth=Math.max(2,sz*.045);ctx.beginPath();ctx.moveTo(sx,top+sz*.57);ctx.lineTo(sx+(active?sz*.12:-sz*.12),top+sz*(active?.39:.48));ctx.stroke();ctx.fillStyle='#d8d5c9';ctx.beginPath();ctx.arc(sx+(active?sz*.12:-sz*.12),top+sz*(active?.39:.48),Math.max(2,sz*.055),0,Math.PI*2);ctx.fill();ctx.fillStyle='#bcb7aa';ctx.fillRect(sx-w*.35,top+h-sz*.09,w*.7,Math.max(2,sz*.035));
 }
 else if(s.type==='exit'){
-const unlocked=switches.every(q=>q.active),w=sz*.9,h=sz*1.28,top=sy-sz*.12;
+const unlocked=player.key&&switches.every(q=>q.active),w=sz*.9,h=sz*1.28,top=sy-sz*.12;
 ctx.fillStyle='#090b0d';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#858078';ctx.fillRect(sx-w*.48,top,w*.96,h);ctx.fillStyle='#292e31';ctx.fillRect(sx-w*.39,top+sz*.06,w*.78,h-sz*.08);ctx.fillStyle=unlocked?'#285b3b':'#64251f';ctx.fillRect(sx-w*.34,top+sz*.1,w*.68,h-sz*.16);ctx.fillStyle='#14191b';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);
 ctx.fillStyle=unlocked?'#58e88a':'#e24a35';ctx.fillRect(sx-w*.25,top+sz*.22,w*.5,sz*.085);ctx.fillStyle='#d6c28d';ctx.fillRect(sx+w*.23,top+sz*.62,sz*.045,sz*.045);ctx.fillStyle='#777b78';ctx.fillRect(sx-w*.29,top+sz*.48,w*.58,sz*.035);ctx.fillRect(sx-w*.29,top+sz*.77,w*.58,sz*.035);ctx.fillStyle=unlocked?'#a6ffd0':'#ffbd68';ctx.fillRect(sx-w*.12,top+sz*.34,w*.24,sz*.045);
 }
@@ -199,9 +199,9 @@ function useWorld(){
 if(!running)return;
 let nearest=null,nearestD=1.35;
 for(const q of switches){const d=Math.hypot(player.x-q.x,player.y-q.y);if(!q.active&&d<nearestD){nearest=q;nearestD=d}}
-if(nearest){nearest.active=true;sound('switch');const count=switches.filter(q=>q.active).length;document.getElementById('switches').textContent=count+'/3';document.getElementById('help').textContent=count===3?'ALL SWITCHES ACTIVE · EXIT UNLOCKED':'SWITCH '+count+'/3 ACTIVATED · FIND THE REMAINING SWITCHES';return}
+if(nearest){nearest.active=true;sound('switch');const count=switches.filter(q=>q.active).length;document.getElementById('switches').textContent=count+'/3';document.getElementById('help').textContent=count===3?(player.key?'KEYCARD + SWITCHES READY · EXIT UNLOCKED':'ALL SWITCHES ACTIVE · FIND THE RED KEYCARD'):'SWITCH '+count+'/3 ACTIVATED · FIND THE REMAINING SWITCHES';return}
 const exitD=Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y);
-if(exitD<1.6){if(switches.every(q=>q.active)){sound('unlock');end('FACILITY CLEARED','The security locks disengage. You escape the facility.')}else document.getElementById('help').textContent='EXIT LOCKED · ACTIVATE ALL THREE SWITCHES';}
+if(exitD<1.6){if(player.key&&switches.every(q=>q.active)){sound('unlock');end('FACILITY CLEARED','The security locks disengage. You escape the facility.')}else if(!player.key)document.getElementById('help').textContent='EXIT LOCKED · FIND THE RED KEYCARD';else document.getElementById('help').textContent='EXIT LOCKED · ACTIVATE ALL THREE SWITCHES';}
 }
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&running){running=false;document.getElementById('panel').innerHTML='<h1>PAUSED</h1><p>Click below to return to the facility.</p><button id="resume">RESUME</button>';document.getElementById('overlay').style.display='grid';document.getElementById('resume').onclick=()=>{document.getElementById('overlay').style.display='none';running=true;last=performance.now();canvas.requestPointerLock?.()}}});
 requestAnimationFrame(frame);
