@@ -81,7 +81,7 @@ function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(l
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false;
 let enemies=[
-{x:2.5,y:5.5,hp:50,alive:true,hit:0},{x:10.5,y:2.5,hp:50,alive:true,hit:0},
+{x:2.5,y:5.5,hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0},{x:10.5,y:2.5,hp:50,alive:true,hit:0},
 {x:3.5,y:6.5,hp:50,alive:true,hit:0},{x:10.5,y:7.5,hp:50,alive:true,hit:0},
 {x:6.5,y:10.5,hp:50,alive:true,hit:0},{x:11.5,y:9.5,hp:50,alive:true,hit:0}
 ];
@@ -92,7 +92,7 @@ const keys={};let mouseDown=false,kills=0,shotCooldown=0;
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;if(!wall(nx,player.y)&&(doorOpen||Math.floor(nx)!==14||Math.floor(player.y)!==11))player.x=nx;if(!wall(player.x,ny)&&(doorOpen||Math.floor(player.x)!==14||Math.floor(ny)!==11))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
-function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.13&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.16;if(best.hp<=0){sound("kill");best.alive=false;kills++;}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
+function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.13&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
 function update(dt){if(!running)return;weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
 let speed=((keys.Shift||keys.run)?3.8:2.5)*dt,dx=0,dy=0;
 if(keys.w||keys.ArrowUp){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
@@ -105,7 +105,32 @@ dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive)player.a+=lookX*dt*2.8;
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
 if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;end('FACILITY CLEARED','You activated the yellow, red and blue switches and opened the exit.');return}if(keys[' ']||mouseDown)shoot();
-for(const e of enemies){if(!e.alive)continue;e.hit=Math.max(0,e.hit-dt);let vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);if(dist<7&&dist>0.65){let sp=.48*dt;let nx=e.x+vx/dist*sp,ny=e.y+vy/dist*sp;if(!wall(nx,e.y))e.x=nx;if(!wall(e.x,ny))e.y=ny}if(dist<.85&&Math.random()<dt*.7){let dmg=8;if(player.armor>0){let absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.2;if(player.hp<=0){dead=true;end('YOU DIED','The facility claimed another marine.');}}}
+for(const e of enemies){
+ if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
+ e.hit=Math.max(0,e.hit-dt);
+ e.attackAnim=Math.max(0,e.attackAnim-dt);
+ e.attackCooldown=Math.max(0,e.attackCooldown-dt);
+ const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
+ const angle=Math.atan2(vy,vx),visible=dist<7&&cast(angle).d>dist-.35;
+ if(visible&&dist>.78){
+  const sp=.62*dt,nx=e.x+vx/dist*sp,ny=e.y+vy/dist*sp;
+  if(!wall(nx,e.y))e.x=nx;
+  if(!wall(e.x,ny))e.y=ny;
+  e.walk+=dt*(keys.run?10:7);
+ }
+ if(visible&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
+  e.attackWindup=.24;e.attackAnim=.48;e.attackCooldown=1.15;
+ }
+ if(e.attackWindup>0){
+  e.attackWindup-=dt;
+  if(e.attackWindup<=0&&visible&&dist<1.5){
+   let dmg=10;
+   if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}
+   player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.28;
+   if(player.hp<=0){dead=true;end('YOU DIED','The facility claimed another marine.');return}
+  }
+ }
+}
 for(const p of pickups){if(p.taken||p.locked||Math.hypot(player.x-p.x,player.y-p.y)>.82)continue;p.taken=true;sound('pickup');if(p.type==='ammo')player.ammo+=20;if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key'){player.cards[p.color]=true;document.getElementById('help').textContent=p.color.toUpperCase()+' KEYCARD COLLECTED · FIND THE '+p.color.toUpperCase()+' SWITCH';}}
 document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=switches.filter(q=>q.active).length+'/3';
 }
@@ -131,15 +156,22 @@ ctx.fillStyle=glow+(Math.max(0,1-dist/7)*.16*pulse)+')';ctx.fillRect(x,top+heigh
 }
 if(hit.cell===3&&tex>.42&&tex<.58){ctx.fillStyle=shadeColor('#b04b37',shade*.75);ctx.fillRect(x,top+height*.72,3,Math.max(1,height*.025))}
 ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.fillRect(x,top+height-3,3,3)}
-let sprites=[];for(const e of enemies)if(e.alive)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+let sprites=[];for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
-const frame=Math.floor(performance.now()/145)%4;
-const sprite=demonFrames[frame];
-const drawW=sz*.76,drawH=sz*.98;
 ctx.save();ctx.imageSmoothingEnabled=false;
-if(s.obj.hit>0){ctx.globalAlpha=.9;ctx.filter='brightness(2.8) saturate(.25)'}
-ctx.drawImage(sprite,sx-drawW/2,sy+sz*.02,drawW,drawH);
+if(!s.obj.alive){
+ const fade=Math.min(1,s.obj.death/.3),corpseW=sz*.82,corpseH=sz*.24;
+ ctx.globalAlpha=fade*.82;ctx.filter='brightness(.48) saturate(.65)';
+ ctx.drawImage(demonFrames[0],sx-corpseW/2,sy+sz*.72,corpseW,corpseH);
+}else{
+ const frame=s.obj.attackAnim>0?4+((s.obj.attackAnim>.24)?0:1):Math.floor(s.obj.walk*1.6)%4;
+ const sprite=demonFrames[frame];
+ const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
+ const drawW=sz*(s.obj.attackAnim>0?.84:.76),drawH=sz*.98;
+ if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
+ ctx.drawImage(sprite,sx-drawW/2,sy+sz*.02-lunge,drawW,drawH);
+}
 ctx.restore();
 }
 else if(s.type==='switch'){
@@ -160,7 +192,7 @@ function shadeColor(hex,f){let n=parseInt(hex.slice(1),16),r=Math.floor(((n>>16)
 function makeDemonFrame(frame){
 const c=document.createElement('canvas');c.width=64;c.height=80;const g=c.getContext('2d');
 const px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
-const leg=frame===1?3:frame===3?-3:0,arm=frame===1?-2:frame===3?2:0;
+const leg=frame===1?3:frame===3?-3:0,arm=frame===1?-2:frame===3?2:frame===4?-9:frame===5?9:0;
 px(13,19,8,20,'#321316');px(43,19,8,20,'#321316');
 px(14,12,7,12,'#9d382b');px(43,12,7,12,'#9d382b');
 px(10,18,13,12,'#6e211f');px(41,18,13,12,'#6e211f');
@@ -181,7 +213,7 @@ px(14,24,4,5,'#d27a55');px(46,24,4,5,'#d27a55');
 px(24,27,3,3,'#f0a27a');px(37,27,3,3,'#f0a27a');
 return c;
 }
-const demonFrames=[0,1,2,3].map(makeDemonFrame);
+const demonFrames=[0,1,2,3,4,5].map(makeDemonFrame);
 function drawMinimap(){if(!mapVisible)return;const cell=7,cols=map[0].length,rows=map.length,pad=6,w=cols*cell+pad*2,h=rows*cell+pad*2,x=W-w-12,y=96;ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#05080ddd';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#b7a987';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);for(let my=0;my<rows;my++)for(let mx=0;mx<cols;mx++){if(!seen[my][mx])continue;ctx.fillStyle=map[my][mx]?'#777b78':'#292f32';ctx.fillRect(x+pad+mx*cell,y+pad+my*cell,cell-1,cell-1)}for(const sw of switches){if(seen[Math.floor(sw.y)]?.[Math.floor(sw.x)]){ctx.fillStyle=sw.active?'#45e985':'#899095';ctx.fillRect(x+pad+sw.x*cell-2,y+pad+sw.y*cell-2,4,4)}}if(seen[Math.floor(exitDoor.y)]?.[Math.floor(exitDoor.x)]){ctx.fillStyle=doorOpen?'#55e98b':'#d94b3d';ctx.fillRect(x+pad+exitDoor.x*cell-2,y+pad+exitDoor.y*cell-2,5,5)}const px=x+pad+player.x*cell,py=y+pad+player.y*cell;ctx.translate(px,py);ctx.rotate(player.a);ctx.fillStyle='#fff2a8';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-2.5);ctx.lineTo(-3,2.5);ctx.closePath();ctx.fill();ctx.restore();}
 function drawCrosshair(){const cx=W/2,cy=H/2,size=hitMarker>0?9:6;ctx.save();ctx.strokeStyle=hitMarker>0?'#ff5544':'#e8e2cf';ctx.globalAlpha=hitMarker>0?1:.72;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-size-3,cy);ctx.lineTo(cx-size,cy);ctx.moveTo(cx+size,cy);ctx.lineTo(cx+size+3,cy);ctx.moveTo(cx,cy-size-3);ctx.lineTo(cx,cy-size);ctx.moveTo(cx,cy+size);ctx.lineTo(cx,cy+size+3);ctx.stroke();if(hitMarker>0){ctx.beginPath();ctx.moveTo(cx-13,cy-13);ctx.lineTo(cx-7,cy-7);ctx.moveTo(cx+13,cy-13);ctx.lineTo(cx+7,cy-7);ctx.moveTo(cx-13,cy+13);ctx.lineTo(cx-7,cy+7);ctx.moveTo(cx+13,cy+13);ctx.lineTo(cx+7,cy+7);ctx.stroke()}ctx.restore()}
 function drawWeapon(){const scale=Math.min(W,H)/700,x=W/2+Math.sin(walkPhase)*2,y=H+8+Math.abs(Math.sin(walkPhase*2))*3+weaponKick*13;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
@@ -198,7 +230,7 @@ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
 document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }else lock();
 }
-function reset(){seen.forEach(r=>r.fill(false));doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;revealMap();player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};document.getElementById('key').textContent='Y:NO R:NO B:NO';kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>{p.taken=false;if(p.color==='blue'||p.color==='red')p.locked=true});document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
+function reset(){seen.forEach(r=>r.fill(false));doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;revealMap();player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};document.getElementById('key').textContent='Y:NO R:NO B:NO';kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true;e.hit=0;e.death=0;e.walk=0;e.attackAnim=0;e.attackWindup=0;e.attackCooldown=0});pickups.forEach(p=>{p.taken=false;if(p.color==='blue'||p.color==='red')p.locked=true});document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
