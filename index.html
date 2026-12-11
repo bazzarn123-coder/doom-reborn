@@ -48,7 +48,7 @@ html,body{height:100%;height:100dvh}
 <button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
-<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Walk over the keycards to collect them. Use the three large coloured wall switches only: yellow releases red, red releases blue, and blue unlocks the exit. Only the three large wall panels are switches. Small floor objects are ammo, health or armour supplies.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Level One: collect the keycards, activate the matching wall switches and reach the exit. Escaping Level One opens the larger Lower Foundry in Level Two, with a new layout, relocated keys and switches, brick walls and rusted ironwork.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -75,21 +75,60 @@ const raw=[
 "1000100010001001",
 "1111111111111111"
 ];
-const map=raw.map(r=>r.split('').map(Number));
-const seen=map.map(r=>r.map(()=>false));let mapVisible=true;
+let map=raw.map(r=>r.split('').map(Number));
+let seen=map.map(r=>r.map(()=>false));let mapVisible=true;
 function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(let y=Math.max(0,py-3);y<=Math.min(map.length-1,py+3);y++)for(let x=Math.max(0,px-3);x<=Math.min(map[y].length-1,px+3);x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<3.6)seen[y][x]=true;}
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
-let doorOpen=false;
+let doorOpen=false,levelNumber=1;
 const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0});
 let enemies=[
 {x:2.5,y:5.5,...enemyState()},{x:10.5,y:2.5,...enemyState()},
 {x:3.5,y:6.5,...enemyState()},{x:10.5,y:7.5,...enemyState()},
 {x:6.5,y:10.5,...enemyState()},{x:11.5,y:9.5,...enemyState()}
 ];
+const levelOneEnemies=enemies.map(e=>({x:e.x,y:e.y,...enemyState()}));
 let pickups=[{x:1.5,y:2.5,type:'ammo',taken:false},{x:13.5,y:7.5,type:'health',taken:false},{x:9.5,y:6.5,type:'key',color:'yellow',taken:false},{x:1.5,y:9.5,type:'key',color:'blue',locked:true,taken:false},{x:13.5,y:3.5,type:'key',color:'red',locked:true,taken:false},{x:5.5,y:11.5,type:'armor',taken:false}];
-const switches=[{x:3.5,y:3.5,color:'yellow',active:false},{x:10.5,y:5.5,color:'red',active:false},{x:5.5,y:10.5,color:'blue',active:false}];
-const exitDoor={x:14.25,y:11.5};
+const levelOnePickups=pickups.map(p=>({...p}));
+let switches=[{x:3.5,y:3.5,color:'yellow',active:false},{x:10.5,y:5.5,color:'red',active:false},{x:5.5,y:10.5,color:'blue',active:false}];
+const levelOneSwitches=switches.map(q=>({...q}));
+let exitDoor={x:14.25,y:11.5};const levelOneExit={...exitDoor};
 const keys={};let mouseDown=false,kills=0,shotCooldown=0;
+
+function buildLevelTwoMap(){
+ const w=24,h=18,m=Array.from({length:h},()=>Array(w).fill(0));
+ for(let x=0;x<w;x++){m[0][x]=1;m[h-1][x]=1}
+ for(let y=0;y<h;y++){m[y][0]=1;m[y][w-1]=1}
+ for(let x=2;x<w-2;x++){if(![5,12,19].includes(x))m[5][x]=1;if(![3,9,17,21].includes(x))m[11][x]=1}
+ for(let y=2;y<h-2;y++){if(![3,8,14].includes(y))m[y][7]=1;if(![4,9,14].includes(y))m[y][16]=1}
+ for(const [x,y] of [[3,8],[4,8],[12,3],[13,3],[19,8],[20,8],[10,13],[10,14],[4,13],[5,13]])m[y][x]=1;
+ return m;
+}
+function loadLevelTwo(){
+ levelNumber=2;map=buildLevelTwoMap();seen=map.map(r=>r.map(()=>false));
+ player.x=2.5;player.y=2.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ enemies=[
+  {x:5.5,y:3.5,...enemyState()},{x:11.5,y:2.5,...enemyState()},{x:19.5,y:3.5,...enemyState()},
+  {x:3.5,y:9.5,...enemyState()},{x:12.5,y:8.5,...enemyState()},{x:20.5,y:9.5,...enemyState()},
+  {x:5.5,y:15.5,...enemyState()},{x:14.5,y:14.5,...enemyState()},{x:19.5,y:15.5,...enemyState()}
+ ];
+ pickups=[
+  {x:8.5,y:2.5,type:'ammo',taken:false},{x:14.5,y:7.5,type:'health',taken:false},
+  {x:21.5,y:2.5,type:'key',color:'yellow',taken:false},
+  {x:21.5,y:14.5,type:'key',color:'red',locked:true,taken:false},
+  {x:2.5,y:14.5,type:'key',color:'blue',locked:true,taken:false},
+  {x:11.5,y:14.5,type:'armor',taken:false},{x:6.5,y:9.5,type:'ammo',taken:false}
+ ];
+ switches=[
+  {x:4.5,y:4.5,color:'yellow',active:false},
+  {x:18.5,y:8.5,color:'red',active:false},
+  {x:11.5,y:15.5,color:'blue',active:false}
+ ];
+ exitDoor={x:22.5,y:16.5};revealMap();
+ document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
+ document.getElementById('help').textContent='LEVEL 2 · THE LOWER FOUNDRY · FIND THE YELLOW ACCESS CARD';
+ document.getElementById('overlay').style.display='none';
+}
+
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
 function enemyWall(x,y){const r=.27;if(wall(x,y))return true;for(let i=0;i<16;i++){const a=i*Math.PI/8;if(wall(x+Math.cos(a)*r,y+Math.sin(a)*r))return true}return false}
 function moveEnemy(e,dx,dy){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.06)),sx=dx/steps,sy=dy/steps;for(let i=0;i<steps;i++){if(!enemyWall(e.x+sx,e.y))e.x+=sx;if(!enemyWall(e.x,e.y+sy))e.y+=sy}}
@@ -109,7 +148,7 @@ dx+=(Math.cos(player.a)*forward+Math.cos(player.a+Math.PI/2)*strafe)*speed;
 dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
-if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;end('FACILITY CLEARED','You activated the yellow, red and blue switches and opened the exit.');return}if(keys[' ']||mouseDown)shoot();
+if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else{end('FOUNDRY CLEARED','You escaped the lower foundry. The facility is clear.');return}}if(keys[' ']||mouseDown)shoot();
 for(const e of enemies){
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
@@ -144,18 +183,27 @@ document.getElementById('health').textContent=Math.ceil(player.hp);document.getE
 }
 function draw(){const now=performance.now();ctx.fillStyle='#101722';ctx.fillRect(0,0,W,H/2);ctx.fillStyle='#292321';ctx.fillRect(0,H/2,W,H/2);
 let horizon=H/2+Math.sin(now*.001)*1.2;
-for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=hit.cell===2?'#526f82':hit.cell===3?'#76604a':'#686b68';let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%6===0;
+for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=hit.cell===2?'#526f82':hit.cell===3?'#76604a':(levelNumber===2?'#79513b':'#686b68');let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%6===0;
 const seamY=top+height*(.18+Math.floor(tex*4)*.2);
 ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
-// Raised brick courses and staggered mortar joints give the corridors more depth.
-for(let course=0;course<5;course++){const by=top+height*(.12+course*.17);ctx.fillStyle=shadeColor('#292d2d',shade*.9);ctx.fillRect(x,by,3,Math.max(1,height*.009));}
-if(Math.floor(tex*6)%2===0){ctx.fillStyle=shadeColor('#b5aa91',shade*.22);ctx.fillRect(x,top+height*.12,1,height*.16);ctx.fillRect(x,top+height*.46,1,height*.16);ctx.fillRect(x,top+height*.80,1,height*.12);}
+// Repeating procedural masonry with staggered vertical joints.
+const mortar=levelNumber===2?'#30231d':'#292d2d',brickLight=levelNumber===2?'#a16a49':'#b5aa91';
+const courses=5,courseH=height/courses;
+for(let course=0;course<courses;course++){
+ const by=top+course*courseH,stagger=course%2?.5:0,joint=((tex*4+stagger)%1+1)%1;
+ ctx.fillStyle=shadeColor(mortar,shade*.95);ctx.fillRect(x,by,3,Math.max(1,height*.012));
+ if(joint<.075){ctx.fillStyle=shadeColor('#241b17',shade*.9);ctx.fillRect(x,by+1,3,Math.max(1,courseH*.94))}
+ const variation=((tileX*13+tileY*7+course*5)%7)/100;
+ ctx.fillStyle=shadeColor(brickLight,shade*(.16+variation));ctx.fillRect(x,by+courseH*.16,2,Math.max(1,courseH*.68));
+}
+if(levelNumber===2){const rust=((tileX*17+tileY*11+Math.floor(tex*9))%5);if(rust===0){ctx.fillStyle=shadeColor('#8e452b',shade*.32);ctx.fillRect(x,top+height*.31,3,Math.max(1,height*.08))}}
+else if(Math.floor(tex*6)%2===0){ctx.fillStyle=shadeColor('#b5aa91',shade*.22);ctx.fillRect(x,top+height*.12,1,height*.16);ctx.fillRect(x,top+height*.46,1,height*.16);ctx.fillRect(x,top+height*.80,1,height*.12);}
 
 if(tex<.035||tex>.965){ctx.fillStyle=shadeColor('#c0b9a7',shade*.34);ctx.fillRect(x,top+height*.045,2,height*.91);ctx.fillStyle=shadeColor('#15191a',shade*.8);ctx.fillRect(x,top+height*.12,2,height*.76)}
 if(Math.floor(tex*8)%2===0){ctx.fillStyle=shadeColor('#c1b8a4',shade*.16);ctx.fillRect(x,top+height*.08,1,height*.84)}
 if(fixture&&tex>.28&&tex<.72){
 const pulse=.72+.28*Math.sin(now*.006+tileX*2+tileY);
-const zones=[{x:9.5,y:6.5,c:'#e7bd42',g:'rgba(255,205,72,'},{x:13.5,y:3.5,c:'#d94b3f',g:'rgba(255,75,55,'},{x:1.5,y:9.5,c:'#398edc',g:'rgba(70,160,255,'}];
+const zones=pickups.filter(p=>p.type==='key').map(p=>({x:p.x,y:p.y,c:p.color==='yellow'?'#e7bd42':p.color==='red'?'#d94b3f':'#398edc',g:p.color==='yellow'?'rgba(255,205,72,':p.color==='red'?'rgba(255,75,55,':'rgba(70,160,255,'}));
 let zone=zones[0],zd=99;for(const z of zones){const q=Math.hypot(hit.x-z.x,hit.y-z.y);if(q<zd){zd=q;zone=z}}
 const tint=zd<4.5?zone.c:'#d4b66d',glow=zd<4.5?zone.g:'rgba(255,190,105,';
 ctx.fillStyle=shadeColor('#111719',shade);ctx.fillRect(x,top+height*.105,3,Math.max(2,height*.075));
@@ -184,15 +232,15 @@ ctx.restore();
 }
 else if(s.type==='switch'){
 const active=s.obj.active,w=sz*.5,h=sz*.78,top=sy+sz*.12;
-ctx.fillStyle='#101316';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#555b5c';ctx.fillRect(sx-w*.46,top+sz*.035,w*.92,h-sz*.07);ctx.fillStyle='#20272a';ctx.fillRect(sx-w*.36,top+sz*.09,w*.72,h-sz*.18);
+ctx.fillStyle='#101316';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#70472f';ctx.fillRect(sx-w*.46,top+sz*.035,w*.92,h-sz*.07);ctx.fillStyle='#20272a';ctx.fillRect(sx-w*.36,top+sz*.09,w*.72,h-sz*.18);
 const switchTint=s.obj.color==='yellow'?'#e5bd42':s.obj.color==='blue'?'#3e9ce8':'#d94b3f';ctx.fillStyle=switchTint;ctx.fillRect(sx-w*.4,top+sz*.07,w*.8,Math.max(2,sz*.045));ctx.fillStyle=active?'#3be477':switchTint;ctx.fillRect(sx-w*.25,top+sz*.14,w*.5,sz*.14);
 ctx.fillStyle='#090c0e';ctx.fillRect(sx-w*.2,top+sz*.34,w*.4,sz*.27);ctx.fillStyle='#aeb6b3';ctx.fillRect(sx-w*.13,top+sz*.38,w*.26,sz*.08);
 ctx.strokeStyle=active?'#7affad':'#e8c36b';ctx.lineWidth=Math.max(2,sz*.045);ctx.beginPath();ctx.moveTo(sx,top+sz*.57);ctx.lineTo(sx+(active?sz*.12:-sz*.12),top+sz*(active?.39:.48));ctx.stroke();ctx.fillStyle='#d8d5c9';ctx.beginPath();ctx.arc(sx+(active?sz*.12:-sz*.12),top+sz*(active?.39:.48),Math.max(2,sz*.055),0,Math.PI*2);ctx.fill();ctx.fillStyle='#bcb7aa';ctx.fillRect(sx-w*.35,top+h-sz*.09,w*.7,Math.max(2,sz*.035));
 }
 else if(s.type==='exit'){
 const unlocked=doorOpen,w=sz*.9,h=sz*1.28,top=sy-sz*.12;
-ctx.fillStyle='#090b0d';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#858078';ctx.fillRect(sx-w*.48,top,w*.96,h);ctx.fillStyle='#292e31';ctx.fillRect(sx-w*.39,top+sz*.06,w*.78,h-sz*.08);ctx.fillStyle=unlocked?'#285b3b':'#64251f';ctx.fillRect(sx-w*.34,top+sz*.1,w*.68,h-sz*.16);ctx.fillStyle='#14191b';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);if(doorOpen){ctx.fillStyle='#030506';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);ctx.fillStyle='#8b9b92';ctx.fillRect(sx-w*.34,top+sz*.1,w*.07,h-sz*.16)}
-ctx.fillStyle=unlocked?'#58e88a':'#e24a35';ctx.fillRect(sx-w*.25,top+sz*.22,w*.5,sz*.085);ctx.fillStyle='#d6c28d';ctx.fillRect(sx+w*.23,top+sz*.62,sz*.045,sz*.045);ctx.fillStyle='#777b78';ctx.fillRect(sx-w*.29,top+sz*.48,w*.58,sz*.035);ctx.fillRect(sx-w*.29,top+sz*.77,w*.58,sz*.035);ctx.fillStyle=unlocked?'#a6ffd0':'#ffbd68';ctx.fillRect(sx-w*.12,top+sz*.34,w*.24,sz*.045);ctx.fillStyle='#171d20';ctx.fillRect(sx-w*.31,top+sz*.13,w*.045,h-sz*.22);ctx.fillRect(sx+w*.265,top+sz*.13,w*.045,h-sz*.22);ctx.fillStyle='#a5a59a';for(let k=0;k<4;k++){const ry=top+sz*(.2+k*.19);ctx.fillRect(sx-w*.29,ry,w*.58,Math.max(1,sz*.018));}ctx.fillStyle='#c2b99e';for(const side of [-1,1])for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(sx+side*w*.405,top+sz*(.16+k*.27),Math.max(1,sz*.018),0,Math.PI*2);ctx.fill();}ctx.fillStyle=unlocked?'#43e987':'#d84b37';for(let k=0;k<3;k++)ctx.fillRect(sx-w*.19+k*w*.19,top+sz*.285,Math.max(1,w*.09),Math.max(1,sz*.035));
+ctx.fillStyle='#090b0d';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#76513a';ctx.fillRect(sx-w*.48,top,w*.96,h);ctx.fillStyle='#292e31';ctx.fillRect(sx-w*.39,top+sz*.06,w*.78,h-sz*.08);ctx.fillStyle=unlocked?'#285b3b':'#64251f';ctx.fillRect(sx-w*.34,top+sz*.1,w*.68,h-sz*.16);ctx.fillStyle='#14191b';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);if(doorOpen){ctx.fillStyle='#030506';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);ctx.fillStyle='#8b9b92';ctx.fillRect(sx-w*.34,top+sz*.1,w*.07,h-sz*.16)}
+ctx.fillStyle=unlocked?'#58e88a':'#e24a35';ctx.fillRect(sx-w*.25,top+sz*.22,w*.5,sz*.085);ctx.fillStyle='#d6c28d';ctx.fillRect(sx+w*.23,top+sz*.62,sz*.045,sz*.045);ctx.fillStyle='#777b78';ctx.fillRect(sx-w*.29,top+sz*.48,w*.58,sz*.035);ctx.fillRect(sx-w*.29,top+sz*.77,w*.58,sz*.035);ctx.fillStyle=unlocked?'#a6ffd0':'#ffbd68';ctx.fillRect(sx-w*.12,top+sz*.34,w*.24,sz*.045);ctx.fillStyle='#171d20';ctx.fillRect(sx-w*.31,top+sz*.13,w*.045,h-sz*.22);ctx.fillRect(sx+w*.265,top+sz*.13,w*.045,h-sz*.22);ctx.fillStyle='#a96b3d';for(let k=0;k<4;k++){const ry=top+sz*(.2+k*.19);ctx.fillRect(sx-w*.29,ry,w*.58,Math.max(1,sz*.018));}ctx.fillStyle='#c2b99e';for(const side of [-1,1])for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(sx+side*w*.405,top+sz*(.16+k*.27),Math.max(1,sz*.018),0,Math.PI*2);ctx.fill();}ctx.fillStyle=unlocked?'#43e987':'#d84b37';for(let k=0;k<3;k++)ctx.fillRect(sx-w*.19+k*w*.19,top+sz*.285,Math.max(1,w*.09),Math.max(1,sz*.035));
 }
 else if(s.type==='key'){const w=sz*.58,h=sz*.36,top=sy+sz*.24,col=s.obj.color==='yellow'?'#d6ad36':s.obj.color==='blue'?'#368fd0':'#c83e32',shine=s.obj.color==='yellow'?'#ffe77a':s.obj.color==='blue'?'#83caff':'#ff8775';ctx.fillStyle='#080b0e';ctx.beginPath();ctx.moveTo(sx-w*.5,top);ctx.lineTo(sx+w*.42,top);ctx.lineTo(sx+w*.5,top+sz*.07);ctx.lineTo(sx+w*.5,top+h);ctx.lineTo(sx-w*.5,top+h);ctx.closePath();ctx.fill();ctx.fillStyle=col;ctx.fillRect(sx-w*.46,top+sz*.025,w*.92,h-sz*.05);ctx.fillStyle=shine;ctx.fillRect(sx-w*.4,top+sz*.045,w*.8,h*.13);ctx.fillStyle='#d9d6c9';ctx.fillRect(sx-w*.32,top+h*.29,w*.24,h*.42);ctx.fillStyle='#24292b';ctx.fillRect(sx-w*.29,top+h*.32,w*.18,h*.36);ctx.fillStyle='#fff';ctx.font='bold '+Math.max(10,sz*.13)+'px Consolas';ctx.textAlign='center';ctx.fillText(s.obj.color.toUpperCase()+' ACCESS',sx,top+h*.86);ctx.textAlign='start'}else if(s.type==='health'){const w=sz*.34,h=sz*.34,top=sy+sz*.27;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.035,w*1.24,h+sz*.07);ctx.fillStyle='#b52e2e';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#fff0df';ctx.fillRect(sx-w*.13,top+h*.17,w*.26,h*.66);ctx.fillRect(sx-w*.33,top+h*.37,w*.66,h*.26)}else if(s.type==='armor'){const w=sz*.38,h=sz*.34,top=sy+sz*.27;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.035,w*1.24,h+sz*.07);ctx.fillStyle='#287da5';ctx.beginPath();ctx.moveTo(sx,top);ctx.lineTo(sx+w*.48,top+h*.18);ctx.lineTo(sx+w*.38,top+h*.7);ctx.lineTo(sx,top+h);ctx.lineTo(sx-w*.38,top+h*.7);ctx.lineTo(sx-w*.48,top+h*.18);ctx.closePath();ctx.fill();ctx.strokeStyle='#a9e7f7';ctx.lineWidth=Math.max(1,sz*.025);ctx.stroke()}else{const w=sz*.42,h=sz*.32,top=sy+sz*.28;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.025,w*1.24,h+sz*.05);for(let k=0;k<3;k++){const bx=sx-w*.36+k*w*.27;ctx.fillStyle='#b47a32';ctx.fillRect(bx,top+sz*.07,w*.16,h*.72);ctx.fillStyle='#f4d078';ctx.fillRect(bx,top+sz*.035,w*.16,sz*.07);ctx.fillStyle='#d7d0b4';ctx.fillRect(bx,top+h*.68,w*.16,h*.12)}}}
 drawMinimap();drawCrosshair();drawWeapon();if(damage>0){ctx.fillStyle='rgba(220,0,0,'+(damage*1.3)+')';ctx.fillRect(0,0,W,H)}}
@@ -293,7 +341,7 @@ ctx.fillStyle='#4d5559';ctx.fillRect(-29,-132,58,74);ctx.fillStyle='#777d7c';ctx
 ctx.fillStyle='#6d3928';ctx.beginPath();ctx.moveTo(-25,-68);ctx.lineTo(25,-68);ctx.lineTo(32,8);ctx.lineTo(18,22);ctx.lineTo(-18,22);ctx.closePath();ctx.fill();ctx.fillStyle='#292c2d';ctx.fillRect(-19,-58,38,8);for(let i=0;i<4;i++){ctx.fillStyle='#a66a43';ctx.fillRect(-15,-44+i*13,30,4)}ctx.fillStyle='#b6b9ad';ctx.fillRect(-24,-89,48,5);ctx.fillStyle='#0a0d0f';ctx.fillRect(-8,-139,16,5);
 if(flash>0){ctx.fillStyle='#fff0a2';ctx.beginPath();ctx.moveTo(-13,-151);ctx.lineTo(-26,-190);ctx.lineTo(0,-176);ctx.lineTo(26,-190);ctx.lineTo(13,-151);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8b35';ctx.beginPath();ctx.arc(0,-166,12,0,Math.PI*2);ctx.fill()}ctx.restore()}
 
-function end(title,msg){running=false;document.exitPointerLock?.();document.getElementById('panel').innerHTML='<h1>'+title+'</h1><p>'+msg+'</p><p>Kills: '+kills+' / '+enemies.length+'</p><button id="restart">TRY AGAIN</button>';document.getElementById('overlay').style.display='grid';document.getElementById('restart').onclick=reset}
+function end(title,msg){running=false;document.exitPointerLock?.();document.getElementById('panel').innerHTML='<h1>'+title+'</h1><p>'+msg+'</p><p>Kills: '+kills+'</p><button id="restart">RESTART FROM LEVEL 1</button>';document.getElementById('overlay').style.display='grid';document.getElementById('restart').onclick=reset}
 function requestLandscape(){
 if(!matchMedia('(pointer: coarse)').matches&&innerWidth>1000)return;
 const lock=()=>{try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(e){}};
@@ -301,7 +349,17 @@ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
 document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }else lock();
 }
-function reset(){seen.forEach(r=>r.fill(false));doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;revealMap();player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};document.getElementById('key').textContent='Y:NO R:NO B:NO';kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=findEnemySpawn(...[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i]);e.x=starts.x;e.y=starts.y;e.hp=50;e.alive=true;e.hit=0;e.death=0;e.walk=0;e.attackAnim=0;e.attackWindup=0;e.attackCooldown=0});pickups.forEach(p=>{p.taken=false;if(p.color==='blue'||p.color==='red')p.locked=true});document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
+function reset(){
+ levelNumber=1;map=raw.map(r=>r.split('').map(Number));seen=map.map(r=>r.map(()=>false));
+ doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};
+ enemies=levelOneEnemies.map(e=>({...e,...enemyState()}));pickups=levelOnePickups.map(p=>({...p,taken:false,locked:p.color==='blue'||p.color==='red'}));
+ switches=levelOneSwitches.map(q=>({...q,active:false}));exitDoor={...levelOneExit};revealMap();
+ document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
+ kills=0;dead=false;won=false;document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';
+ document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';
+ document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
+ requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
+}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
