@@ -48,7 +48,7 @@ html,body{height:100%;height:100dvh}
 <button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
-<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Level One leads into the Lower Foundry (Level Two), then the Iron Maze (Level Three), and finally the Blackout Ward (Level Four). The Blackout Ward is a different maze with exactly 12 demons, dark concrete walls, weak flickering wall bulbs and rusty doors.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Level One leads into the Lower Foundry (Level Two), then the Iron Maze (Level Three), and finally the Blackout Ward (Level Four). The Blackout Ward is a different maze with exactly 12 demons, dark concrete walls, weak flickering wall bulbs and rusty doors.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p style="margin:10px 0 0"><button id="skipLevelFour" style="font-size:13px;padding:9px 14px;background:#55452d;border:1px solid #b38b4e">TEST MODE: SKIP TO LEVEL 4</button></p><p class="small">Temporary testing shortcut · starts Level Four with fresh health, armor and ammo.</p><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -444,8 +444,16 @@ function reset(){
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
  requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
 }
+function startLevelFourTest(){
+ // Temporary playtest shortcut: initialize a clean run, then load Level Four directly.
+ player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};
+ kills=0;dead=false;won=false;document.getElementById('kills').textContent='0';
+ document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
+ loadLevelFour();requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
+}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
+document.getElementById('skipLevelFour').onclick=startLevelFourTest;
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
 const soundToggle=document.getElementById('soundToggle');
 soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;soundToggle.textContent='SOUND: '+(soundEnabled?'ON':'OFF');if(soundEnabled){audioReady();sfx(620,.1,'triangle',.03,100)}});
