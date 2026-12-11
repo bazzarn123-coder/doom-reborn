@@ -149,3 +149,11 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Not yet tested:** full browser combat, sprite transparency/cropping, whether pillar cover feels balanced, and live GitHub Pages deployment.
 
 **Next hand-off:** Play the Level Four-to-Five transition, verify the Warden sprite renders cleanly, test breaking line of sight by moving behind each pillar, and tune boss speed/damage if the fight is unfair or too easy.
+
+
+### 2026-12-11 — Warden spritesheet animation fix
+- Fixed the Level Five Warden rendering bug: the previous renderer drew the entire 1120 × 895 `boss-sprite.png` sheet as one sprite.
+- The loader now slices the sheet into 20 cells (5 columns × 4 action rows), removes connected light neutral background pixels, and stores the individual frames.
+- The Warden now cycles through the five forward-walk frames while moving and the five melee-attack frames during its attack animation. Procedural demon art remains the fallback if the boss asset fails to load.
+- **Checks performed:** confirmed the main-branch JavaScript parses, all 20 frames are extracted, walking and attack frame selection are wired, and the old full-sheet draw path is gone.
+- **Not yet tested:** visual quality of the extracted transparency and live browser gameplay. Please refresh after GitHub Pages deploys the commit and test Level Five.
