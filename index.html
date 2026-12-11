@@ -83,8 +83,34 @@ function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(l
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false,levelNumber=1;
 const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,boss:false});
-let bossSprite=null,bossMaxHp=900;
-function loadBossSprite(){const img=new Image();img.onload=()=>{bossSprite=img};img.onerror=()=>{bossSprite=null};img.src='boss-sprite.png'}
+let bossFrames=[],bossMaxHp=900;
+function cleanBossCell(sheet,sx,sy,sw,sh){
+ const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+ c.width=Math.floor(sw);c.height=Math.floor(sh);g.drawImage(sheet,sx,sy,sw,sh,0,0,c.width,c.height);
+ const im=g.getImageData(0,0,c.width,c.height),p=im.data,w=c.width,h=c.height,n=w*h;
+ const queue=new Int32Array(n),seen=new Uint8Array(n);let head=0,tail=0;
+ const isBackdrop=i=>{const r=p[i*4],gg=p[i*4+1],b=p[i*4+2],hi=Math.max(r,gg,b),lo=Math.min(r,gg,b),light=(r+gg+b)/3;return hi-lo<68&&light>92};
+ const seed=i=>{if(!seen[i]&&isBackdrop(i)){seen[i]=1;queue[tail++]=i}};
+ for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}
+ for(let y=1;y<h-1;y++){seed(y*w);seed(y*w+w-1)}
+ while(head<tail){const q=queue[head++],a=q%w;p[q*4+3]=0;if(a>0)seed(q-1);if(a<w-1)seed(q+1);if(q>=w)seed(q-w);if(q<n-w)seed(q+w)}
+ g.putImageData(im,0,0);return c;
+}
+function loadBossSprite(){
+ const img=new Image();
+ img.onload=()=>{
+  // 1120x895 sheet: five animation frames per row, four action rows.
+  const cellW=img.naturalWidth/5,cellH=img.naturalHeight/4;
+  bossFrames=[];
+  for(let row=0;row<4;row++)for(let col=0;col<5;col++){
+   // Trim the printed row captions while retaining the full character poses.
+   const sx=col*cellW,sy=row*cellH+24,sh=cellH-24;
+   bossFrames.push(cleanBossCell(img,sx,sy,cellW,sh));
+  }
+ };
+ img.onerror=()=>{bossFrames=[];console.warn('Warden spritesheet unavailable; using procedural fallback.')};
+ img.src='boss-sprite.png';
+}
 loadBossSprite();
 let enemies=[
 {x:2.5,y:5.5,...enemyState()},{x:10.5,y:2.5,...enemyState()},
@@ -350,7 +376,13 @@ if(!s.obj.alive){
  const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
  const drawW=sz*(s.obj.boss?1.72:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?1.48:.98);
  if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
- const art=s.obj.boss&&bossSprite&&bossSprite.complete&&bossSprite.naturalWidth?bossSprite:sprite;
+ let art=sprite;
+ if(s.obj.boss&&bossFrames.length){
+  const bossFrame=s.obj.attackAnim>0
+   ?5+Math.min(4,Math.floor(((.58-s.obj.attackAnim)/.58)*5))
+   :Math.floor(s.obj.walk*1.5)%5;
+  art=bossFrames[bossFrame];
+ }
  ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*.42:0),drawW,drawH);
 }
 ctx.restore();
