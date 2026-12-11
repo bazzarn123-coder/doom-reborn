@@ -19,6 +19,7 @@ html,body{overscroll-behavior:none}
 #soundToggle{position:fixed;top:12px;right:12px;z-index:8;background:#171b20dd;border:1px solid #ffffff55;padding:8px 11px;font-size:12px;min-height:36px;pointer-events:auto}#mapToggle{position:fixed;top:56px;right:12px;z-index:8;background:#171b20dd;border:1px solid #ffffff55;padding:7px 10px;font-size:11px;min-height:32px;pointer-events:auto}#rotatePrompt{display:none;position:fixed;inset:0;z-index:20;background:#08090c;align-items:center;justify-content:center;text-align:center;padding:28px}
 #rotatePrompt .rotateCard{max-width:330px;border:1px solid #a83b2d;background:linear-gradient(#211819,#090a0d);padding:28px;box-shadow:0 0 45px #a21e1855}
 #rotatePrompt .phone{font-size:54px;display:block;margin-bottom:12px;color:#f0c66b}
+#bossBar{display:none;position:fixed;z-index:4;top:48px;left:50%;transform:translateX(-50%);width:min(420px,58vw);padding:5px 8px;background:#080707dd;border:1px solid #9b493d;text-align:center;color:#f1d8c8;font-size:12px;letter-spacing:2px;text-shadow:1px 1px #000}#bossTrack{height:10px;margin-top:4px;background:#241313;border:1px solid #6e332c}#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#7c1717,#e14b36);transition:width .12s}
 #rotatePrompt h2{color:#e45a40;letter-spacing:2px;margin:0 0 10px}
 #rotatePrompt p{color:#ccc;line-height:1.5;margin:0}
 @media(orientation:landscape) and (max-width:1000px){
@@ -45,10 +46,10 @@ html,body{height:100%;height:100dvh}
 <body>
 <canvas id="game"></canvas>
 <div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E ACTIVATE / EXIT · ESC PAUSE</div>
-<button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
+<div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
-<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Level One leads into the Lower Foundry (Level Two), then the Iron Maze (Level Three), and finally the Blackout Ward (Level Four). The Blackout Ward is a different maze with exactly 12 demons, dark concrete walls, weak flickering wall bulbs and rusty doors.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p style="margin:10px 0 0"><button id="skipLevelFour" style="font-size:13px;padding:9px 14px;background:#55452d;border:1px solid #b38b4e">TEST MODE: SKIP TO LEVEL 4</button></p><p class="small">Temporary testing shortcut · starts Level Four with fresh health, armor and ammo.</p><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Four stages lead to the Blackout Ward. Level Five is the final boss arena.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p style="margin:10px 0 0"><button id="skipLevelFour" style="font-size:13px;padding:9px 14px;background:#55452d;border:1px solid #b38b4e">TEST MODE: SKIP TO LEVEL 4</button></p><p class="small">Temporary testing shortcut · starts Level Four with fresh health, armor and ammo.</p><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -80,7 +81,10 @@ let seen=map.map(r=>r.map(()=>false));let mapVisible=true;
 function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(let y=Math.max(0,py-3);y<=Math.min(map.length-1,py+3);y++)for(let x=Math.max(0,px-3);x<=Math.min(map[y].length-1,px+3);x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<3.6)seen[y][x]=true;}
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false,levelNumber=1;
-const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0});
+const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,boss:false});
+let bossSprite=null,bossMaxHp=900;
+function loadBossSprite(){const img=new Image();img.onload=()=>{bossSprite=img};img.onerror=()=>{bossSprite=null};img.src='boss-sprite.png'}
+loadBossSprite();
 let enemies=[
 {x:2.5,y:5.5,...enemyState()},{x:10.5,y:2.5,...enemyState()},
 {x:3.5,y:6.5,...enemyState()},{x:10.5,y:7.5,...enemyState()},
@@ -215,6 +219,32 @@ function loadLevelFour(){
  document.getElementById('overlay').style.display='none';
 }
 
+function buildLevelFiveMap(){
+ const w=22,h=16,m=Array.from({length:h},()=>Array(w).fill(0));
+ for(let x=0;x<w;x++){m[0][x]=1;m[h-1][x]=1}
+ for(let y=0;y<h;y++){m[y][0]=1;m[y][w-1]=1}
+ // Open industrial arena: scattered heavy pillars leave broad routes around the room.
+ for(const [x,y] of [[7,3],[7,4],[7,11],[7,12],[13,3],[13,4],[13,11],[13,12],[10,6],[10,9]])m[y][x]=1;
+ // Short broken barricades create cover without turning the arena into a maze.
+ for(const x of [4,5,16,17])m[5][x]=1;
+ for(const x of [4,5,16,17])m[10][x]=1;
+ return m;
+}
+function loadLevelFive(){
+ levelNumber=5;map=buildLevelFiveMap();seen=map.map(r=>r.map(()=>false));
+ player.x=2.5;player.y=7.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ enemies=[{x:18.5,y:7.5,...enemyState(),hp:bossMaxHp,boss:true}];
+ pickups=[
+  {x:5.5,y:7.5,type:'ammo',taken:false},{x:6.5,y:8.5,type:'ammo',taken:false},
+  {x:3.5,y:3.5,type:'health',taken:false},{x:3.5,y:12.5,type:'armor',taken:false},
+  {x:16.5,y:2.5,type:'health',taken:false},{x:16.5,y:13.5,type:'ammo',taken:false}
+ ];
+ switches=[];exitDoor={x:20.5,y:13.5};revealMap();
+ document.getElementById('key').textContent='BOSS';document.getElementById('switches').textContent='FINAL';
+ document.getElementById('help').textContent='LEVEL 5 · THE BLOOD FORGE · DEFEAT THE WARDEN';
+ document.getElementById('bossBar').style.display='block';document.getElementById('bossFill').style.width='100%';
+ document.getElementById('overlay').style.display='none';
+}
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
 function enemyWall(x,y){const r=.27;if(wall(x,y))return true;for(let i=0;i<16;i++){const a=i*Math.PI/8;if(wall(x+Math.cos(a)*r,y+Math.sin(a)*r))return true}return false}
 function moveEnemy(e,dx,dy){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.06)),sx=dx/steps,sy=dy/steps;for(let i=0;i<steps;i++){if(!enemyWall(e.x+sx,e.y))e.x+=sx;if(!enemyWall(e.x,e.y+sy))e.y+=sy}}
@@ -222,7 +252,7 @@ function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-pla
 function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1;radius<=3;radius++)for(let a=0;a<16;a++){const ang=a*Math.PI/8,tx=Math.floor(x)+.5+Math.cos(ang)*radius,ty=Math.floor(y)+.5+Math.sin(ang)*radius;if(safeEnemySpawn(tx,ty))return{x:tx,y:ty}}return{x,y}}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;const legacyExitBlocked=(x,y)=>levelNumber===1&&!doorOpen&&Math.floor(x)===14&&Math.floor(y)===11;if(!wall(nx,player.y)&&!legacyExitBlocked(nx,player.y))player.x=nx;if(!wall(player.x,ny)&&!legacyExitBlocked(player.x,ny))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
-function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.18&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
+function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.18&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;if(best.boss){document.getElementById('bossFill').style.width='0%';end('THE WARDEN IS DEAD','You defeated the final boss. The Blood Forge falls silent.');return}}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
 function update(dt){if(!running)return;weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
 let speed=((keys.Shift||keys.run)?3.8:2.5)*dt,dx=0,dy=0;
 if(keys.w||keys.ArrowUp){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
@@ -234,7 +264,7 @@ dx+=(Math.cos(player.a)*forward+Math.cos(player.a+Math.PI/2)*strafe)*speed;
 dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
-if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else if(levelNumber===2){loadLevelThree();return}else if(levelNumber===3){loadLevelFour();return}else{end('BLACKOUT WARD CLEARED','You survived the Blackout Ward. The facility is finally clear.');return}}if(keys[' ']||mouseDown)shoot();
+if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else if(levelNumber===2){loadLevelThree();return}else if(levelNumber===3){loadLevelFour();return}else if(levelNumber===4){loadLevelFive();return}else{end('FACILITY CLEARED','The Warden is defeated. The facility is finally clear.');return}}if(keys[' ']||mouseDown)shoot();
 for(const e of enemies){
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
@@ -242,22 +272,24 @@ for(const e of enemies){
  e.attackCooldown=Math.max(0,e.attackCooldown-dt);
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
  const angle=Math.atan2(vy,vx),visible=dist<7&&cast(angle).d>dist-.35;
- if(visible&&dist>.78){
-  const sp=(levelNumber===4?.92:levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
+ if(visible){
+  e.walk+=dt*7;
+  if(dist<(e.boss?6.5:4.2)&&dist>.78){
+  const sp=(e.boss?.58:levelNumber===4?.92:levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
   moveEnemy(e,ux*sp,uy*sp);
   if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.15){
    const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({dx:Math.cos(base+a)*sp,dy:Math.sin(base+a)*sp}));
    for(const p of options){const tx=e.x,ty=e.y;moveEnemy(e,p.dx,p.dy);if(Math.hypot(e.x-tx,e.y-ty)>.01)break;}
   }
-  e.walk+=dt*(keys.run?10:7);
+  }
  }
- if(visible&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
+ if(visible&&dist<(e.boss?1.65:1.18)&&e.attackCooldown<=0&&e.attackWindup<=0){
   e.attackWindup=.24;e.attackAnim=.48;e.attackCooldown=1.15;
  }
  if(e.attackWindup>0){
   e.attackWindup-=dt;
   if(e.attackWindup<=0&&visible&&dist<1.5){
-   let dmg=levelNumber===4?14:levelNumber===3?14:10;
+   let dmg=e.boss?22:(levelNumber>=3?14:10);
    if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}
    player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.28;
    if(player.hp<=0){dead=true;end('YOU DIED','The facility claimed another marine.');return}
@@ -265,15 +297,16 @@ for(const e of enemies){
  }
 }
 for(const p of pickups){if(p.taken||p.locked||Math.hypot(player.x-p.x,player.y-p.y)>.82)continue;p.taken=true;sound('pickup');if(p.type==='ammo')player.ammo+=20;if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key'){player.cards[p.color]=true;document.getElementById('help').textContent=p.color.toUpperCase()+' KEYCARD COLLECTED · FIND THE '+p.color.toUpperCase()+' SWITCH';}}
-document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=switches.filter(q=>q.active).length+'/3';
+document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=levelNumber===5?'FINAL':switches.filter(q=>q.active).length+'/3';
+if(levelNumber===5){const boss=enemies.find(e=>e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%'}
 }
 function draw(){const now=performance.now();ctx.fillStyle=levelNumber===4?'#090c10':'#101722';ctx.fillRect(0,0,W,H/2);ctx.fillStyle=levelNumber===4?'#11100f':'#292321';ctx.fillRect(0,H/2,W,H/2);
 let horizon=H/2+Math.sin(now*.001)*1.2;
-for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=hit.cell===2?'#526f82':hit.cell===3?'#76513a':(levelNumber===4?'#555b5e':'#747879');let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%(levelNumber===4?9:6)===0;
+for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=levelNumber===5?(hit.cell===3?'#75433a':'#555b5a'):hit.cell===2?'#526f82':hit.cell===3?'#76513a':(levelNumber===4?'#555b5e':'#747879');let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%(levelNumber===4?9:6)===0;
 const seamY=top+height*(.18+Math.floor(tex*4)*.2);
 ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
 // Repeating grey concrete blocks with staggered joints; doors and machinery keep their rusty metal finish.
-const mortar=levelNumber===4?'#202527':'#34393a',block=levelNumber===4?'#62696b':'#92999a',courses=5,courseH=height/courses;
+const mortar=levelNumber===5?'#241d1c':levelNumber===4?'#202527':'#34393a',block=levelNumber===5?'#77716d':levelNumber===4?'#62696b':'#92999a',courses=5,courseH=height/courses;
 for(let course=0;course<courses;course++){
  const by=top+course*courseH,stagger=course%2?.5:0,joint=((tex*4+stagger)%1+1)%1;
  ctx.fillStyle=shadeColor(mortar,shade*.95);ctx.fillRect(x,by,3,Math.max(1,height*.018));
@@ -282,9 +315,11 @@ for(let course=0;course<courses;course++){
  ctx.fillStyle=shadeColor(block,shade*(.15+variation));ctx.fillRect(x,by+courseH*.12,2,Math.max(1,courseH*.72));
 }
 if((tileX*7+tileY*11)%9===0){ctx.fillStyle=shadeColor('#5b6263',shade*.22);ctx.fillRect(x,top+height*.68,3,Math.max(1,height*.07))}
+if(levelNumber===5&&((tileX*13+tileY*7)%5===0)){const drip=((tileX*17+tileY*11)%7)/7;ctx.fillStyle=shadeColor('#5b1118',shade*.8);ctx.fillRect(x,top+height*(.12+drip*.12),3,height*(.24+drip*.23));ctx.fillRect(x,top+height*(.36+drip*.12),2,height*.12);ctx.fillStyle=shadeColor('#8e2526',shade*.55);ctx.fillRect(x,top+height*.15,1,height*.22)}
 
 if(tex<.035||tex>.965){ctx.fillStyle=shadeColor('#c0b9a7',shade*.34);ctx.fillRect(x,top+height*.045,2,height*.91);ctx.fillStyle=shadeColor('#15191a',shade*.8);ctx.fillRect(x,top+height*.12,2,height*.76)}
 if(Math.floor(tex*8)%2===0){ctx.fillStyle=shadeColor('#c1b8a4',shade*.16);ctx.fillRect(x,top+height*.08,1,height*.84)}
+if(levelNumber===5&&fixture&&tex>.3&&tex<.7){const skullY=top+height*.34,sk=height*.17;ctx.fillStyle=shadeColor('#b9b09a',shade*.72);ctx.beginPath();ctx.arc(x+1.2,skullY,Math.max(1,sk*.25),0,Math.PI*2);ctx.fill();ctx.fillStyle=shadeColor('#171313',shade);ctx.fillRect(x,skullY-sk*.08,2,Math.max(1,sk*.12));ctx.fillRect(x,skullY+sk*.13,2,Math.max(1,sk*.06))}
 if(fixture&&tex>.28&&tex<.72){
 const pulse=levelNumber===4?(.22+.12*Math.sin(now*.009+tileX*2+tileY)+.06*Math.sin(now*.027+tileX)): (.72+.28*Math.sin(now*.006+tileX*2+tileY));
 const zones=pickups.filter(p=>p.type==='key').map(p=>({x:p.x,y:p.y,c:p.color==='yellow'?'#e7bd42':p.color==='red'?'#d94b3f':'#398edc',g:p.color==='yellow'?'rgba(255,205,72,':p.color==='red'?'rgba(255,75,55,':'rgba(70,160,255,'}));
@@ -308,9 +343,10 @@ if(!s.obj.alive){
  const frame=s.obj.attackAnim>0?4+((s.obj.attackAnim>.24)?0:1):Math.floor(s.obj.walk*1.6)%4;
  const sprite=demonFrames[frame];
  const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
- const drawW=sz*(s.obj.attackAnim>0?.84:.76),drawH=sz*.98;
+ const drawW=sz*(s.obj.boss?1.5:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?1.65:.98);
  if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
- ctx.drawImage(sprite,sx-drawW/2,sy+sz*.02-lunge,drawW,drawH);
+ const art=s.obj.boss&&bossSprite&&bossSprite.complete&&bossSprite.naturalWidth?bossSprite:sprite;
+ ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*.42:0),drawW,drawH);
 }
 ctx.restore();
 }
@@ -327,7 +363,7 @@ ctx.fillStyle='#090b0d';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#76513a';ctx
 ctx.fillStyle=unlocked?'#58e88a':'#e24a35';ctx.fillRect(sx-w*.25,top+sz*.22,w*.5,sz*.085);ctx.fillStyle='#d6c28d';ctx.fillRect(sx+w*.23,top+sz*.62,sz*.045,sz*.045);ctx.fillStyle='#777b78';ctx.fillRect(sx-w*.29,top+sz*.48,w*.58,sz*.035);ctx.fillRect(sx-w*.29,top+sz*.77,w*.58,sz*.035);ctx.fillStyle=unlocked?'#a6ffd0':'#ffbd68';ctx.fillRect(sx-w*.12,top+sz*.34,w*.24,sz*.045);ctx.fillStyle='#171d20';ctx.fillRect(sx-w*.31,top+sz*.13,w*.045,h-sz*.22);ctx.fillRect(sx+w*.265,top+sz*.13,w*.045,h-sz*.22);ctx.fillStyle='#a96b3d';for(let k=0;k<4;k++){const ry=top+sz*(.2+k*.19);ctx.fillRect(sx-w*.29,ry,w*.58,Math.max(1,sz*.018));}ctx.fillStyle='#c2b99e';for(const side of [-1,1])for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(sx+side*w*.405,top+sz*(.16+k*.27),Math.max(1,sz*.018),0,Math.PI*2);ctx.fill();}ctx.fillStyle=unlocked?'#43e987':'#d84b37';for(let k=0;k<3;k++)ctx.fillRect(sx-w*.19+k*w*.19,top+sz*.285,Math.max(1,w*.09),Math.max(1,sz*.035));
 }
 else if(s.type==='key'){const w=sz*.58,h=sz*.36,top=sy+sz*.24,col=s.obj.color==='yellow'?'#d6ad36':s.obj.color==='blue'?'#368fd0':'#c83e32',shine=s.obj.color==='yellow'?'#ffe77a':s.obj.color==='blue'?'#83caff':'#ff8775';ctx.fillStyle='#080b0e';ctx.beginPath();ctx.moveTo(sx-w*.5,top);ctx.lineTo(sx+w*.42,top);ctx.lineTo(sx+w*.5,top+sz*.07);ctx.lineTo(sx+w*.5,top+h);ctx.lineTo(sx-w*.5,top+h);ctx.closePath();ctx.fill();ctx.fillStyle=col;ctx.fillRect(sx-w*.46,top+sz*.025,w*.92,h-sz*.05);ctx.fillStyle=shine;ctx.fillRect(sx-w*.4,top+sz*.045,w*.8,h*.13);ctx.fillStyle='#d9d6c9';ctx.fillRect(sx-w*.32,top+h*.29,w*.24,h*.42);ctx.fillStyle='#24292b';ctx.fillRect(sx-w*.29,top+h*.32,w*.18,h*.36);ctx.fillStyle='#fff';ctx.font='bold '+Math.max(10,sz*.13)+'px Consolas';ctx.textAlign='center';ctx.fillText(s.obj.color.toUpperCase()+' ACCESS',sx,top+h*.86);ctx.textAlign='start'}else if(s.type==='health'){const w=sz*.34,h=sz*.34,top=sy+sz*.27;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.035,w*1.24,h+sz*.07);ctx.fillStyle='#b52e2e';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#fff0df';ctx.fillRect(sx-w*.13,top+h*.17,w*.26,h*.66);ctx.fillRect(sx-w*.33,top+h*.37,w*.66,h*.26)}else if(s.type==='armor'){const w=sz*.38,h=sz*.34,top=sy+sz*.27;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.035,w*1.24,h+sz*.07);ctx.fillStyle='#287da5';ctx.beginPath();ctx.moveTo(sx,top);ctx.lineTo(sx+w*.48,top+h*.18);ctx.lineTo(sx+w*.38,top+h*.7);ctx.lineTo(sx,top+h);ctx.lineTo(sx-w*.38,top+h*.7);ctx.lineTo(sx-w*.48,top+h*.18);ctx.closePath();ctx.fill();ctx.strokeStyle='#a9e7f7';ctx.lineWidth=Math.max(1,sz*.025);ctx.stroke()}else{const w=sz*.42,h=sz*.32,top=sy+sz*.28;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.025,w*1.24,h+sz*.05);for(let k=0;k<3;k++){const bx=sx-w*.36+k*w*.27;ctx.fillStyle='#b47a32';ctx.fillRect(bx,top+sz*.07,w*.16,h*.72);ctx.fillStyle='#f4d078';ctx.fillRect(bx,top+sz*.035,w*.16,sz*.07);ctx.fillStyle='#d7d0b4';ctx.fillRect(bx,top+h*.68,w*.16,h*.12)}}}
-drawMinimap();drawCrosshair();drawWeapon();if(levelNumber===4){const vg=ctx.createRadialGradient(W/2,H*.48,Math.min(W,H)*.12,W/2,H*.48,Math.max(W,H)*.72);vg.addColorStop(0,'rgba(0,0,0,.08)');vg.addColorStop(1,'rgba(0,0,0,.58)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}if(damage>0){ctx.fillStyle='rgba(220,0,0,'+(damage*1.3)+')';ctx.fillRect(0,0,W,H)}}
+drawMinimap();drawCrosshair();drawWeapon();if(levelNumber===4||levelNumber===5){const vg=ctx.createRadialGradient(W/2,H*.48,Math.min(W,H)*.12,W/2,H*.48,Math.max(W,H)*.72);vg.addColorStop(0,'rgba(0,0,0,.08)');vg.addColorStop(1,'rgba(0,0,0,.58)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}if(damage>0){ctx.fillStyle='rgba(220,0,0,'+(damage*1.3)+')';ctx.fillRect(0,0,W,H)}}
 function shadeColor(hex,f){let n=parseInt(hex.slice(1),16),r=Math.floor(((n>>16)&255)*f),g=Math.floor(((n>>8)&255)*f),b=Math.floor((n&255)*f);return 'rgb('+r+','+g+','+b+')'}
 function makeDemonFrame(frame){
 const c=document.createElement('canvas');c.width=80;c.height=96;const g=c.getContext('2d');
@@ -425,7 +461,7 @@ ctx.fillStyle='#4d5559';ctx.fillRect(-29,-132,58,74);ctx.fillStyle='#777d7c';ctx
 ctx.fillStyle='#6d3928';ctx.beginPath();ctx.moveTo(-25,-68);ctx.lineTo(25,-68);ctx.lineTo(32,8);ctx.lineTo(18,22);ctx.lineTo(-18,22);ctx.closePath();ctx.fill();ctx.fillStyle='#292c2d';ctx.fillRect(-19,-58,38,8);for(let i=0;i<4;i++){ctx.fillStyle='#a66a43';ctx.fillRect(-15,-44+i*13,30,4)}ctx.fillStyle='#b6b9ad';ctx.fillRect(-24,-89,48,5);ctx.fillStyle='#0a0d0f';ctx.fillRect(-8,-139,16,5);
 if(flash>0){ctx.fillStyle='#fff0a2';ctx.beginPath();ctx.moveTo(-13,-151);ctx.lineTo(-26,-190);ctx.lineTo(0,-176);ctx.lineTo(26,-190);ctx.lineTo(13,-151);ctx.closePath();ctx.fill();ctx.fillStyle='#ff8b35';ctx.beginPath();ctx.arc(0,-166,12,0,Math.PI*2);ctx.fill()}ctx.restore()}
 
-function end(title,msg){running=false;document.exitPointerLock?.();document.getElementById('panel').innerHTML='<h1>'+title+'</h1><p>'+msg+'</p><p>Kills: '+kills+'</p><button id="restart">RESTART FROM LEVEL 1</button>';document.getElementById('overlay').style.display='grid';document.getElementById('restart').onclick=reset}
+function end(title,msg){running=false;document.getElementById('bossBar').style.display='none';document.exitPointerLock?.();document.getElementById('panel').innerHTML='<h1>'+title+'</h1><p>'+msg+'</p><p>Kills: '+kills+'</p><button id="restart">RESTART FROM LEVEL 1</button>';document.getElementById('overlay').style.display='grid';document.getElementById('restart').onclick=reset}
 function requestLandscape(){
 if(!matchMedia('(pointer: coarse)').matches&&innerWidth>1000)return;
 const lock=()=>{try{screen.orientation?.lock?.('landscape')?.catch?.(()=>{})}catch(e){}};
@@ -440,7 +476,7 @@ function reset(){
  switches=levelOneSwitches.map(q=>({...q,active:false}));exitDoor={...levelOneExit};revealMap();
  document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
  kills=0;dead=false;won=false;document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';
- document.getElementById('help').textContent='LEVEL 1 · COLLECT ACCESS CARDS AND ACTIVATE THE COLOURED PANELS';
+ document.getElementById('help').textContent='LEVEL 1 · COLLECT ACCESS CARDS AND ACTIVATE THE COLOURED PANELS';document.getElementById('bossBar').style.display='none';
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
  requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
 }
@@ -475,6 +511,7 @@ const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown
 document.getElementById('use').addEventListener('pointerdown',e=>{e.preventDefault();useWorld()});
 function useWorld(){
 if(!running)return;
+if(levelNumber===5){document.getElementById('help').textContent='THE WARDEN IS NOT BEHIND A LOCK · KEEP FIRING';return}
 let nearest=null,nearestD=1.45;
 for(const q of switches){const d=Math.hypot(player.x-q.x,player.y-q.y);if(!q.active&&d<nearestD){nearest=q;nearestD=d}}
 if(nearest){
