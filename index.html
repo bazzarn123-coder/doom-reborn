@@ -104,7 +104,7 @@ if(keys.d){dx+=Math.cos(player.a+Math.PI/2)*speed;dy+=Math.sin(player.a+Math.PI/
 const forward=-stickY,strafe=stickX;
 dx+=(Math.cos(player.a)*forward+Math.cos(player.a+Math.PI/2)*strafe)*speed;
 dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
-if(lookActive){const raw=Math.abs(lookX),turn=raw<.09?0:Math.sign(lookX)*Math.pow((raw-.09)/.91,1.25);player.a+=turn*dt*2.25;}
+if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
 if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;end('FACILITY CLEARED','You activated the yellow, red and blue switches and opened the exit.');return}if(keys[' ']||mouseDown)shoot();
 for(const e of enemies){
