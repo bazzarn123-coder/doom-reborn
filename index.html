@@ -210,8 +210,19 @@ function useWorld(){
 if(!running)return;
 const readerD=Math.hypot(player.x-doorReader.x,player.y-doorReader.y);
 const switchD=Math.hypot(player.x-doorSwitch.x,player.y-doorSwitch.y);
-if(readerD<1.25){if(!player.key){document.getElementById('help').textContent='CARD READER RED · FIND THE YELLOW KEYCARD';return}if(!cardAccepted){cardAccepted=true;sound('unlock');document.getElementById('help').textContent='KEYCARD ACCEPTED · OPERATE THE DOOR SWITCH'}else document.getElementById('help').textContent='KEYCARD ACCEPTED · USE THE DOOR SWITCH';return}
-if(switchD<1.25){if(!cardAccepted){document.getElementById('help').textContent='DOOR LOCKED · USE THE KEYCARD READER FIRST';return}if(!doorOpen){doorOpen=true;sound('unlock');document.getElementById('help').textContent='SECURITY DOOR OPEN · MOVE THROUGH THE EXIT';setTimeout(()=>{if(doorOpen)end('FACILITY CLEARED','You used the keycard, released the security lock and opened the exit.');},650)}return}
+// The reader and lever are close together. Select the nearest device so one
+// cannot steal the interaction intended for the other.
+if(Math.min(readerD,switchD)<1.25){
+ if(readerD<=switchD){
+  if(!player.key){document.getElementById('help').textContent='READER RED · FIND THE YELLOW KEYCARD';return}
+  if(!cardAccepted){cardAccepted=true;sound('unlock');document.getElementById('help').textContent='KEYCARD ACCEPTED · NOW USE THE DOOR LEVER';}
+  else document.getElementById('help').textContent='KEYCARD ACCEPTED · USE THE DOOR LEVER';
+  return;
+ }
+ if(!cardAccepted){document.getElementById('help').textContent='DOOR LOCKED · USE THE KEYCARD READER FIRST';return}
+ if(!doorOpen){doorOpen=true;sound('unlock');document.getElementById('help').textContent='SECURITY DOOR OPEN · MOVE THROUGH THE EXIT';setTimeout(()=>{if(doorOpen)end('FACILITY CLEARED','You used the keycard, released the security lock and opened the exit.');},650)}
+ return;
+}
 let nearest=null,nearestD=1.35;
 for(const q of switches){const d=Math.hypot(player.x-q.x,player.y-q.y);if(!q.active&&d<nearestD){nearest=q;nearestD=d}}
 if(nearest){nearest.active=true;sound('switch');const count=switches.filter(q=>q.active).length;document.getElementById('switches').textContent=count+'/3';document.getElementById('help').textContent='OPTIONAL POWER RELAY '+count+'/3 ACTIVATED';return}
