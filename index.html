@@ -80,7 +80,7 @@ const seen=map.map(r=>r.map(()=>false));let mapVisible=true;
 function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(let y=Math.max(0,py-3);y<=Math.min(map.length-1,py+3);y++)for(let x=Math.max(0,px-3);x<=Math.min(map[y].length-1,px+3);x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<3.6)seen[y][x]=true;}
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false;
-const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0});
+const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,moving:false,attackAnim:0,attackWindup:0,attackCooldown:0});
 let enemies=[
 {x:2.5,y:5.5,...enemyState()},{x:10.5,y:2.5,...enemyState()},
 {x:3.5,y:6.5,...enemyState()},{x:10.5,y:7.5,...enemyState()},
@@ -112,6 +112,7 @@ if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
 if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;end('FACILITY CLEARED','You activated the yellow, red and blue switches and opened the exit.');return}if(keys[' ']||mouseDown)shoot();
 for(const e of enemies){
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
+ e.moving=false;
  e.hit=Math.max(0,e.hit-dt);
  e.attackAnim=Math.max(0,e.attackAnim-dt);
  e.attackCooldown=Math.max(0,e.attackCooldown-dt);
@@ -124,7 +125,7 @@ for(const e of enemies){
    const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({dx:Math.cos(base+a)*sp,dy:Math.sin(base+a)*sp}));
    for(const p of options){const tx=e.x,ty=e.y;moveEnemy(e,p.dx,p.dy);if(Math.hypot(e.x-tx,e.y-ty)>.01)break;}
   }
-  e.walk+=dt*(keys.run?10:7);
+  e.moving=true;e.walk+=dt*(keys.run?10:7);
  }
  if(visible&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
   e.attackWindup=.24;e.attackAnim=.48;e.attackCooldown=1.15;
@@ -167,16 +168,21 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
 let sprites=[];for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
-ctx.save();ctx.imageSmoothingEnabled=false;
+ctx.save();ctx.imageSmoothingEnabled=true;
 if(!s.obj.alive){
- const fade=Math.min(1,s.obj.death/.3),corpseW=sz*.82,corpseH=sz*.24;
- ctx.globalAlpha=fade*.82;ctx.filter='brightness(.48) saturate(.65)';
- ctx.drawImage(demonFrames[0],sx-corpseW/2,sy+sz*.72,corpseW,corpseH);
+ const progress=Math.max(0,Math.min(1,(.85-s.obj.death)/.85));
+ const frame=Math.min(deathFrames.length-1,Math.floor(progress*deathFrames.length));
+ const sprite=deathFrames[frame]||deathFrames[deathFrames.length-1];
+ ctx.globalAlpha=Math.min(1,s.obj.death/.18)*.9;
+ ctx.filter='brightness(.72) saturate(.8)';
+ ctx.drawImage(sprite,sx-sz*.48,sy+sz*.02,sz*.96,sz*.98);
 }else{
- const frame=s.obj.attackAnim>0?4+((s.obj.attackAnim>.24)?0:1):Math.floor(s.obj.walk*1.6)%4;
- const sprite=demonFrames[frame];
- const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
- const drawW=sz*(s.obj.attackAnim>0?.84:.76),drawH=sz*.98;
+ const attacking=s.obj.attackAnim>0;
+ const frames=attacking?attackFrames:(s.obj.moving?walkFrames:idleFrames);
+ const frame=attacking?Math.min(frames.length-1,Math.floor((.48-s.obj.attackAnim)/.48*frames.length)):(s.obj.moving?Math.floor(s.obj.walk*1.6)%frames.length:Math.floor(now/520)%frames.length);
+ const sprite=frames[frame]||frames[0];
+ const lunge=attacking?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.045:0;
+ const drawW=sz*(attacking?.88:.82),drawH=sz*.98;
  if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
  ctx.drawImage(sprite,sx-drawW/2,sy+sz*.02-lunge,drawW,drawH);
 }
@@ -247,7 +253,35 @@ if(attack){g.save();g.translate(40,40);g.rotate(frame===4?-.12:.12);g.restore();
 g.globalAlpha=.28;px(31,37,2,9,'#ffd0a0');px(47,38,2,7,'#ffd0a0');g.globalAlpha=1;
 return c;
 }
-const demonFrames=[0,1,2,3,4,5].map(makeDemonFrame);
+const fallbackDemonFrames=[0,1,2,3,4,5].map(makeDemonFrame);
+let idleFrames=fallbackDemonFrames.slice(0,5);
+let walkFrames=fallbackDemonFrames.slice(0,5);
+let attackFrames=[fallbackDemonFrames[4],fallbackDemonFrames[5],fallbackDemonFrames[4],fallbackDemonFrames[5],fallbackDemonFrames[4]];
+let deathFrames=[fallbackDemonFrames[5],fallbackDemonFrames[5],fallbackDemonFrames[0],fallbackDemonFrames[0],fallbackDemonFrames[0]];
+function loadDemonSpritesheet(){
+ const sheet=new Image();
+ sheet.onload=()=>{
+  const xs=[31,255,478,701,924],ys=[10,222,434,646],cellW=216,cellH=206;
+  const extract=(row,col)=>{
+   const c=document.createElement('canvas');c.width=cellW;c.height=cellH;
+   const g=c.getContext('2d',{willReadFrequently:true});
+   g.drawImage(sheet,xs[col],ys[row],cellW,cellH,0,0,cellW,cellH);
+   const frame=g.getImageData(0,0,cellW,cellH),px=frame.data;
+   for(let i=0;i<px.length;i+=4){
+    const hi=Math.max(px[i],px[i+1],px[i+2]),lo=Math.min(px[i],px[i+1],px[i+2]),chroma=hi-lo,brightness=(px[i]+px[i+1]+px[i+2])/3;
+    if(chroma<42&&brightness>68)px[i+3]=chroma<14?0:Math.round(px[i+3]*Math.max(0,(chroma-14)/28));
+   }
+   g.putImageData(frame,0,0);return c;
+  };
+  idleFrames=Array.from({length:5},(_,i)=>extract(0,i));
+  walkFrames=Array.from({length:5},(_,i)=>extract(1,i));
+  attackFrames=Array.from({length:5},(_,i)=>extract(2,i));
+  deathFrames=Array.from({length:5},(_,i)=>extract(3,i));
+ };
+ sheet.onerror=()=>console.warn('DOOM: REBORN could not load demon-spritesheet.png; using generated fallback frames.');
+ sheet.src='demon-spritesheet.png';
+}
+loadDemonSpritesheet();
 function drawMinimap(){if(!mapVisible)return;const cell=7,cols=map[0].length,rows=map.length,pad=6,w=cols*cell+pad*2,h=rows*cell+pad*2,x=W-w-12,y=96;ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#05080ddd';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#b7a987';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);for(let my=0;my<rows;my++)for(let mx=0;mx<cols;mx++){if(!seen[my][mx])continue;ctx.fillStyle=map[my][mx]?'#777b78':'#292f32';ctx.fillRect(x+pad+mx*cell,y+pad+my*cell,cell-1,cell-1)}for(const sw of switches){if(seen[Math.floor(sw.y)]?.[Math.floor(sw.x)]){ctx.fillStyle=sw.active?'#45e985':'#899095';ctx.fillRect(x+pad+sw.x*cell-2,y+pad+sw.y*cell-2,4,4)}}if(seen[Math.floor(exitDoor.y)]?.[Math.floor(exitDoor.x)]){ctx.fillStyle=doorOpen?'#55e98b':'#d94b3d';ctx.fillRect(x+pad+exitDoor.x*cell-2,y+pad+exitDoor.y*cell-2,5,5)}const px=x+pad+player.x*cell,py=y+pad+player.y*cell;ctx.translate(px,py);ctx.rotate(player.a);ctx.fillStyle='#fff2a8';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-2.5);ctx.lineTo(-3,2.5);ctx.closePath();ctx.fill();ctx.restore();}
 function drawCrosshair(){const cx=W/2,cy=H/2,size=hitMarker>0?9:6;ctx.save();ctx.strokeStyle=hitMarker>0?'#ff5544':'#e8e2cf';ctx.globalAlpha=hitMarker>0?1:.72;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-size-3,cy);ctx.lineTo(cx-size,cy);ctx.moveTo(cx+size,cy);ctx.lineTo(cx+size+3,cy);ctx.moveTo(cx,cy-size-3);ctx.lineTo(cx,cy-size);ctx.moveTo(cx,cy+size);ctx.lineTo(cx,cy+size+3);ctx.stroke();if(hitMarker>0){ctx.beginPath();ctx.moveTo(cx-13,cy-13);ctx.lineTo(cx-7,cy-7);ctx.moveTo(cx+13,cy-13);ctx.lineTo(cx+7,cy-7);ctx.moveTo(cx-13,cy+13);ctx.lineTo(cx-7,cy+7);ctx.moveTo(cx+13,cy+13);ctx.lineTo(cx+7,cy+7);ctx.stroke()}ctx.restore()}
 function drawWeapon(){const scale=Math.min(W,H)/700,x=W/2+Math.sin(walkPhase)*2,y=H+8+Math.abs(Math.sin(walkPhase*2))*3+weaponKick*13;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
@@ -264,7 +298,7 @@ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
 document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }else lock();
 }
-function reset(){seen.forEach(r=>r.fill(false));doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;revealMap();player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};document.getElementById('key').textContent='Y:NO R:NO B:NO';kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=findEnemySpawn(...[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i]);e.x=starts.x;e.y=starts.y;e.hp=50;e.alive=true;e.hit=0;e.death=0;e.walk=0;e.attackAnim=0;e.attackWindup=0;e.attackCooldown=0});pickups.forEach(p=>{p.taken=false;if(p.color==='blue'||p.color==='red')p.locked=true});document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
+function reset(){seen.forEach(r=>r.fill(false));doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;revealMap();player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};document.getElementById('key').textContent='Y:NO R:NO B:NO';kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=findEnemySpawn(...[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i]);e.x=starts.x;e.y=starts.y;e.hp=50;e.alive=true;e.hit=0;e.death=0;e.walk=0;e.moving=false;e.attackAnim=0;e.attackWindup=0;e.attackCooldown=0});pickups.forEach(p=>{p.taken=false;if(p.color==='blue'||p.color==='red')p.locked=true});document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
