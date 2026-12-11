@@ -91,7 +91,8 @@ const switches=[{x:3.5,y:3.5,color:'yellow',active:false},{x:10.5,y:5.5,color:'r
 const exitDoor={x:14.25,y:11.5};
 const keys={};let mouseDown=false,kills=0,shotCooldown=0;
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
-function enemyWall(x,y){const r=.24;return wall(x-r,y)||wall(x+r,y)||wall(x,y-r)||wall(x,y+r)||wall(x-r*.7,y-r*.7)||wall(x+r*.7,y-r*.7)||wall(x-r*.7,y+r*.7)||wall(x+r*.7,y+r*.7)}
+function enemyWall(x,y){const r=.27;if(wall(x,y))return true;for(let i=0;i<16;i++){const a=i*Math.PI/8;if(wall(x+Math.cos(a)*r,y+Math.sin(a)*r))return true}return false}
+function moveEnemy(e,dx,dy){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.06)),sx=dx/steps,sy=dy/steps;for(let i=0;i<steps;i++){if(!enemyWall(e.x+sx,e.y))e.x+=sx;if(!enemyWall(e.x,e.y+sy))e.y+=sy}}
 function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-player.y)>1.8}
 function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1;radius<=3;radius++)for(let a=0;a<16;a++){const ang=a*Math.PI/8,tx=Math.floor(x)+.5+Math.cos(ang)*radius,ty=Math.floor(y)+.5+Math.sin(ang)*radius;if(safeEnemySpawn(tx,ty))return{x:tx,y:ty}}return{x,y}}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;if(!wall(nx,player.y)&&(doorOpen||Math.floor(nx)!==14||Math.floor(player.y)!==11))player.x=nx;if(!wall(player.x,ny)&&(doorOpen||Math.floor(player.x)!==14||Math.floor(ny)!==11))player.y=ny}
@@ -117,13 +118,11 @@ for(const e of enemies){
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
  const angle=Math.atan2(vy,vx),visible=dist<7&&cast(angle).d>dist-.35;
  if(visible&&dist>.78){
-  const sp=.62*dt,ux=vx/dist,uy=vy/dist,nx=e.x+ux*sp,ny=e.y+uy*sp,oldX=e.x,oldY=e.y;
-  if(!enemyWall(nx,e.y))e.x=nx;
-  if(!enemyWall(e.x,ny))e.y=ny;
+  const sp=.62*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
+  moveEnemy(e,ux*sp,uy*sp);
   if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.15){
-   const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({x:e.x+Math.cos(base+a)*sp,y:e.y+Math.sin(base+a)*sp})).filter(p=>!enemyWall(p.x,p.y));
-   options.sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
-   if(options.length){e.x=options[0].x;e.y=options[0].y;}
+   const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({dx:Math.cos(base+a)*sp,dy:Math.sin(base+a)*sp}));
+   for(const p of options){const tx=e.x,ty=e.y;moveEnemy(e,p.dx,p.dy);if(Math.hypot(e.x-tx,e.y-ty)>.01)break;}
   }
   e.walk+=dt*(keys.run?10:7);
  }
