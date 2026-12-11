@@ -41,6 +41,7 @@ html,body{height:100%;height:100dvh}
 #overlay{inset:0;height:100%;height:100dvh;overflow-y:auto;overscroll-behavior:contain;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
 #panel{width:min(560px,100%);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);overflow-y:auto;padding:clamp(12px,3vh,28px)}
 @media(orientation:landscape) and (max-width:1000px) and (max-height:520px){#panel{padding:10px 18px}#panel h1{font-size:clamp(26px,5vw,38px);letter-spacing:2px}#panel p{margin:7px 0;line-height:1.3}#panel .small{font-size:10px}#panel button{padding:10px 18px;font-size:16px}}
+.level-tests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.level-tests button{min-width:0;padding:10px 6px;font-size:clamp(12px,2.5vw,16px);background:#55452d;border:1px solid #b38b4e}.level-tests button:hover{background:#80643b}
 </style>
 </head>
 <body>
@@ -49,7 +50,7 @@ html,body{height:100%;height:100dvh}
 <div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
-<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Four stages lead to the Blackout Ward. Level Five is the final boss arena.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p style="margin:10px 0 0"><button id="skipLevelFour" style="font-size:13px;padding:9px 14px;background:#55452d;border:1px solid #b38b4e">TEST MODE: SKIP TO LEVEL 4</button></p><p class="small">Temporary testing shortcut · starts Level Four with fresh health, armor and ammo.</p><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Four stages lead to the Blackout Ward. Level Five is the final boss arena.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><div class="level-tests" aria-label="Temporary level test shortcuts"><button type="button" data-test-level="2">LEVEL 2</button><button type="button" data-test-level="3">LEVEL 3</button><button type="button" data-test-level="4">LEVEL 4</button><button type="button" data-test-level="5">LEVEL 5</button></div><p class="small">Temporary test shortcuts · each level starts with fresh health, armour and ammo.</p><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -484,16 +485,17 @@ function reset(){
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
  requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
 }
-function startLevelFourTest(){
- // Temporary playtest shortcut: initialize a clean run, then load Level Four directly.
+function startLevelTest(level){
+ // Temporary direct-entry test shortcut for Levels 2–5.
  player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};
  kills=0;dead=false;won=false;document.getElementById('kills').textContent='0';
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
- loadLevelFour();requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
+ if(level===2)loadLevelTwo();else if(level===3)loadLevelThree();else if(level===4)loadLevelFour();else if(level===5)loadLevelFive();else return;
+ requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
 }
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
-document.getElementById('skipLevelFour').onclick=startLevelFourTest;
+document.querySelectorAll('[data-test-level]').forEach(button=>button.addEventListener('click',()=>startLevelTest(Number(button.dataset.testLevel))));
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
 const soundToggle=document.getElementById('soundToggle');
 soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;soundToggle.textContent='SOUND: '+(soundEnabled?'ON':'OFF');if(soundEnabled){audioReady();sfx(620,.1,'triangle',.03,100)}});
