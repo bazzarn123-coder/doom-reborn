@@ -112,10 +112,23 @@ document.getElementById('health').textContent=Math.ceil(player.hp);document.getE
 function draw(){const now=performance.now();ctx.fillStyle='#101722';ctx.fillRect(0,0,W,H/2);ctx.fillStyle='#292321';ctx.fillRect(0,H/2,W,H/2);
 let horizon=H/2+Math.sin(now*.001)*1.2;
 for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=hit.cell===2?'#526f82':hit.cell===3?'#76604a':'#686b68';let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%6===0;
-const seamY=top+height*(.18+Math.floor(tex*4)*.2);ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
+const seamY=top+height*(.18+Math.floor(tex*4)*.2);
+ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
+// Raised brick courses and staggered mortar joints give the corridors more depth.
+for(let course=0;course<5;course++){const by=top+height*(.12+course*.17);ctx.fillStyle=shadeColor('#292d2d',shade*.9);ctx.fillRect(x,by,3,Math.max(1,height*.009));}
+if(Math.floor(tex*6)%2===0){ctx.fillStyle=shadeColor('#b5aa91',shade*.22);ctx.fillRect(x,top+height*.12,1,height*.16);ctx.fillRect(x,top+height*.46,1,height*.16);ctx.fillRect(x,top+height*.80,1,height*.12);}
+
 if(tex<.035||tex>.965){ctx.fillStyle=shadeColor('#c0b9a7',shade*.34);ctx.fillRect(x,top+height*.045,2,height*.91);ctx.fillStyle=shadeColor('#15191a',shade*.8);ctx.fillRect(x,top+height*.12,2,height*.76)}
 if(Math.floor(tex*8)%2===0){ctx.fillStyle=shadeColor('#c1b8a4',shade*.16);ctx.fillRect(x,top+height*.08,1,height*.84)}
-if(fixture&&tex>.28&&tex<.72){const pulse=.72+.28*Math.sin(now*.006+tileX*2+tileY);ctx.fillStyle=shadeColor('#111719',shade);ctx.fillRect(x,top+height*.105,3,Math.max(2,height*.075));ctx.fillStyle=shadeColor('#d4b66d',shade*pulse);ctx.fillRect(x,top+height*.125,3,Math.max(2,height*.018));ctx.fillStyle='rgba(255,190,105,'+(Math.max(0,1-dist/7)*.12*pulse)+')';ctx.fillRect(x,top+height*.08,3,height*.11)}
+if(fixture&&tex>.28&&tex<.72){
+const pulse=.72+.28*Math.sin(now*.006+tileX*2+tileY);
+const zones=[{x:9.5,y:6.5,c:'#e7bd42',g:'rgba(255,205,72,'},{x:13.5,y:3.5,c:'#d94b3f',g:'rgba(255,75,55,'},{x:1.5,y:9.5,c:'#398edc',g:'rgba(70,160,255,'}];
+let zone=zones[0],zd=99;for(const z of zones){const q=Math.hypot(hit.x-z.x,hit.y-z.y);if(q<zd){zd=q;zone=z}}
+const tint=zd<4.5?zone.c:'#d4b66d',glow=zd<4.5?zone.g:'rgba(255,190,105,';
+ctx.fillStyle=shadeColor('#111719',shade);ctx.fillRect(x,top+height*.105,3,Math.max(2,height*.075));
+ctx.fillStyle=shadeColor(tint,shade*pulse);ctx.fillRect(x,top+height*.125,3,Math.max(2,height*.018));
+ctx.fillStyle=glow+(Math.max(0,1-dist/7)*.16*pulse)+')';ctx.fillRect(x,top+height*.08,3,height*.11);
+}
 if(hit.cell===3&&tex>.42&&tex<.58){ctx.fillStyle=shadeColor('#b04b37',shade*.75);ctx.fillRect(x,top+height*.72,3,Math.max(1,height*.025))}
 ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.fillRect(x,top+height-3,3,3)}
 let sprites=[];for(const e of enemies)if(e.alive)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
