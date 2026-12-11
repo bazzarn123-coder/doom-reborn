@@ -48,7 +48,7 @@ html,body{height:100%;height:100dvh}
 <button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">KEYCARD <b id="key">NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
-<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>A hostile facility. Find the yellow keycard, use the reader beside the exit, then operate the door switch. Corridor power switches are optional.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to use the keycard reader and door switch · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
+<div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>A hostile facility. Find the yellow keycard, use the reader beside the exit, then operate the door switch. Activate all three corridor power switches, then use the yellow keycard at the exit reader and operate the door lever.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to use the keycard reader and door switch · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
@@ -215,17 +215,19 @@ const switchD=Math.hypot(player.x-doorSwitch.x,player.y-doorSwitch.y);
 if(Math.min(readerD,switchD)<1.25){
  if(readerD<=switchD){
   if(!player.key){document.getElementById('help').textContent='READER RED · FIND THE YELLOW KEYCARD';return}
-  if(!cardAccepted){cardAccepted=true;sound('unlock');document.getElementById('help').textContent='KEYCARD ACCEPTED · NOW USE THE DOOR LEVER';}
+  const relayCount=switches.filter(q=>q.active).length;
+  if(relayCount<3){document.getElementById('help').textContent='READER LOCKED · ACTIVATE ALL 3 SWITCHES ('+relayCount+'/3)';return}
+  if(!cardAccepted){cardAccepted=true;sound('unlock');document.getElementById('help').textContent='KEYCARD ACCEPTED · ALL SWITCHES ONLINE · USE THE DOOR LEVER';}
   else document.getElementById('help').textContent='KEYCARD ACCEPTED · USE THE DOOR LEVER';
   return;
  }
- if(!cardAccepted){document.getElementById('help').textContent='DOOR LOCKED · USE THE KEYCARD READER FIRST';return}
+ if(!cardAccepted){const relayCount=switches.filter(q=>q.active).length;document.getElementById('help').textContent=relayCount<3?'DOOR LOCKED · ACTIVATE ALL 3 SWITCHES ('+relayCount+'/3) AND USE THE KEYCARD READER':'DOOR LOCKED · USE THE KEYCARD READER FIRST';return}
  if(!doorOpen){doorOpen=true;sound('unlock');document.getElementById('help').textContent='SECURITY DOOR OPEN · MOVE THROUGH THE EXIT';setTimeout(()=>{if(doorOpen)end('FACILITY CLEARED','You used the keycard, released the security lock and opened the exit.');},650)}
  return;
 }
 let nearest=null,nearestD=1.35;
 for(const q of switches){const d=Math.hypot(player.x-q.x,player.y-q.y);if(!q.active&&d<nearestD){nearest=q;nearestD=d}}
-if(nearest){nearest.active=true;sound('switch');const count=switches.filter(q=>q.active).length;document.getElementById('switches').textContent=count+'/3';document.getElementById('help').textContent='OPTIONAL POWER RELAY '+count+'/3 ACTIVATED';return}
+if(nearest){nearest.active=true;sound('switch');const count=switches.filter(q=>q.active).length;document.getElementById('switches').textContent=count+'/3';document.getElementById('help').textContent='POWER SWITCH '+count+'/3 ACTIVATED · '+(count===3?'ALL SYSTEMS ONLINE':'2 MORE REQUIRED');return}
 const exitD=Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y);
 if(exitD<1.6){document.getElementById('help').textContent=doorOpen?'EXIT OPEN · MOVE THROUGH THE DOOR':!player.key?'EXIT LOCKED · FIND THE YELLOW KEYCARD':!cardAccepted?'EXIT LOCKED · USE THE KEYCARD READER':'EXIT LOCKED · OPERATE THE DOOR SWITCH';}
 }
