@@ -149,3 +149,16 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Not yet tested:** full browser combat, sprite transparency/cropping, whether pillar cover feels balanced, and live GitHub Pages deployment.
 
 **Next hand-off:** Play the Level Four-to-Five transition, verify the Warden sprite renders cleanly, test breaking line of sight by moving behind each pillar, and tune boss speed/damage if the fight is unfair or too easy.
+
+
+
+### 2026-12-11 — Temporary level test buttons and live keycard automap markers
+
+- Added four temporary splash-screen shortcuts for direct testing of Levels 2, 3, 4 and 5. Each starts its selected level with fresh health, armour and ammunition. The normal Level One start remains unchanged.
+- Replaced the previous single Level Four shortcut with a compact four-button grid.
+- Updated the automap to show a bright marker at the map coordinates of each available keycard. Yellow is visible from the start; red appears when the yellow switch unlocks/releases it; blue appears when the red switch unlocks/releases it.
+- A keycard marker disappears as soon as the player collects that card. The marker logic is shared by all levels that contain keycards; Level Five is a boss arena and has no keycards.
+- **Checks performed:** JavaScript syntax parsed successfully; confirmed all four test buttons are present, the old single-level shortcut is removed, and the map marker logic filters out collected and locked cards.
+- **Not yet tested:** Full in-browser gameplay, visual map placement on desktop/mobile, and GitHub Pages deployment. These require a hands-on playtest.
+
+**Next hand-off:** Open the test branch in a browser. Test direct entry into Levels 2–5, then in Levels 1–4 verify the yellow marker, yellow-switch release of the red marker, red-switch release of the blue marker, and marker removal after each card is collected. Confirm the splash buttons fit on both desktop and mobile.
