@@ -45,7 +45,7 @@ html,body{height:100%;height:100dvh}
 <body>
 <canvas id="game"></canvas>
 <div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E ACTIVATE / EXIT · ESC PAUSE</div>
-<button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">KEY <b id="key">NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
+<button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">KEYCARD <b id="key">NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
 <div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>A hostile facility. Find the yellow keycard, use the reader beside the exit, then operate the door switch. Corridor power switches are optional.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to use the keycard reader and door switch · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
@@ -82,7 +82,7 @@ const doorReader={x:13.25,y:10.5},doorSwitch={x:13.25,y:11.5};
 let enemies=[
 {x:2.5,y:5.5,hp:50,alive:true,hit:0},{x:10.5,y:2.5,hp:50,alive:true,hit:0},
 {x:3.5,y:6.5,hp:50,alive:true,hit:0},{x:10.5,y:7.5,hp:50,alive:true,hit:0},
-{x:6.5,y:10.5,hp:50,alive:true,hit:0},{x:13.5,y:10.5,hp:50,alive:true,hit:0}
+{x:6.5,y:10.5,hp:50,alive:true,hit:0},{x:11.5,y:9.5,hp:50,alive:true,hit:0}
 ];
 let pickups=[{x:1.5,y:2.5,type:'ammo',taken:false},{x:13.5,y:7.5,type:'health',taken:false},{x:9.5,y:6.5,type:'key',taken:false},{x:5.5,y:11.5,type:'armor',taken:false}];
 const switches=[{x:3.5,y:3.5,active:false},{x:10.5,y:5.5,active:false},{x:5.5,y:10.5,active:false}];
@@ -142,7 +142,7 @@ const unlocked=doorOpen,w=sz*.9,h=sz*1.28,top=sy-sz*.12;
 ctx.fillStyle='#090b0d';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#858078';ctx.fillRect(sx-w*.48,top,w*.96,h);ctx.fillStyle='#292e31';ctx.fillRect(sx-w*.39,top+sz*.06,w*.78,h-sz*.08);ctx.fillStyle=unlocked?'#285b3b':'#64251f';ctx.fillRect(sx-w*.34,top+sz*.1,w*.68,h-sz*.16);ctx.fillStyle='#14191b';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);if(doorOpen){ctx.fillStyle='#030506';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);ctx.fillStyle='#8b9b92';ctx.fillRect(sx-w*.34,top+sz*.1,w*.07,h-sz*.16)}
 ctx.fillStyle=unlocked?'#58e88a':'#e24a35';ctx.fillRect(sx-w*.25,top+sz*.22,w*.5,sz*.085);ctx.fillStyle='#d6c28d';ctx.fillRect(sx+w*.23,top+sz*.62,sz*.045,sz*.045);ctx.fillStyle='#777b78';ctx.fillRect(sx-w*.29,top+sz*.48,w*.58,sz*.035);ctx.fillRect(sx-w*.29,top+sz*.77,w*.58,sz*.035);ctx.fillStyle=unlocked?'#a6ffd0':'#ffbd68';ctx.fillRect(sx-w*.12,top+sz*.34,w*.24,sz*.045);
 }
-else{ctx.fillStyle=s.type==='key'?'#e44b3b':s.type==='health'?'#4be078':s.type==='armor'?'#4bb5e8':'#e7c34b';ctx.fillRect(sx-sz*.12,sy+sz*.25,sz*.24,sz*.28);ctx.fillStyle='#fff';ctx.fillRect(sx-sz*.04,sy+sz*.29,sz*.08,sz*.2)}}
+else if(s.type==='key'){const w=sz*.34,h=sz*.2,top=sy+sz*.3;ctx.fillStyle='#d6ad36';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#f5d96c';ctx.fillRect(sx-w*.44,top+sz*.025,w*.88,h*.72);ctx.fillStyle='#665020';ctx.fillRect(sx-w*.38,top+sz*.035,w*.12,h*.62);ctx.fillStyle='#8a6a27';ctx.fillRect(sx-w*.18,top+sz*.055,w*.48,Math.max(1,sz*.018));ctx.fillStyle='#fff0ad';ctx.fillRect(sx+w*.28,top+sz*.035,w*.1,h*.62)}else{ctx.fillStyle=s.type==='health'?'#4be078':s.type==='armor'?'#4bb5e8':'#e7c34b';ctx.fillRect(sx-sz*.12,sy+sz*.25,sz*.24,sz*.28);ctx.fillStyle='#fff';ctx.fillRect(sx-sz*.04,sy+sz*.29,sz*.08,sz*.2)}}
 drawCrosshair();drawWeapon();if(damage>0){ctx.fillStyle='rgba(220,0,0,'+(damage*1.3)+')';ctx.fillRect(0,0,W,H)}}
 function shadeColor(hex,f){let n=parseInt(hex.slice(1),16),r=Math.floor(((n>>16)&255)*f),g=Math.floor(((n>>8)&255)*f),b=Math.floor((n&255)*f);return 'rgb('+r+','+g+','+b+')'}
 function makeDemonFrame(frame){
@@ -185,7 +185,7 @@ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
 document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }else lock();
 }
-function reset(){cardAccepted=false;doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[13.5,10.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
+function reset(){cardAccepted=false;doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.key=false;kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true});pickups.forEach(p=>p.taken=false);document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 const soundToggle=document.getElementById('soundToggle');
