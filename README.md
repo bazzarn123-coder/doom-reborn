@@ -61,3 +61,15 @@ This log records durable project decisions, work performed, and the next hand-of
 ## Deployment
 
 The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the configured deployment branch trigger the workflow.
+
+
+### 2026-12-11 — Demon spritesheet integration (implementation)
+
+- Inspected the actual `demon-spritesheet.png` artwork: 1152 × 864 pixels, arranged as five columns by four animation rows: idle, walk, attack, and death.
+- Added a spritesheet loader in `index.html` on branch `feature/demon-spritesheet`. It extracts five frames per animation row and applies a neutral-background transparency pass so the grey sheet background and cell lines are not intentionally rendered as part of the demon sprites. The transparency threshold was tightened in a follow-up commit to reduce grey background residue.
+- Updated enemy rendering to use separate idle, walk, attack, and death frame sequences. Enemy movement now exposes a visual moving state; the existing movement, damage, attack timing, health, and combat rules were left unchanged.
+- Kept the existing generated demon frames as a fallback if the uploaded sheet fails to load.
+- Commits: `09fb1f12d634522b6c90a064cdecc6513c947168` (spritesheet integration) and `314ea9de3583bc35d4f8cac679d4ed393a545f78` (tightened background transparency).
+- **Testing status:** source changes are committed to the feature branch, but the game has not yet been run in a browser. Sprite crop alignment, background removal quality, animation appearance, desktop play, and mobile play all still require visual testing. The change has not been merged into `main` or deployed.
+
+**Next hand-off:** Test the feature branch in the browser. Check all four animation rows and the transparency edges, then play through combat on desktop and mobile. Fix any crop or visual issues before merging. After that, resume the Level One exit-to-Level-Two transition, then improve wall materials and complete the full regression/deployment checks.
