@@ -220,28 +220,31 @@ function loadLevelFour(){
 }
 
 function buildLevelFiveMap(){
- const w=22,h=16,m=Array.from({length:h},()=>Array(w).fill(0));
- for(let x=0;x<w;x++){m[0][x]=1;m[h-1][x]=1}
- for(let y=0;y<h;y++){m[y][0]=1;m[y][w-1]=1}
- // Open industrial arena: scattered heavy pillars leave broad routes around the room.
- for(const [x,y] of [[7,3],[7,4],[7,11],[7,12],[13,3],[13,4],[13,11],[13,12],[10,6],[10,9]])m[y][x]=1;
- // Short broken barricades create cover without turning the arena into a maze.
- for(const x of [4,5,16,17])m[5][x]=1;
- for(const x of [4,5,16,17])m[10][x]=1;
+ const w=26,h=20,m=Array.from({length:h},()=>Array(w).fill(0));
+ // The approach is a narrow, straight industrial corridor.
+ for(let x=0;x<=9;x++){m[7][x]=1;m[12][x]=1}
+ // Seal the corridor sides and leave one broad doorway into the arena.
+ for(let y=1;y<h-1;y++)m[y][9]=1;
+ for(let y=8;y<=11;y++)m[y][9]=0;
+ // Four substantial, two-tile-square steel pillars provide real line-of-sight cover.
+ for(const [px,py] of [[13,5],[19,5],[13,13],[19,13]]){
+  for(let oy=0;oy<2;oy++)for(let ox=0;ox<2;ox++)m[py+oy][px+ox]=1;
+ }
  return m;
 }
 function loadLevelFive(){
  levelNumber=5;map=buildLevelFiveMap();seen=map.map(r=>r.map(()=>false));
- player.x=2.5;player.y=7.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
- enemies=[{x:18.5,y:7.5,...enemyState(),hp:bossMaxHp,boss:true}];
+ player.x=2.5;player.y=9.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ // 600 HP at 25 damage per shot means 24 confirmed hits to defeat the boss.
+ enemies=[{x:23.0,y:10.0,...enemyState(),hp:600,boss:true}];
  pickups=[
-  {x:5.5,y:7.5,type:'ammo',taken:false},{x:6.5,y:8.5,type:'ammo',taken:false},
-  {x:3.5,y:3.5,type:'health',taken:false},{x:3.5,y:12.5,type:'armor',taken:false},
-  {x:16.5,y:2.5,type:'health',taken:false},{x:16.5,y:13.5,type:'ammo',taken:false}
+  {x:5.5,y:9.5,type:'ammo',taken:false},{x:11.5,y:9.5,type:'ammo',taken:false},
+  {x:11.5,y:3.5,type:'health',taken:false},{x:11.5,y:16.5,type:'armor',taken:false},
+  {x:22.5,y:3.5,type:'health',taken:false},{x:22.5,y:16.5,type:'ammo',taken:false}
  ];
- switches=[];exitDoor={x:20.5,y:13.5};revealMap();
+ switches=[];exitDoor={x:24.5,y:18.5};revealMap();
  document.getElementById('key').textContent='BOSS';document.getElementById('switches').textContent='FINAL';
- document.getElementById('help').textContent='LEVEL 5 · THE BLOOD FORGE · DEFEAT THE WARDEN';
+ document.getElementById('help').textContent='LEVEL 5 · THE BLOOD FORGE · USE THE FOUR PILLARS FOR COVER';
  document.getElementById('bossBar').style.display='block';document.getElementById('bossFill').style.width='100%';
  document.getElementById('overlay').style.display='none';
 }
@@ -275,7 +278,7 @@ for(const e of enemies){
  if(visible){
   e.walk+=dt*7;
   if(dist<(e.boss?6.5:4.2)&&dist>.78){
-  const sp=(e.boss?.58:levelNumber===4?.92:levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
+  const sp=(e.boss?1.5:levelNumber===4?.92:levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
   moveEnemy(e,ux*sp,uy*sp);
   if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.15){
    const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({dx:Math.cos(base+a)*sp,dy:Math.sin(base+a)*sp}));
@@ -283,13 +286,13 @@ for(const e of enemies){
   }
   }
  }
- if(visible&&dist<(e.boss?1.65:1.18)&&e.attackCooldown<=0&&e.attackWindup<=0){
-  e.attackWindup=.24;e.attackAnim=.48;e.attackCooldown=1.15;
+ if(visible&&dist<(e.boss?1.9:1.18)&&e.attackCooldown<=0&&e.attackWindup<=0){
+  e.attackWindup=e.boss?.18:.24;e.attackAnim=e.boss?.58:.48;e.attackCooldown=e.boss?.78:1.15;
  }
  if(e.attackWindup>0){
   e.attackWindup-=dt;
-  if(e.attackWindup<=0&&visible&&dist<1.5){
-   let dmg=e.boss?22:(levelNumber>=3?14:10);
+  if(e.attackWindup<=0&&visible&&dist<(e.boss?1.95:1.5)){
+   let dmg=e.boss?28:(levelNumber>=3?14:10);
    if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}
    player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.28;
    if(player.hp<=0){dead=true;end('YOU DIED','The facility claimed another marine.');return}
@@ -344,7 +347,7 @@ if(!s.obj.alive){
  const frame=s.obj.attackAnim>0?4+((s.obj.attackAnim>.24)?0:1):Math.floor(s.obj.walk*1.6)%4;
  const sprite=demonFrames[frame];
  const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
- const drawW=sz*(s.obj.boss?1.5:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?1.65:.98);
+ const drawW=sz*(s.obj.boss?1.72:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?1.48:.98);
  if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
  const art=s.obj.boss&&bossSprite&&bossSprite.complete&&bossSprite.naturalWidth?bossSprite:sprite;
  ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*.42:0),drawW,drawH);
