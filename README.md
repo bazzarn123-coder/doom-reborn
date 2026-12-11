@@ -4,9 +4,10 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 ## Current project state
 
-- Four playable levels: the original Level One facility, the Lower Foundry (Level Two), the Iron Maze (Level Three), and the Blackout Ward (Level Four), linked by their unlocked exits.
+- Five playable levels: the original facility, Lower Foundry, Iron Maze, Blackout Ward, and the final Blood Forge boss arena, linked by their exits.
 - First-person movement, mouse look, keyboard controls, and mobile twin-stick controls.
-- Demon enemies with movement, attack wind-up, damage, hit reactions, and death states.
+- Demon enemies with visible walk animation, approach behavior, attack wind-up, damage, hit reactions, and death states.
+- Level Five, **The Blood Forge**: an open industrial arena with metallic wall panels, procedural blood drips, skull details, pickups, and a single boss with a health bar. The boss currently uses the demon artwork as a placeholder; the game is set to load `boss-sprite.png` from the repository root when that asset is added.
 - Shooting, ammunition, health, armour, pickups, and kill counter.
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
@@ -123,3 +124,15 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Not yet tested:** Full browser playthrough, lighting appearance, combat balance and mobile controls. These still need hands-on playtesting.
 
 **Next hand-off:** Play through the Iron Maze exit into the Blackout Ward. Check that the low-light effect remains readable, wall bulbs are visible but weak, and all 12 enemies and progression items behave correctly.
+
+
+### 2026-12-11 — Level Five and enemy movement pass
+
+- Added Level Five, **The Blood Forge**, as the final stage after the Blackout Ward exit. It is an open arena rather than a maze, with broad lanes, scattered cover pillars, metallic wall-panel detailing, procedural blood streaks/drips, skull decorations, and a dark vignette.
+- Added a single Warden boss with 900 health, a dedicated boss health bar, heavier close-range attacks, and a final victory screen when defeated. The existing demon sprite is a temporary visual placeholder.
+- Prepared the game to load a future repository-root asset named `boss-sprite.png`. Once the boss artwork is uploaded, inspect its dimensions and integrate/crop it appropriately.
+- Changed regular enemies on all levels so their walk animation runs whenever they are visible. They hold their position at longer range and begin advancing when the player approaches (about 4.2 map units); the boss begins advancing from farther away.
+- **Checks performed:** confirmed the Level Five map is 22 × 16 and a grid connectivity check found 262 reachable floor tiles, including the boss location. Confirmed the new code and asset reference are present in the current repository file.
+- **Not yet tested:** full JavaScript parser/browser playthrough, boss combat balance, visual appearance of blood/skull wall details, mobile play, and Pages deployment. The new boss sprite is not yet uploaded.
+
+**Next hand-off:** Upload the boss artwork to the repository root as `boss-sprite.png`. Then inspect the actual file dimensions/format, integrate it cleanly, and playtest the full Level Four-to-Level Five transition and boss fight.
