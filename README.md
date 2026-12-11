@@ -7,7 +7,7 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 - Five playable levels: the original facility, Lower Foundry, Iron Maze, Blackout Ward, and the final Blood Forge boss arena, linked by their exits.
 - First-person movement, mouse look, keyboard controls, and mobile twin-stick controls.
 - Demon enemies with visible walk animation, approach behavior, attack wind-up, damage, hit reactions, and death states.
-- Level Five, **The Blood Forge**: an open industrial arena with metallic wall panels, procedural blood drips, skull details, pickups, and a single boss with a health bar. The boss currently uses the demon artwork as a placeholder; the game is set to load `boss-sprite.png` from the repository root when that asset is added.
+- Level Five, **The Blood Forge**: a short approach corridor opens into a large industrial boss arena with four solid steel pillars for line-of-sight cover, metallic wall panels, procedural blood drips, skull details, and pickups. The Warden uses the uploaded `boss-sprite.png`, has 600 HP (24 direct hits at 25 damage each), moves quickly, and deals heavy close-range damage.
 - Shooting, ammunition, health, armour, pickups, and kill counter.
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
@@ -136,3 +136,16 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Not yet tested:** full JavaScript parser/browser playthrough, boss combat balance, visual appearance of blood/skull wall details, mobile play, and Pages deployment. The new boss sprite is not yet uploaded.
 
 **Next hand-off:** Upload the boss artwork to the repository root as `boss-sprite.png`. Then inspect the actual file dimensions/format, integrate it cleanly, and playtest the full Level Four-to-Level Five transition and boss fight.
+
+
+### 2026-12-11 — Blood Forge arena and Warden difficulty revision
+
+- Integrated the repository's uploaded `boss-sprite.png` (1120 × 895) as the Warden artwork; the game's image loader already points at this filename.
+- Rebuilt Level Five as a short, straight entrance corridor leading into a large arena. Added four solid 2 × 2 steel pillars arranged as cover islands; pillars are actual wall tiles, so they block player movement, enemy movement, and line of sight / shots.
+- Set the Warden to 600 HP. At 25 damage per shot, it requires 24 direct hits to defeat.
+- Increased Warden movement speed to 1.5 map units/second, attack damage to 28, strike reach to 1.9 map units, and reduced its attack wind-up/cooldown to make the fight more aggressive.
+- Kept health, armour and ammunition pickups distributed between the approach and arena.
+- **Checks performed:** confirmed the uploaded boss image is present (1120 × 895), the game loads `boss-sprite.png`, and the arena grid is 26 × 20 with the boss spawn reachable from the corridor and all four pillar blocks solid.
+- **Not yet tested:** full browser combat, sprite transparency/cropping, whether pillar cover feels balanced, and live GitHub Pages deployment.
+
+**Next hand-off:** Play the Level Four-to-Five transition, verify the Warden sprite renders cleanly, test breaking line of sight by moving behind each pillar, and tune boss speed/damage if the fight is unfair or too easy.
