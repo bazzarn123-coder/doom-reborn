@@ -91,7 +91,9 @@ const switches=[{x:3.5,y:3.5,color:'yellow',active:false},{x:10.5,y:5.5,color:'r
 const exitDoor={x:14.25,y:11.5};
 const keys={};let mouseDown=false,kills=0,shotCooldown=0;
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
-function enemyWall(x,y){const r=.22;return wall(x-r,y)||wall(x+r,y)||wall(x,y-r)||wall(x,y+r)||wall(x-r*.7,y-r*.7)||wall(x+r*.7,y-r*.7)||wall(x-r*.7,y+r*.7)||wall(x+r*.7,y+r*.7)}
+function enemyWall(x,y){const r=.24;return wall(x-r,y)||wall(x+r,y)||wall(x,y-r)||wall(x,y+r)||wall(x-r*.7,y-r*.7)||wall(x+r*.7,y-r*.7)||wall(x-r*.7,y+r*.7)||wall(x+r*.7,y+r*.7)}
+function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-player.y)>1.8}
+function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1;radius<=3;radius++)for(let a=0;a<16;a++){const ang=a*Math.PI/8,tx=Math.floor(x)+.5+Math.cos(ang)*radius,ty=Math.floor(y)+.5+Math.sin(ang)*radius;if(safeEnemySpawn(tx,ty))return{x:tx,y:ty}}return{x,y}}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;if(!wall(nx,player.y)&&(doorOpen||Math.floor(nx)!==14||Math.floor(player.y)!==11))player.x=nx;if(!wall(player.x,ny)&&(doorOpen||Math.floor(player.x)!==14||Math.floor(ny)!==11))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
 function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.18&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
@@ -115,9 +117,14 @@ for(const e of enemies){
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
  const angle=Math.atan2(vy,vx),visible=dist<7&&cast(angle).d>dist-.35;
  if(visible&&dist>.78){
-  const sp=.62*dt,nx=e.x+vx/dist*sp,ny=e.y+vy/dist*sp;
-  if(!wall(nx,e.y))e.x=nx;
-  if(!wall(e.x,ny))e.y=ny;
+  const sp=.62*dt,ux=vx/dist,uy=vy/dist,nx=e.x+ux*sp,ny=e.y+uy*sp,oldX=e.x,oldY=e.y;
+  if(!enemyWall(nx,e.y))e.x=nx;
+  if(!enemyWall(e.x,ny))e.y=ny;
+  if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.15){
+   const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({x:e.x+Math.cos(base+a)*sp,y:e.y+Math.sin(base+a)*sp})).filter(p=>!enemyWall(p.x,p.y));
+   options.sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y));
+   if(options.length){e.x=options[0].x;e.y=options[0].y;}
+  }
   e.walk+=dt*(keys.run?10:7);
  }
  if(visible&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
@@ -258,7 +265,7 @@ if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
 document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }else lock();
 }
-function reset(){seen.forEach(r=>r.fill(false));doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;revealMap();player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};document.getElementById('key').textContent='Y:NO R:NO B:NO';kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i];e.x=starts[0];e.y=starts[1];e.hp=50;e.alive=true;e.hit=0;e.death=0;e.walk=0;e.attackAnim=0;e.attackWindup=0;e.attackCooldown=0});pickups.forEach(p=>{p.taken=false;if(p.color==='blue'||p.color==='red')p.locked=true});document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
+function reset(){seen.forEach(r=>r.fill(false));doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;revealMap();player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};document.getElementById('key').textContent='Y:NO R:NO B:NO';kills=0;dead=false;won=false;switches.forEach(q=>q.active=false);document.getElementById('switches').textContent='0/3';enemies.forEach((e,i)=>{let starts=findEnemySpawn(...[[2.5,5.5],[10.5,2.5],[3.5,6.5],[10.5,7.5],[6.5,10.5],[11.5,9.5]][i]);e.x=starts.x;e.y=starts.y;e.hp=50;e.alive=true;e.hit=0;e.death=0;e.walk=0;e.attackAnim=0;e.attackWindup=0;e.attackCooldown=0});pickups.forEach(p=>{p.taken=false;if(p.color==='blue'||p.color==='red')p.locked=true});document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';document.getElementById('help').textContent='COLLECT MATCHING ACCESS CARD · ACTIVATE LARGE COLOURED PANEL';requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.()}
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
