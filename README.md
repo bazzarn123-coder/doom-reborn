@@ -4,14 +4,14 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 ## Current project state
 
-- Single playable facility / Level One layout.
+- Two playable levels: the original Level One facility and the expanded Lower Foundry (Level Two), loaded by walking through the unlocked Level One exit.
 - First-person movement, mouse look, keyboard controls, and mobile twin-stick controls.
 - Demon enemies with movement, attack wind-up, damage, hit reactions, and death states.
 - Shooting, ammunition, health, armour, pickups, and kill counter.
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
 - HUD, sound toggle, automap, and mobile landscape prompt.
-- Wall rendering currently uses procedural shading and drawn course/seam details; it is not yet a finished stone/brick texture pass.
+- Walls use a repeating procedural masonry pattern; Level Two uses warmer aged brick with staggered mortar joints. Metal doors, switches and exit hardware use a weathered rust-brown finish.
 
 ## Art assets
 
@@ -78,6 +78,20 @@ This log records durable project decisions, work performed, and the next hand-of
 - No game code or assets were changed in this documentation-only update.
 
 **Next hand-off:** Continue visual testing of the integrated demon sprites in the game. Use the existing repository PNG if further inspection or sprite processing is needed.
+
+
+### 2026-12-11 — Level Two, brickwork and weathered metal
+
+- Added a larger 24 × 18 Lower Foundry map as Level Two. The map uses connected corridors and rooms with a different arrangement from Level One.
+- Level One's unlocked exit now loads Level Two directly instead of ending the game. Player health, armour and ammunition carry forward; Level Two has fresh keycards, switches, enemies and pickups.
+- Relocated the yellow, red and blue keycards and their matching switches. The same sequential access puzzle is retained, and the Level Two exit is unlocked by the blue switch.
+- Added a repeating procedural brick wall treatment with staggered mortar joints and warm aged-brick colouring in Level Two. No separate brick image assets are required.
+- Changed switch and exit metalwork to a darker rust-brown finish.
+- Updated the start screen and this hand-off document to describe the two-level progression.
+- **Checks performed:** JavaScript parsed successfully after the edit. A connectivity check confirmed all Level Two keys, switches, exit and enemy spawn points are on walkable tiles and connected to the starting area.
+- **Not yet tested:** Full browser gameplay, visual appearance on desktop/mobile, combat balance, and GitHub Pages deployment. These still need hands-on playtesting.
+
+**Next hand-off:** Play through Level One and verify the exit loads the Lower Foundry. Test the relocated key/switch sequence, check that no enemy or pickup is embedded in a wall, and tune the brick and rust colours based on the in-game appearance.
 
 ## Deployment
 
