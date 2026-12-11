@@ -171,7 +171,7 @@ ctx.save();ctx.imageSmoothingEnabled=false;
 if(!s.obj.alive){
  const fade=Math.min(1,s.obj.death/.3),corpseW=sz*.82,corpseH=sz*.24;
  ctx.globalAlpha=fade*.82;ctx.filter='brightness(.48) saturate(.65)';
- ctx.drawImage(demonFrames[0],sx-corpseW/2,sy+sz*.72,corpseW,corpseH);
+ ctx.drawImage(demonFrames[6]||demonFrames[0],sx-corpseW/2,sy+sz*.72,corpseW,corpseH);
 }else{
  const frame=s.obj.attackAnim>0?4+((s.obj.attackAnim>.24)?0:1):Math.floor(s.obj.walk*1.6)%4;
  const sprite=demonFrames[frame];
@@ -247,7 +247,44 @@ if(attack){g.save();g.translate(40,40);g.rotate(frame===4?-.12:.12);g.restore();
 g.globalAlpha=.28;px(31,37,2,9,'#ffd0a0');px(47,38,2,7,'#ffd0a0');g.globalAlpha=1;
 return c;
 }
-const demonFrames=[0,1,2,3,4,5].map(makeDemonFrame);
+// Keep the procedural frames as a safe fallback while the uploaded sheet loads.
+const demonFrames=[0,1,2,3,4,5,6].map(makeDemonFrame);
+function cleanDemonCell(sheet,sx,sy,sw,sh){
+ const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
+ const inset=3;c.width=Math.max(1,Math.floor(sw-inset*2));c.height=Math.max(1,Math.floor(sh-inset*2));
+ g.drawImage(sheet,sx+inset,sy+inset,sw-inset*2,sh-inset*2,0,0,c.width,c.height);
+ const im=g.getImageData(0,0,c.width,c.height),p=im.data,w=c.width,h=c.height,n=w*h;
+ const queue=new Int32Array(n),seen=new Uint8Array(n);let head=0,tail=0;
+ const isSheetBackground=i=>{const r=p[i*4],gg=p[i*4+1],b=p[i*4+2],hi=Math.max(r,gg,b),lo=Math.min(r,gg,b),light=(r+gg+b)/3;return hi-lo<72&&light>62};
+ const seed=i=>{if(!seen[i]&&isSheetBackground(i)){seen[i]=1;queue[tail++]=i}};
+ for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}
+ for(let y=1;y<h-1;y++){seed(y*w);seed(y*w+w-1)}
+ while(head<tail){
+  const q=queue[head++],a=q%w;
+  p[q*4+3]=0;
+  if(a>0)seed(q-1);if(a<w-1)seed(q+1);if(q>=w)seed(q-w);if(q<n-w)seed(q+w);
+ }
+ g.putImageData(im,0,0);return c;
+}
+function loadDemonSprites(){
+ const sheet=new Image();
+ sheet.onload=()=>{
+  // The sheet has a 22px vertical label gutter, five unequal-width art cells,
+  // and four rows. Crop inside the visible blue grid rules.
+  const xs=[30,252,475,699,923,1144],ys=[8,219,431,643,855];
+  const cell=(row,col)=>cleanDemonCell(sheet,xs[col],ys[row],xs[col+1]-xs[col],ys[row+1]-ys[row]);
+  const frames=[
+   cell(0,0),       // idle
+   cell(1,0),cell(1,1),cell(1,3), // walk cycle
+   cell(2,0),cell(2,2), // attack wind-up / swipe
+   cell(3,3)        // fallen corpse
+  ];
+  frames.forEach((frame,i)=>{demonFrames[i]=frame});
+ };
+ sheet.onerror=()=>console.warn('Demon spritesheet unavailable; using procedural fallback frames.');
+ sheet.src='demon-spritesheet.png';
+}
+loadDemonSprites();
 function drawMinimap(){if(!mapVisible)return;const cell=7,cols=map[0].length,rows=map.length,pad=6,w=cols*cell+pad*2,h=rows*cell+pad*2,x=W-w-12,y=96;ctx.save();ctx.globalAlpha=.9;ctx.fillStyle='#05080ddd';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#b7a987';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);for(let my=0;my<rows;my++)for(let mx=0;mx<cols;mx++){if(!seen[my][mx])continue;ctx.fillStyle=map[my][mx]?'#777b78':'#292f32';ctx.fillRect(x+pad+mx*cell,y+pad+my*cell,cell-1,cell-1)}for(const sw of switches){if(seen[Math.floor(sw.y)]?.[Math.floor(sw.x)]){ctx.fillStyle=sw.active?'#45e985':'#899095';ctx.fillRect(x+pad+sw.x*cell-2,y+pad+sw.y*cell-2,4,4)}}if(seen[Math.floor(exitDoor.y)]?.[Math.floor(exitDoor.x)]){ctx.fillStyle=doorOpen?'#55e98b':'#d94b3d';ctx.fillRect(x+pad+exitDoor.x*cell-2,y+pad+exitDoor.y*cell-2,5,5)}const px=x+pad+player.x*cell,py=y+pad+player.y*cell;ctx.translate(px,py);ctx.rotate(player.a);ctx.fillStyle='#fff2a8';ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-3,-2.5);ctx.lineTo(-3,2.5);ctx.closePath();ctx.fill();ctx.restore();}
 function drawCrosshair(){const cx=W/2,cy=H/2,size=hitMarker>0?9:6;ctx.save();ctx.strokeStyle=hitMarker>0?'#ff5544':'#e8e2cf';ctx.globalAlpha=hitMarker>0?1:.72;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-size-3,cy);ctx.lineTo(cx-size,cy);ctx.moveTo(cx+size,cy);ctx.lineTo(cx+size+3,cy);ctx.moveTo(cx,cy-size-3);ctx.lineTo(cx,cy-size);ctx.moveTo(cx,cy+size);ctx.lineTo(cx,cy+size+3);ctx.stroke();if(hitMarker>0){ctx.beginPath();ctx.moveTo(cx-13,cy-13);ctx.lineTo(cx-7,cy-7);ctx.moveTo(cx+13,cy-13);ctx.lineTo(cx+7,cy-7);ctx.moveTo(cx-13,cy+13);ctx.lineTo(cx-7,cy+7);ctx.moveTo(cx+13,cy+13);ctx.lineTo(cx+7,cy+7);ctx.stroke()}ctx.restore()}
 function drawWeapon(){const scale=Math.min(W,H)/700,x=W/2+Math.sin(walkPhase)*2,y=H+8+Math.abs(Math.sin(walkPhase*2))*3+weaponKick*13;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
