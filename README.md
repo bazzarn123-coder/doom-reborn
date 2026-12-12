@@ -245,3 +245,16 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Testing:** source edits committed. No browser playtest or visual verification has been performed yet; check sprite tinting, armour overlay placement, and difficulty balance in-game.
 
 **Next hand-off:** Play Levels One through Five and confirm the three demon types are visually distinct, fast demons feel quicker without becoming unfair, and armoured demons take the intended extra hits. Then add the shotgun as a separate weapon, followed by the environmental atmosphere and final completion-screen pass.
+
+
+### 2026-12-12 — Shotgun, atmosphere and completion report
+
+- Added a separate shotgun weapon alongside the standard rifle. Press **Q** on desktop or use the **SWAP** control on mobile to change weapons.
+- The shotgun has 8 starting shells, a distinct first-person weapon model and firing sound, a slower firing interval, and range-based damage falloff. It is intended to kill a standard demon with one close-range blast; tougher variants and the Warden require more.
+- Existing ammo pickups now also replenish a small number of shotgun shells. The HUD displays rifle ammunition, shells, and the selected weapon.
+- Added a subtle, slow ambient light pulse across all levels, supplementing the existing level-specific lighting, electrical flicker and Blood Forge vignette.
+- Expanded the ending panel into a completion report showing kills, levels cleared, rifle rounds fired, shotgun blasts and elapsed time. The same report structure is used on defeat, with progress reflecting the level reached.
+- **Checks performed:** the updated source was retrieved from the default branch and the embedded JavaScript passed a syntax parse. The GitHub update is committed.
+- **Not yet tested:** actual browser firing/weapon switching, close-range shotgun damage and falloff, mobile control placement, atmosphere appearance/performance, and the final completion flow. No browser playthrough has been performed.
+
+**Next hand-off:** Playtest the shotgun against standard, fast and armoured demons at close and longer range; verify Q and mobile SWAP; then complete the Blood Forge and review the final report.
