@@ -434,3 +434,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 
 ### Latest maintenance
 - Compact post-mounted switch proportions, wall-adjacent placement, arrow-key handling, diagonal movement normalisation, and mobile aim-stick response were adjusted. See `CHAT_HISTORY.md` for details and testing limits.
+
+
+## 2026-12-12 — Switches fixed to wall surfaces
+
+- User clarified the requirement: switches must stay in one fixed position, attached to a wall; they must not rotate toward the player, follow the player, or appear as free-floating clipboard-like objects. A simple square wall-mounted box is acceptable.
+- Inspected the live source and found the cause: switch mounting side was recalculated every render using the player's current position, then rendered as a camera-facing billboard sprite.
+- Changed switch mounting to be selected once from static map geometry and retained on the switch object. Removed switches from the billboard sprite list.
+- Added switch rendering directly into the raycast wall-face pass, keyed to the adjacent wall tile and wall orientation. The box therefore remains fixed to that wall surface as the player moves.
+- Syntax validation: inline JavaScript parsed successfully with `new Function()` after both source updates.
+- Not browser-playtested or visually verified. User should refresh and check the switches from multiple angles; verify each is fixed to its wall and remains interactable.
