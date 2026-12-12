@@ -22,6 +22,9 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 ## Current playtest and polish plan
 
+- Enemy navigation now caches each alerted demon's route briefly and refreshes it when the player or demon changes map tiles, reducing repeated pathfinding work during combat. This is a performance optimisation; it has passed source syntax validation but still needs browser playtesting.
+
+
 The source has had a conservative cleanup pass: an unused enemy-spawn helper was removed, and the Warden health-bar maximum now matches the Warden's configured 600 HP. These are source-level corrections, not proof of a browser playtest. The next validation must be an actual playthrough on desktop and mobile.
 
 1. Play through all five levels and verify each exit animation, fade, and level transition, including the final Warden victory and completion report.
