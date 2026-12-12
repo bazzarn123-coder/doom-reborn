@@ -573,8 +573,8 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
  for(const sw of switches){
   const [mx,my]=sw.mount||[1,0],wallX=Math.floor(sw.x+mx),wallY=Math.floor(sw.y+my),wallSide=mx!==0?0:1;
   // Small wall-mounted retro control terminal: CRT above a connected mechanical switch.
-  if(tileX===wallX&&tileY===wallY&&hit.side===wallSide&&tex>.435&&tex<.565){
-   const u=(tex-.435)/.13,boxTop=top+height*.365,boxH=height*.255;
+  if(tileX===wallX&&tileY===wallY&&hit.side===wallSide&&tex>.39&&tex<.61){
+   const u=(tex-.39)/.22,boxTop=top+height*.405,boxH=height*.18;
    const tint=sw.color==='yellow'?'#e5bd42':sw.color==='blue'?'#3e9ce8':'#d94b3f';
    // Compact industrial terminal housing and bevelled steel rim.
    ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop,3,boxH);
