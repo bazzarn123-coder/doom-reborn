@@ -469,22 +469,8 @@ if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>
 }
 function draw(){const now=performance.now();
 const horizon=H/2;
-// Enclosed industrial roof: perspective-sampled ceiling panels stay fixed in world space.
-const roofBase=levelNumber===5?'#34302d':levelNumber===4?'#343b3d':'#41494b';
-ctx.fillStyle=roofBase;ctx.fillRect(0,0,W,horizon);
-for(let sy=0;sy<horizon;sy+=3){
- const rowDist=(H*.41)/(horizon-sy+1),leftAngle=player.a-Math.PI/6,rightAngle=player.a+Math.PI/6;
- const leftX=player.x+Math.cos(leftAngle)*rowDist,leftY=player.y+Math.sin(leftAngle)*rowDist;
- const rightX=player.x+Math.cos(rightAngle)*rowDist,rightY=player.y+Math.sin(rightAngle)*rowDist;
- for(let sx=0;sx<W;sx+=4){
-  const u=sx/W,wx=leftX+(rightX-leftX)*u,wy=leftY+(rightY-leftY)*u;
-  const panelX=Math.floor(wx/2),panelY=Math.floor(wy/2),seam=Math.min(wx%2,2-wx%2,wy%2,2-wy%2);
-  const grain=Math.sin(wx*5.7+wy*3.1)*.035,light=Math.max(.22,1-rowDist/24);
-  const tone=.78+grain-(seam<.045?.22:0);
-  ctx.fillStyle=shadeColor(roofBase,tone*light);ctx.fillRect(sx,sy,4,3);
-  if(((panelX+panelY*3)%5===0)&&seam<.07&&rowDist<12){ctx.fillStyle=shadeColor('#a0a6a2',light*.45);ctx.fillRect(sx,sy,4,1)}
- }
-}
+// Solid near-black ceiling: removes per-pixel world-space roof sampling.
+ctx.fillStyle='#050505';ctx.fillRect(0,0,W,horizon);
 // Perspective-cast floor samples are calculated from player position and view direction.
 // This locks every stone and metal panel to the map, so it cannot slide as the player moves.
 // One restrained stone surface across every level: no bricks, plates, seams or grids.
