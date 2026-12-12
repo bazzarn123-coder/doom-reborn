@@ -399,3 +399,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Kept the existing switch positions, keycard requirements, activation handling and level progression unchanged.
 - Source commit: `1f46ea927820c3ca6482b1f5ca39dc5257132a99` (includes the renderer syntax correction).
 - Verification: inline JavaScript syntax compilation passed; source checks confirm all three image paths, wall-face rendering, removal of procedural post/billboard rendering, and retained switch activation logic. No live browser visual test has been performed; inspect image scale, orientation and wall alignment in all five levels.
+
+
+### 2026-12-12 — Correct switch artwork to use two-frame sprite sheets
+
+- Clarification: each uploaded colour image is a two-frame vertical sprite sheet, not a single flat panel texture. The top half is the inactive frame and the bottom half is the activated frame.
+- Updated the wall-face switch renderer to crop only the appropriate half-frame for each switch's current state. Yellow, blue and red continue to use their matching uploaded assets.
+- Frame aspect ratio is calculated from one half of the source image so the artwork keeps its intended proportions.
+- Existing wall placement, switch/keycard interactions and level progression are unchanged.
+- Source commit: `9b3faf4c4b96cc90b7064e315a0e8ac7c5267991`.
+- Verification: inline JavaScript syntax compilation and source checks passed. No live browser visual test has been performed.
