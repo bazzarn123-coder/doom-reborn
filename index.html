@@ -554,13 +554,22 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
  // Replace the exit's wall tile with a slice of the current animation frame.
  // Each ray samples the artwork across the wall face, preserving a fixed,
  // flush-mounted orientation as the player moves around the room.
- if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
+ if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]){
   const texU=((exitWall[2]===0?hit.y:hit.x)%1+1)%1;
-  const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
-  const srcY=Math.floor(exitFrame/5)*exitFrameH;
-  ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(exitSprite,srcX,srcY,Math.max(1,exitFrameW*2/W),exitFrameH,x,top,3,height);
-  ctx.restore();
+  if(exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
+   const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
+   const srcY=Math.floor(exitFrame/5)*exitFrameH;
+   ctx.save();ctx.imageSmoothingEnabled=false;
+   ctx.drawImage(exitSprite,srcX,srcY,Math.max(1,exitFrameW*2/W),exitFrameH,x,top,3,height);
+   ctx.restore();
+  }else{
+   // Always render a visible bulkhead if the optional exit artwork fails to load.
+   ctx.fillStyle=shadeColor('#171d20',shade);ctx.fillRect(x,top,3,height);
+   ctx.fillStyle=shadeColor('#8b6842',shade*.95);ctx.fillRect(x,top+height*.08,3,Math.max(2,height*.035));
+   ctx.fillStyle=shadeColor('#394448',shade);ctx.fillRect(x,top+height*.13,3,height*.76);
+   ctx.fillStyle=shadeColor(doorOpen?'#4fbd79':'#d34a36',shade);ctx.fillRect(x,top+height*.22,3,Math.max(2,height*.055));
+   ctx.fillStyle=shadeColor('#c2b18b',shade*.8);ctx.fillRect(x,top+height*.84,3,Math.max(2,height*.035));
+  }
  }
 }
 let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});/* Exit is drawn directly onto its backing wall above, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
