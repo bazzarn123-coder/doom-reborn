@@ -42,10 +42,13 @@ html,body{height:100%;height:100dvh}
 #panel{width:min(560px,100%);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);overflow-y:auto;padding:clamp(12px,3vh,28px)}
 @media(orientation:landscape) and (max-width:1000px) and (max-height:520px){#panel{padding:10px 18px}#panel h1{font-size:clamp(26px,5vw,38px);letter-spacing:2px}#panel p{margin:7px 0;line-height:1.3}#panel .small{font-size:10px}#panel button{padding:10px 18px;font-size:16px}}
 .level-tests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.level-tests button{min-width:0;padding:10px 6px;font-size:clamp(12px,2.5vw,16px);background:#55452d;border:1px solid #b38b4e}.level-tests button:hover{background:#80643b}
+
+#exitFade{position:fixed;inset:0;z-index:20;background:#000;opacity:0;pointer-events:none;transition:none}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="exitFade" aria-hidden="true"></div>
 <div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E ACTIVATE / EXIT · ESC PAUSE</div>
 <div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
@@ -81,7 +84,8 @@ let map=raw.map(r=>r.split('').map(Number));
 let seen=map.map(r=>r.map(()=>false));let mapVisible=true;
 function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(let y=Math.max(0,py-3);y<=Math.min(map.length-1,py+3);y++)for(let x=Math.max(0,px-3);x<=Math.min(map[y].length-1,px+3);x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<3.6)seen[y][x]=true;}
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
-let doorOpen=false,doorOpenProgress=0,levelNumber=1;
+let doorOpen=false,doorOpenProgress=0,levelNumber=1,exitTransitionPhase='',exitTransitionTime=0;
+const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSprite.src='exit.jpg';
 const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,boss:false});
 let bossFrames=[],bossMaxHp=900;
 function cleanBossCell(sheet,sx,sy,sw,sh){
@@ -292,7 +296,25 @@ function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;const legacyExitBlocked=(x,y)=>levelNumber===1&&!doorOpen&&Math.floor(x)===14&&Math.floor(y)===11;if(!wall(nx,player.y)&&!legacyExitBlocked(nx,player.y))player.x=nx;if(!wall(player.x,ny)&&!legacyExitBlocked(player.x,ny))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
 function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive||(e.boss&&enemies.some(q=>!q.boss&&q.alive)))continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.18&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;if(best.boss){document.getElementById('bossFill').style.width='0%';end('THE WARDEN IS DEAD','You defeated the final boss. The Blood Forge falls silent.');return}}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
-function update(dt){if(!running)return;if(doorOpen)doorOpenProgress=Math.min(1,doorOpenProgress+dt*.72);weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
+function update(dt){if(!running)return;
+if(exitTransitionPhase){
+ if(exitTransitionPhase==='door'){
+  doorOpenProgress=Math.min(1,doorOpenProgress+dt*.72);
+  if(doorOpenProgress>=1){exitTransitionPhase='fadeout';exitTransitionTime=0;exitFade.style.opacity='0';}
+ }else if(exitTransitionPhase==='fadeout'){
+  exitTransitionTime+=dt;exitFade.style.opacity=String(Math.min(1,exitTransitionTime/.85));
+  if(exitTransitionTime>=.85){
+   exitFade.style.opacity='1';
+   if(levelNumber===1)loadLevelTwo();else if(levelNumber===2)loadLevelThree();else if(levelNumber===3)loadLevelFour();else if(levelNumber===4)loadLevelFive();else{exitTransitionPhase='';end('FACILITY CLEARED','The Warden is defeated. The facility is finally clear.');return}
+   exitTransitionPhase='fadein';exitTransitionTime=0;
+  }
+ }else if(exitTransitionPhase==='fadein'){
+  exitTransitionTime+=dt;exitFade.style.opacity=String(1-Math.min(1,exitTransitionTime/.7));
+  if(exitTransitionTime>=.7){exitFade.style.opacity='0';exitTransitionPhase='';exitTransitionTime=0;}
+ }
+ return;
+}
+weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
 let speed=((keys.Shift||keys.run)?3.8:2.5)*dt,dx=0,dy=0;
 if(keys.w||keys.ArrowUp){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
 if(keys.s||keys.ArrowDown){dx-=Math.cos(player.a)*speed;dy-=Math.sin(player.a)*speed}
@@ -303,7 +325,7 @@ dx+=(Math.cos(player.a)*forward+Math.cos(player.a+Math.PI/2)*strafe)*speed;
 dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
-if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpenProgress>=.98&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else if(levelNumber===2){loadLevelThree();return}else if(levelNumber===3){loadLevelFour();return}else if(levelNumber===4){loadLevelFive();return}else{end('FACILITY CLEARED','The Warden is defeated. The facility is finally clear.');return}}if(keys[' ']||mouseDown)shoot();
+if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(keys[' ']||mouseDown)shoot();
 for(const e of enemies){
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
@@ -519,13 +541,17 @@ const unlocked=doorOpen,w=sz*.98,h=sz*1.34,top=sy-sz*.16,progress=doorOpenProgre
 ctx.fillStyle='#080c0e';ctx.fillRect(sx-w*.58,top-sz*.055,w*1.16,h+sz*.11);
 ctx.fillStyle='#596064';ctx.fillRect(sx-w*.52,top-sz*.02,w*1.04,h+sz*.04);
 ctx.fillStyle='#151c20';ctx.fillRect(sx-w*.43,top+sz*.045,w*.86,h-sz*.09);
-// Door leaf slides vertically upwards; the dark passage is revealed beneath it.
+// Uploaded exit artwork is the door leaf; it lifts into the lintel during the exit sequence.
 ctx.save();ctx.beginPath();ctx.rect(sx-w*.42,top+sz*.05,w*.84,h-sz*.1);ctx.clip();
 const leafTop=top+sz*.055-progress*(h+sz*.1);
-ctx.fillStyle=unlocked?'#3a5948':'#56352f';ctx.fillRect(sx-w*.41,leafTop,w*.82,h-sz*.11);
-ctx.fillStyle='#252e31';ctx.fillRect(sx-w*.34,leafTop+sz*.07,w*.68,h-sz*.24);
-ctx.fillStyle=unlocked?'#59e68d':'#b84b3b';ctx.fillRect(sx-w*.24,leafTop+sz*.13,w*.48,sz*.075);
-ctx.fillStyle='#9ba6a3';for(let k=0;k<4;k++)ctx.fillRect(sx-w*.31,leafTop+sz*(.27+k*.16),w*.62,Math.max(1,sz*.018));
+if(exitSprite.complete&&exitSprite.naturalWidth){
+ ctx.drawImage(exitSprite,sx-w*.41,leafTop,w*.82,h-sz*.11);
+}else{
+ ctx.fillStyle=unlocked?'#3a5948':'#56352f';ctx.fillRect(sx-w*.41,leafTop,w*.82,h-sz*.11);
+ ctx.fillStyle='#252e31';ctx.fillRect(sx-w*.34,leafTop+sz*.07,w*.68,h-sz*.24);
+ ctx.fillStyle=unlocked?'#59e68d':'#b84b3b';ctx.fillRect(sx-w*.24,leafTop+sz*.13,w*.48,sz*.075);
+ ctx.fillStyle='#9ba6a3';for(let k=0;k<4;k++)ctx.fillRect(sx-w*.31,leafTop+sz*(.27+k*.16),w*.62,Math.max(1,sz*.018));
+}
 ctx.restore();
 // Exposed guide rails and lintel make the lifting action readable.
 ctx.fillStyle='#a0a8a5';ctx.fillRect(sx-w*.49,top+sz*.02,w*.055,h-sz*.04);ctx.fillRect(sx+w*.435,top+sz*.02,w*.055,h-sz*.04);
@@ -641,7 +667,7 @@ document.documentElement.requestFullscreen().then(lock).catch(()=>{});
 }
 function reset(){
  levelNumber=1;map=raw.map(r=>r.split('').map(Number));seen=map.map(r=>r.map(()=>false));
- doorOpen=false;player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};
+ doorOpen=false;doorOpenProgress=0;exitTransitionPhase='';exitTransitionTime=0;exitFade.style.opacity='0';player.x=7.5;player.y=6.5;player.a=0;player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};
  enemies=levelOneEnemies.map(e=>({...e,...enemyState()}));pickups=levelOnePickups.map(p=>({...p,taken:false,locked:p.color==='blue'||p.color==='red'}));
  switches=levelOneSwitches.map(q=>({...q,active:false}));exitDoor={...levelOneExit};revealMap();
  document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
@@ -696,7 +722,7 @@ if(nearest){
  return;
 }
 const exitD=Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y);
-if(exitD<1.6){document.getElementById('help').textContent=doorOpen?'EXIT OPEN · WALK THROUGH THE DOOR':'EXIT SEALED · ACTIVATE THE BLUE SWITCH';return}
+if(exitD<1.6){if(doorOpen){exitTransitionPhase='door';exitTransitionTime=0;doorOpenProgress=0;document.getElementById('help').textContent='EXIT OPENING · STAND CLEAR';}else{document.getElementById('help').textContent='EXIT SEALED · ACTIVATE THE BLUE SWITCH';}return}
 document.getElementById('help').textContent='NO SWITCH IN REACH · WALK OVER KEYCARDS TO COLLECT THEM';
 }
 
