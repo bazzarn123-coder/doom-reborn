@@ -169,3 +169,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Not yet tested:** browser rendering, frame rate on mobile, demon sprite appearance at different distances, and live GitHub Pages deployment. The floor grid and gradients may need tuning after visual playtesting.
 
 **Next hand-off:** Play several levels and confirm demons animate while idle and while approaching. Review the new floor perspective and lighting on desktop and mobile, then continue with incremental improvements to wall materials, lighting variation, environmental details, and enemy animation.
+
+
+### 2026-12-12 — Fixed stone and metal floor pass
+
+- Replaced the screen-space moving floor grid with perspective-cast floor samples derived from the player's world position and view direction. Floor details now stay anchored to the map as the player moves, and the horizon no longer bobs.
+- Level One uses a rough, irregular rock-and-stone floor with deterministic mineral flecks.
+- The industrial levels use dark metal floor panels with visible seams, subtle surface variation, and small recessed fasteners.
+- Retained the existing ceiling gradients, ambient lighting, wall rendering, and gameplay systems.
+- **Checks performed:** committed the updated renderer to the default branch and verified the floor pass now uses player/world coordinates rather than animated screen-space grid lines.
+- **Not yet tested:** live browser appearance, texture clarity at different resolutions, and performance on mobile. A visual playtest is still required.
