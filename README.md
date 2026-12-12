@@ -218,3 +218,10 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Kept a procedural door fallback in case the image has not finished loading.
 - **Checks performed:** verified the sprite path, renderer usage, exit activation and transition phases in the source.
 - **Not yet tested:** browser playback, image crop/fit, timing feel, and mobile performance.
+
+
+### Exit wall-panel sprite animation
+- Uses the repository's `exit.jpg` as a 20-frame sprite sheet (5 columns by 4 rows), not as one static image.
+- Replaces the previous generic exit artwork with the complete integrated industrial wall-panel artwork.
+- On activation, plays the 20 frames in sequence, then fades to black, loads the next level, and fades back in.
+- The animation and transition are implemented in source; browser playback and frame timing still require in-game verification.
