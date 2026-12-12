@@ -89,7 +89,7 @@ function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(l
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false,doorOpenProgress=0,levelNumber=1,exitTransitionPhase='',exitTransitionTime=0,wardenKey=false;
 const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSprite.src='exit.jpg';
-const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,boss:false});
+const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,boss:false});
 let bossFrames=[],bossMaxHp=900;
 function cleanBossCell(sheet,sx,sy,sw,sh){
  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
@@ -381,10 +381,11 @@ for(const e of enemies){
   if(e.attackWindup>0){e.attackWindup-=dt;if(e.attackWindup<=0&&e.rangedShot){const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;projectiles.push({x:e.x+dx/d*.48,y:e.y+dy/d*.48,vx:dx/d*7.2,vy:dy/d*7.2,life:2.5});e.rangedShot=false;sound('shot');}}
   continue;
  }
- // Demons actively hunt from across the room and route around walls instead of
- // stopping when line of sight is broken. The grid path is recalculated as they move.
- if(dist<12&&dist>1.0){
-  const dir=enemyChaseDirection(e),sp=(levelNumber===4?1.35:levelNumber===3?1.25:levelNumber===2?1.15:1.05)*dt;
+ // A demon only becomes hostile after it gets a clear view of the player.
+ // Once alerted, it remembers the player and can route around corners.
+ if(visible)e.alerted=true;
+ if(e.alerted&&dist<12&&dist>1.0){
+  const dir=enemyChaseDirection(e),speed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),sp=speed*dt;
   const oldX=e.x,oldY=e.y;moveEnemy(e,dir.x*sp,dir.y*sp);
   if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.12){const side={x:-dir.y,y:dir.x};moveEnemy(e,side.x*sp,side.y*sp);}
  }
