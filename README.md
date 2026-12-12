@@ -157,3 +157,15 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - The Warden now cycles through the five forward-walk frames while moving and the five melee-attack frames during its attack animation. Procedural demon art remains the fallback if the boss asset fails to load.
 - **Checks performed:** confirmed the main-branch JavaScript parses, all 20 frames are extracted, walking and attack frame selection are wired, and the old full-sheet draw path is gone.
 - **Not yet tested:** visual quality of the extracted transparency and live browser gameplay. Please refresh after GitHub Pages deploys the commit and test Level Five.
+
+
+### 2026-12-12 — Demon animation and atmosphere pass
+
+- Changed the enemy animation timer so every living demon continues cycling its animation independently of line of sight and pursuit. A demon can now keep moving its limbs while guarding a position, standing at range, or being blocked from the player by a wall.
+- Added a subtle vertical idle bob to regular demon sprites to make stationary enemies feel less static.
+- Improved scene atmosphere with graduated ceiling and floor lighting, faint perspective floor joints, and a restrained central ambient-light spill. The Blood Forge uses a warmer industrial tint; other levels retain cooler/darker tones.
+- Preserved existing enemy movement, combat, controls, level layouts, and progression.
+- **Checks performed:** fetched the committed source again and verified the new animation timer, sprite bob, and rendering changes are present in `index.html`. The update is committed to the default branch.
+- **Not yet tested:** browser rendering, frame rate on mobile, demon sprite appearance at different distances, and live GitHub Pages deployment. The floor grid and gradients may need tuning after visual playtesting.
+
+**Next hand-off:** Play several levels and confirm demons animate while idle and while approaching. Review the new floor perspective and lighting on desktop and mobile, then continue with incremental improvements to wall materials, lighting variation, environmental details, and enemy animation.
