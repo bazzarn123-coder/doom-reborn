@@ -179,3 +179,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Retained the existing ceiling gradients, ambient lighting, wall rendering, and gameplay systems.
 - **Checks performed:** committed the updated renderer to the default branch and verified the floor pass now uses player/world coordinates rather than animated screen-space grid lines.
 - **Not yet tested:** live browser appearance, texture clarity at different resolutions, and performance on mobile. A visual playtest is still required.
+
+
+### 2026-12-12 — Masonry, checker plate, recessed controls and lifting exits
+
+- Reworked the stone floor into large, staggered old-style masonry blocks with darker mortar joints and worn surface flecks.
+- Reworked industrial floors into raised diamond checker-plate with world-anchored tread highlights and panel seams.
+- Restyled switches as compact recessed industrial control panels rather than tall freestanding-looking devices.
+- Rebuilt the exit graphic as a framed bulkhead. When unlocked, its door leaf now lifts progressively into the lintel, revealing the dark passage; level transition waits until the opening animation is complete.
+- **Checks performed:** verified the committed source includes all floor and object-rendering changes, door animation progression, and resets for each level. Browser visual/gameplay testing has not yet been performed.
