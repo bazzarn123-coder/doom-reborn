@@ -311,3 +311,14 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Level One exit position remains `{x:14.25,y:11.5}`. Other level exit coordinates and the existing unlock/transition logic were not intentionally changed.
 - **Committed:** `index.html` update, commit `18cfeeae3fe601b76b06861151f962e112507ecd`.
 - **Verification status:** source update committed and repository references checked. No live browser playtest has been performed in this session; user must refresh the GitHub Pages game (hard refresh if cached) and confirm the sprite is visible at the bottom-right map marker and that the exit still activates correctly.
+
+
+### 2026-12-12 — Audit of the other four level exits
+
+- After the Level One sprite repair, checked the four remaining `exitDoor` coordinates against their map dimensions and wall layouts in `index.html`.
+- Level 2: `{x:22.5,y:16.5}` is a walkable tile beside the east boundary wall in the 24 × 18 map.
+- Level 3: `{x:25.5,y:19.5}` is a walkable tile beside the east boundary wall in the 27 × 21 maze.
+- Level 4: `{x:25.5,y:19.5}` is a walkable tile beside the east boundary wall in the 27 × 21 maze.
+- Level 5: `{x:24.5,y:18.5}` is the walkable tile immediately west of the deliberately sealed wall tile at (25,18) in the 26 × 20 arena.
+- No coordinates or map layouts for Levels 2–5 were modified by the Level One sprite repair. The shared sprite renderer is used for these exits as well (Level Five's exit is gated by its existing `doorOpen` state).
+- **Verification status:** coordinate/map consistency checked from source; no browser playthrough of Levels 2–5 has been performed. Actual visibility, approach distance, activation and transition still require in-game testing.
