@@ -57,3 +57,10 @@ Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat han
 - The Armoured Demon sprite integration is therefore confirmed visually successful in the user's play session.
 - No further changes to the Armoured Demon sprite are needed unless the user later reports a specific issue.
 - This confirmation applies to the sprite's appearance/integration; it does not independently verify every animation state, combat balance, other levels, mobile performance, or deployment.
+
+
+### Level One exit position and artwork correction — 12 December 2026
+- User reported that the previous repair moved the exit from its established bottom-right location to the top-right of the automap, and that the visible result looked like a red/grey procedural block rather than the intended exit artwork.
+- The earlier interpretation of the red map tile at (12,3) as the exit location was incorrect. Restore the original Level One exit interaction position to `{x:14.25,y:11.5}`, adjacent to the right boundary wall at the bottom-right of the map.
+- Remove the procedural red/grey bulkhead fallback from the raycast wall renderer. Render the existing `exit.jpg` spritesheet there; do not substitute a generic block.
+- Other level exit coordinates are unchanged. Browser verification remains outstanding; user must retest the bottom-right exit appearance and interaction.
