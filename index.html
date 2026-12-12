@@ -572,34 +572,41 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
  // not as camera-facing sprites, so they never rotate, follow the player, or float in the room.
  for(const sw of switches){
   const [mx,my]=sw.mount||[1,0],wallX=Math.floor(sw.x+mx),wallY=Math.floor(sw.y+my),wallSide=mx!==0?0:1;
-  // Compact DOOM-style wall switch: armoured bezel, status lamp and a chunky throw lever.
+  // Compact DOOM-style wall switch: a visible throw lever, not a push-button panel.
   if(tileX===wallX&&tileY===wallY&&hit.side===wallSide&&tex>.435&&tex<.565){
    const u=(tex-.435)/.13,boxTop=top+height*.405,boxH=height*.19;
    const tint=sw.color==='yellow'?'#e5bd42':sw.color==='blue'?'#3e9ce8':'#d94b3f';
-   // Raised, dark steel casing with a bevelled outer rim.
-   ctx.fillStyle=shadeColor('#080b0d',shade);ctx.fillRect(x,boxTop,3,boxH);
+   ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop,3,boxH);
    ctx.fillStyle=shadeColor('#899294',shade*.9);ctx.fillRect(x,boxTop+boxH*.025,3,boxH*.95);
-   ctx.fillStyle=shadeColor('#252e31',shade);ctx.fillRect(x,boxTop+boxH*.065,3,boxH*.87);
-   ctx.fillStyle=shadeColor('#0b1114',shade);ctx.fillRect(x,boxTop+boxH*.105,3,boxH*.79);
-   // Large coloured glass indicator, with a bright upper edge.
-   if(u>.19&&u<.81){ctx.fillStyle=shadeColor('#030607',shade);ctx.fillRect(x,boxTop+boxH*.145,3,boxH*.19);}
-   if(u>.24&&u<.76){ctx.fillStyle=shadeColor(sw.active?'#45f58b':tint,shade);ctx.fillRect(x,boxTop+boxH*.17,3,boxH*.12);}
-   if(u>.29&&u<.70){ctx.fillStyle=shadeColor(sw.active?'#baffd1':(sw.color==='yellow'?'#ffe79a':sw.color==='blue'?'#b5e4ff':'#ffb0a5'),shade*.8);ctx.fillRect(x,boxTop+boxH*.17,3,boxH*.035);}
-   // Deep vertical throw channel and inset pivot.
-   if(u>.29&&u<.71){ctx.fillStyle=shadeColor('#020405',shade);ctx.fillRect(x,boxTop+boxH*.405,3,boxH*.43);}
-   if(u>.39&&u<.61){ctx.fillStyle=shadeColor('#586367',shade);ctx.fillRect(x,boxTop+boxH*.43,3,boxH*.36);}
-   if(u>.43&&u<.57){ctx.fillStyle=shadeColor('#d0d5d1',shade);ctx.fillRect(x,boxTop+boxH*.45,3,boxH*.29);}
-   // Thick toggle grip sits at a distinct end of the slot; it changes position on activation.
-   const leverY=sw.active?.69:.49;
-   if(u>.24&&u<.76){ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop+boxH*(leverY-.075),3,boxH*.17);}
-   if(u>.29&&u<.71){ctx.fillStyle=shadeColor(sw.active?'#67e99a':'#c5ceca',shade);ctx.fillRect(x,boxTop+boxH*(leverY-.055),3,boxH*.105);}
-   if(u>.34&&u<.66){ctx.fillStyle=shadeColor(sw.active?'#d4ffe3':'#f0f2e9',shade);ctx.fillRect(x,boxTop+boxH*(leverY-.05),3,boxH*.035);}
-   // Four recessed fasteners make the unit read as bolted industrial hardware.
+   ctx.fillStyle=shadeColor('#252e31',shade);ctx.fillRect(x,boxTop+boxH*.07,3,boxH*.86);
+   ctx.fillStyle=shadeColor('#090f12',shade);ctx.fillRect(x,boxTop+boxH*.11,3,boxH*.78);
+   // Coloured warning lamp at the top of the switch.
+   if(u>.20&&u<.80){ctx.fillStyle=shadeColor('#020405',shade);ctx.fillRect(x,boxTop+boxH*.14,3,boxH*.20);}
+   if(u>.25&&u<.75){ctx.fillStyle=shadeColor(sw.active?'#48f28b':tint,shade);ctx.fillRect(x,boxTop+boxH*.17,3,boxH*.14);}
+   if(u>.31&&u<.69){ctx.fillStyle=shadeColor(sw.active?'#c8ffdc':(sw.color==='yellow'?'#fff0b1':sw.color==='blue'?'#c7eaff':'#ffd0c8'),shade*.8);ctx.fillRect(x,boxTop+boxH*.175,3,boxH*.035);}
+   // Deep lever travel slot.
+   if(u>.24&&u<.76){ctx.fillStyle=shadeColor('#020405',shade);ctx.fillRect(x,boxTop+boxH*.405,3,boxH*.49);}
+   if(u>.30&&u<.70){ctx.fillStyle=shadeColor('#303a3e',shade);ctx.fillRect(x,boxTop+boxH*.43,3,boxH*.43);}
+   // Fixed pivot at the lower centre of the slot.
+   if(u>.405&&u<.595){ctx.fillStyle=shadeColor('#070b0d',shade);ctx.fillRect(x,boxTop+boxH*.70,3,boxH*.17);}
+   if(u>.435&&u<.565){ctx.fillStyle=shadeColor('#aeb8b6',shade);ctx.fillRect(x,boxTop+boxH*.735,3,boxH*.095);}
+   // The lever visibly tilts to the opposite side after activation.
+   const endU=sw.active?.32:.68,pivotU=.5,pivotY=.79,endY=.48;
+   if(u>=Math.min(pivotU,endU)-.025&&u<=Math.max(pivotU,endU)+.025){
+    const t=(u-pivotU)/(endU-pivotU),cy=pivotY+(endY-pivotY)*t;
+    ctx.fillStyle=shadeColor('#030506',shade);ctx.fillRect(x,boxTop+boxH*(cy-.085),3,boxH*.17);
+    ctx.fillStyle=shadeColor('#9ba7a5',shade);ctx.fillRect(x,boxTop+boxH*(cy-.055),3,boxH*.11);
+    ctx.fillStyle=shadeColor('#edf0e8',shade*.9);ctx.fillRect(x,boxTop+boxH*(cy-.045),3,boxH*.035);
+   }
+   // Chunky rounded grip at the end of the angled lever.
+   if(Math.abs(u-endU)<.075){const du=Math.abs(u-endU)/.075,hh=Math.sqrt(Math.max(0,1-du*du))*.085;
+    ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop+boxH*(endY-hh-.018),3,boxH*(hh*2+.036));
+    ctx.fillStyle=shadeColor(sw.active?'#8dffb4':'#d5ddd8',shade);ctx.fillRect(x,boxTop+boxH*(endY-hh),3,boxH*(hh*2));
+    ctx.fillStyle=shadeColor('#ffffff',shade*.7);ctx.fillRect(x,boxTop+boxH*(endY-hh),3,boxH*.025);
+   }
    if((u>.105&&u<.19)||(u>.81&&u<.895)){ctx.fillStyle=shadeColor('#c4ccca',shade*.85);ctx.fillRect(x,boxTop+boxH*.09,3,Math.max(1,boxH*.035));ctx.fillRect(x,boxTop+boxH*.875,3,Math.max(1,boxH*.035));}
-   // Lower maker plate / housing seam.
-   if(u>.22&&u<.78){ctx.fillStyle=shadeColor('#596467',shade);ctx.fillRect(x,boxTop+boxH*.91,3,Math.max(1,boxH*.025));}
-  }
- }
+   if(u>.22&&u<.78){ctx.fillStyle=shadeColor('#596467',shade);ctx.fillRect(x,boxTop+boxH*.925,3,Math.max(1,boxH*.025));}
+  } }
  if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
  const texU=((exitWall[2]===0?hit.y:hit.x)%1+1)%1;
  const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
