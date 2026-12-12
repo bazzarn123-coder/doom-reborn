@@ -81,7 +81,7 @@ let map=raw.map(r=>r.split('').map(Number));
 let seen=map.map(r=>r.map(()=>false));let mapVisible=true;
 function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(let y=Math.max(0,py-3);y<=Math.min(map.length-1,py+3);y++)for(let x=Math.max(0,px-3);x<=Math.min(map[y].length-1,px+3);x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<3.6)seen[y][x]=true;}
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
-let doorOpen=false,levelNumber=1;
+let doorOpen=false,doorOpenProgress=0,levelNumber=1;
 const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,boss:false});
 let bossFrames=[],bossMaxHp=900;
 function cleanBossCell(sheet,sx,sy,sw,sh){
@@ -137,7 +137,7 @@ function buildLevelTwoMap(){
 }
 function loadLevelTwo(){
  levelNumber=2;map=buildLevelTwoMap();seen=map.map(r=>r.map(()=>false));
- player.x=2.5;player.y=2.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ player.x=2.5;player.y=2.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;doorOpenProgress=0;won=false;
  enemies=[
   {x:5.5,y:3.5,...enemyState()},{x:11.5,y:2.5,...enemyState()},{x:19.5,y:3.5,...enemyState()},
   {x:3.5,y:9.5,...enemyState()},{x:12.5,y:8.5,...enemyState()},{x:20.5,y:9.5,...enemyState()},
@@ -180,7 +180,7 @@ function buildLevelThreeMap(){
 }
 function loadLevelThree(){
  levelNumber=3;map=buildLevelThreeMap();seen=map.map(r=>r.map(()=>false));
- player.x=1.5;player.y=1.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ player.x=1.5;player.y=1.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;doorOpenProgress=0;won=false;
  const spawn=(cx,cy)=>({x:cx*2+1.5,y:cy*2+1.5,...enemyState()});
  enemies=[
   spawn(3,0),spawn(6,1),spawn(10,0),spawn(12,2),spawn(2,3),
@@ -222,7 +222,7 @@ function buildLevelFourMap(){
 }
 function loadLevelFour(){
  levelNumber=4;map=buildLevelFourMap();seen=map.map(r=>r.map(()=>false));
- player.x=1.5;player.y=1.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ player.x=1.5;player.y=1.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;doorOpenProgress=0;won=false;
  const spawn=(cx,cy)=>({x:cx*2+1.5,y:cy*2+1.5,...enemyState()});
  enemies=[
   spawn(4,0),spawn(9,1),spawn(12,3),spawn(2,4),
@@ -265,7 +265,7 @@ function buildLevelFiveMap(){
 }
 function loadLevelFive(){
  levelNumber=5;map=buildLevelFiveMap();seen=map.map(r=>r.map(()=>false));
- player.x=2.5;player.y=9.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
+ player.x=2.5;player.y=9.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;doorOpenProgress=0;won=false;
  // 600 HP at 25 damage per shot means 24 confirmed hits to defeat the boss.
  projectiles=[];
  enemies=[
@@ -292,7 +292,7 @@ function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;const legacyExitBlocked=(x,y)=>levelNumber===1&&!doorOpen&&Math.floor(x)===14&&Math.floor(y)===11;if(!wall(nx,player.y)&&!legacyExitBlocked(nx,player.y))player.x=nx;if(!wall(player.x,ny)&&!legacyExitBlocked(player.x,ny))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
 function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive||(e.boss&&enemies.some(q=>!q.boss&&q.alive)))continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.18&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;if(best.boss){document.getElementById('bossFill').style.width='0%';end('THE WARDEN IS DEAD','You defeated the final boss. The Blood Forge falls silent.');return}}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
-function update(dt){if(!running)return;weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
+function update(dt){if(!running)return;if(doorOpen)doorOpenProgress=Math.min(1,doorOpenProgress+dt*.72);weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
 let speed=((keys.Shift||keys.run)?3.8:2.5)*dt,dx=0,dy=0;
 if(keys.w||keys.ArrowUp){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
 if(keys.s||keys.ArrowDown){dx-=Math.cos(player.a)*speed;dy-=Math.sin(player.a)*speed}
@@ -303,7 +303,7 @@ dx+=(Math.cos(player.a)*forward+Math.cos(player.a+Math.PI/2)*strafe)*speed;
 dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
-if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpen&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else if(levelNumber===2){loadLevelThree();return}else if(levelNumber===3){loadLevelFour();return}else if(levelNumber===4){loadLevelFive();return}else{end('FACILITY CLEARED','The Warden is defeated. The facility is finally clear.');return}}if(keys[' ']||mouseDown)shoot();
+if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(doorOpenProgress>=.98&&!won&&Math.hypot(player.x-exitDoor.x,player.y-exitDoor.y)<.72){won=true;if(levelNumber===1){loadLevelTwo();return}else if(levelNumber===2){loadLevelThree();return}else if(levelNumber===3){loadLevelFour();return}else if(levelNumber===4){loadLevelFive();return}else{end('FACILITY CLEARED','The Warden is defeated. The facility is finally clear.');return}}if(keys[' ']||mouseDown)shoot();
 for(const e of enemies){
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
@@ -397,22 +397,25 @@ for(let sy=horizon+2;sy<H;sy+=5){
   const variation=(hash>>>0)%9,light=Math.max(.22,1-rowDist/19);
   let base,detail;
   if(metalFloor){
-   const panelX=Math.floor(wx/1.5),panelY=Math.floor(wy/1.5),px=wx/1.5-panelX,py=wy/1.5-panelY;
-   const seam=px<.035||py<.035||px>.965||py>.965;
+   const panelX=Math.floor(wx/1.65),panelY=Math.floor(wy/1.65),px=wx/1.65-panelX,py=wy/1.65-panelY;
+   const seam=px<.025||py<.025||px>.975||py>.975;
+   // Raised diamond checker-plate tread, locked to the world coordinate grid.
+   const du=((wx+wy)*1.8)%1,dv=((wx-wy)*1.8)%1;
+   const ridge=Math.min(du,1-du,dv,1-dv),raised=ridge<.105;
    base=levelNumber===5?'#51443d':levelNumber===4?'#41484a':'#48545a';
-   detail=seam?'#171d20':variation<2?'#687176':variation<5?'#596267':'#4a5358';
-   ctx.fillStyle=shadeColor(seam?'#171d20':detail,light*(seam?.95:.72));
-   ctx.fillRect(sx,sy,8,5);
-   // Small recessed fasteners at panel corners, repeated in map space.
-   if(!seam&&px<.12&&py<.12){ctx.fillStyle=shadeColor('#a2a8a7',light*.62);ctx.fillRect(sx+1,sy+1,1,1)}
-   if(!seam&&variation===0&&fx>.25&&fy>.25){ctx.fillStyle=shadeColor('#20272a',light*.75);ctx.fillRect(sx+3,sy+2,2,1)}
+   detail=seam?'#171d20':raised?(variation<4?'#879094':'#737d81'):(variation<3?'#424b50':'#354046');
+   ctx.fillStyle=shadeColor(seam?'#171d20':detail,light*(seam?.95:raised?.88:.66));ctx.fillRect(sx,sy,8,5);
+   if(raised&&ridge<.035){ctx.fillStyle=shadeColor('#aeb5b4',light*.7);ctx.fillRect(sx+2,sy+1,3,1)}
+   if(!seam&&px<.1&&py<.1){ctx.fillStyle=shadeColor('#a2a8a7',light*.58);ctx.fillRect(sx+1,sy+1,1,1)}
   }else{
+   const course=Math.floor(wy/.82),stagger=course%2?.78:0;
+   const bx=(wx+stagger)/1.56,by=wy/.82,brickX=bx-Math.floor(bx),brickY=by-Math.floor(by);
    const rock=(hash>>>0)%7;
-   base=rock<2?'#55534e':rock<4?'#625e55':rock<6?'#70695e':'#4a4a46';
-   ctx.fillStyle=shadeColor(base,light*(.66+variation*.025));ctx.fillRect(sx,sy,8,5);
-   // Broken, irregular mineral flecks are deterministic in world coordinates.
-   if(variation<4){ctx.fillStyle=shadeColor(rock%2?'#938777':'#292d2c',light*.48);ctx.fillRect(sx+(hash>>>4)%6,sy+(hash>>>9)%4,2,1)}
-   if(fx<.035||fy<.035){ctx.fillStyle=shadeColor('#252725',light*.7);ctx.fillRect(sx,sy,8,1)}
+   base=rock<2?'#625e56':rock<4?'#716b60':rock<6?'#81796b':'#514f49';
+   ctx.fillStyle=shadeColor(base,light*(.72+variation*.018));ctx.fillRect(sx,sy,8,5);
+   // Large staggered old masonry blocks, with deep mortar joints and worn faces.
+   if(brickX<.035||brickY<.055){ctx.fillStyle=shadeColor('#252725',light*.86);ctx.fillRect(sx,sy,8,5)}
+   else if(variation<4){ctx.fillStyle=shadeColor(rock%2?'#a49a87':'#343633',light*.48);ctx.fillRect(sx+(hash>>>4)%6,sy+(hash>>>9)%4,2,1)}
   }
  }
 }
@@ -485,16 +488,37 @@ else if(s.type==='projectile'){
  ctx.fillStyle='#fff2b0';ctx.beginPath();ctx.arc(sx,sy,r*.72,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 else if(s.type==='switch'){
-const active=s.obj.active,w=sz*.5,h=sz*.78,top=sy+sz*.12;
-ctx.fillStyle='#101316';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#70472f';ctx.fillRect(sx-w*.46,top+sz*.035,w*.92,h-sz*.07);ctx.fillStyle='#20272a';ctx.fillRect(sx-w*.36,top+sz*.09,w*.72,h-sz*.18);
-const switchTint=s.obj.color==='yellow'?'#e5bd42':s.obj.color==='blue'?'#3e9ce8':'#d94b3f';ctx.fillStyle=switchTint;ctx.fillRect(sx-w*.4,top+sz*.07,w*.8,Math.max(2,sz*.045));ctx.fillStyle=active?'#3be477':switchTint;ctx.fillRect(sx-w*.25,top+sz*.14,w*.5,sz*.14);
-ctx.fillStyle='#090c0e';ctx.fillRect(sx-w*.2,top+sz*.34,w*.4,sz*.27);ctx.fillStyle='#aeb6b3';ctx.fillRect(sx-w*.13,top+sz*.38,w*.26,sz*.08);
-ctx.strokeStyle=active?'#7affad':'#e8c36b';ctx.lineWidth=Math.max(2,sz*.045);ctx.beginPath();ctx.moveTo(sx,top+sz*.57);ctx.lineTo(sx+(active?sz*.12:-sz*.12),top+sz*(active?.39:.48));ctx.stroke();ctx.fillStyle='#d8d5c9';ctx.beginPath();ctx.arc(sx+(active?sz*.12:-sz*.12),top+sz*(active?.39:.48),Math.max(2,sz*.055),0,Math.PI*2);ctx.fill();ctx.fillStyle='#bcb7aa';ctx.fillRect(sx-w*.35,top+h-sz*.09,w*.7,Math.max(2,sz*.035));
+// Flush-mounted industrial control recess: dark bezel, inset screen and guarded actuator.
+const active=s.obj.active,w=sz*.48,h=sz*.64,top=sy+sz*.18;
+ctx.fillStyle='#080d10';ctx.fillRect(sx-w*.56,top-sz*.035,w*1.12,h+sz*.07);
+ctx.fillStyle='#343d40';ctx.fillRect(sx-w*.5,top,w,h);
+ctx.fillStyle='#101719';ctx.fillRect(sx-w*.42,top+sz*.035,w*.84,h-sz*.07);
+const tint=s.obj.color==='yellow'?'#e5bd42':s.obj.color==='blue'?'#3e9ce8':'#d94b3f';
+ctx.fillStyle=tint;ctx.globalAlpha=.75;ctx.fillRect(sx-w*.34,top+sz*.07,w*.68,sz*.055);ctx.globalAlpha=1;
+ctx.fillStyle=active?'#3be477':tint;ctx.fillRect(sx-w*.24,top+sz*.17,w*.48,sz*.13);
+ctx.fillStyle='#05090b';ctx.fillRect(sx-w*.2,top+sz*.37,w*.4,sz*.19);
+ctx.fillStyle='#aeb6b3';ctx.fillRect(sx-w*.12,top+sz*.41,w*.24,sz*.055);
+ctx.fillStyle=active?'#7affad':'#b7a77b';ctx.fillRect(sx-w*.31,top+h-sz*.09,w*.62,Math.max(2,sz*.025));
+ctx.fillStyle='#9ca6a5';for(const side of [-1,1]){ctx.fillRect(sx+side*w*.43-sz*.012,top+sz*.04,sz*.024,sz*.024);ctx.fillRect(sx+side*w*.43-sz*.012,top+h-sz*.065,sz*.024,sz*.024)}
 }
 else if(s.type==='exit'){
-const unlocked=doorOpen,w=sz*.9,h=sz*1.28,top=sy-sz*.12;
-ctx.fillStyle='#090b0d';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#76513a';ctx.fillRect(sx-w*.48,top,w*.96,h);ctx.fillStyle='#292e31';ctx.fillRect(sx-w*.39,top+sz*.06,w*.78,h-sz*.08);ctx.fillStyle=unlocked?'#285b3b':'#64251f';ctx.fillRect(sx-w*.34,top+sz*.1,w*.68,h-sz*.16);ctx.fillStyle='#14191b';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);if(doorOpen){ctx.fillStyle='#030506';ctx.fillRect(sx-w*.27,top+sz*.17,w*.54,h-sz*.3);ctx.fillStyle='#8b9b92';ctx.fillRect(sx-w*.34,top+sz*.1,w*.07,h-sz*.16)}
-ctx.fillStyle=unlocked?'#58e88a':'#e24a35';ctx.fillRect(sx-w*.25,top+sz*.22,w*.5,sz*.085);ctx.fillStyle='#d6c28d';ctx.fillRect(sx+w*.23,top+sz*.62,sz*.045,sz*.045);ctx.fillStyle='#777b78';ctx.fillRect(sx-w*.29,top+sz*.48,w*.58,sz*.035);ctx.fillRect(sx-w*.29,top+sz*.77,w*.58,sz*.035);ctx.fillStyle=unlocked?'#a6ffd0':'#ffbd68';ctx.fillRect(sx-w*.12,top+sz*.34,w*.24,sz*.045);ctx.fillStyle='#171d20';ctx.fillRect(sx-w*.31,top+sz*.13,w*.045,h-sz*.22);ctx.fillRect(sx+w*.265,top+sz*.13,w*.045,h-sz*.22);ctx.fillStyle='#a96b3d';for(let k=0;k<4;k++){const ry=top+sz*(.2+k*.19);ctx.fillRect(sx-w*.29,ry,w*.58,Math.max(1,sz*.018));}ctx.fillStyle='#c2b99e';for(const side of [-1,1])for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(sx+side*w*.405,top+sz*(.16+k*.27),Math.max(1,sz*.018),0,Math.PI*2);ctx.fill();}ctx.fillStyle=unlocked?'#43e987':'#d84b37';for(let k=0;k<3;k++)ctx.fillRect(sx-w*.19+k*w*.19,top+sz*.285,Math.max(1,w*.09),Math.max(1,sz*.035));
+// Recessed bulkhead frame stays fixed while the heavy door leaf lifts into its lintel.
+const unlocked=doorOpen,w=sz*.98,h=sz*1.34,top=sy-sz*.16,progress=doorOpenProgress;
+ctx.fillStyle='#080c0e';ctx.fillRect(sx-w*.58,top-sz*.055,w*1.16,h+sz*.11);
+ctx.fillStyle='#596064';ctx.fillRect(sx-w*.52,top-sz*.02,w*1.04,h+sz*.04);
+ctx.fillStyle='#151c20';ctx.fillRect(sx-w*.43,top+sz*.045,w*.86,h-sz*.09);
+// Door leaf slides vertically upwards; the dark passage is revealed beneath it.
+ctx.save();ctx.beginPath();ctx.rect(sx-w*.42,top+sz*.05,w*.84,h-sz*.1);ctx.clip();
+const leafTop=top+sz*.055-progress*(h-sz*.12);
+ctx.fillStyle=unlocked?'#3a5948':'#56352f';ctx.fillRect(sx-w*.41,leafTop,w*.82,h-sz*.11);
+ctx.fillStyle='#252e31';ctx.fillRect(sx-w*.34,leafTop+sz*.07,w*.68,h-sz*.24);
+ctx.fillStyle=unlocked?'#59e68d':'#b84b3b';ctx.fillRect(sx-w*.24,leafTop+sz*.13,w*.48,sz*.075);
+ctx.fillStyle='#9ba6a3';for(let k=0;k<4;k++)ctx.fillRect(sx-w*.31,leafTop+sz*(.27+k*.16),w*.62,Math.max(1,sz*.018));
+ctx.restore();
+// Exposed guide rails and lintel make the lifting action readable.
+ctx.fillStyle='#a0a8a5';ctx.fillRect(sx-w*.49,top+sz*.02,w*.055,h-sz*.04);ctx.fillRect(sx+w*.435,top+sz*.02,w*.055,h-sz*.04);
+ctx.fillStyle='#c1a36c';ctx.fillRect(sx-w*.53,top-sz*.035,w*1.06,sz*.075);
+ctx.fillStyle=unlocked?'#51e98b':'#e24a35';ctx.fillRect(sx-w*.14,top+h-sz*.045,w*.28,sz*.035);
 }
 else if(s.type==='key'){const w=sz*.58,h=sz*.36,top=sy+sz*.24,col=s.obj.color==='yellow'?'#d6ad36':s.obj.color==='blue'?'#368fd0':'#c83e32',shine=s.obj.color==='yellow'?'#ffe77a':s.obj.color==='blue'?'#83caff':'#ff8775';ctx.fillStyle='#080b0e';ctx.beginPath();ctx.moveTo(sx-w*.5,top);ctx.lineTo(sx+w*.42,top);ctx.lineTo(sx+w*.5,top+sz*.07);ctx.lineTo(sx+w*.5,top+h);ctx.lineTo(sx-w*.5,top+h);ctx.closePath();ctx.fill();ctx.fillStyle=col;ctx.fillRect(sx-w*.46,top+sz*.025,w*.92,h-sz*.05);ctx.fillStyle=shine;ctx.fillRect(sx-w*.4,top+sz*.045,w*.8,h*.13);ctx.fillStyle='#d9d6c9';ctx.fillRect(sx-w*.32,top+h*.29,w*.24,h*.42);ctx.fillStyle='#24292b';ctx.fillRect(sx-w*.29,top+h*.32,w*.18,h*.36);ctx.fillStyle='#fff';ctx.font='bold '+Math.max(10,sz*.13)+'px Consolas';ctx.textAlign='center';ctx.fillText(s.obj.color.toUpperCase()+' ACCESS',sx,top+h*.86);ctx.textAlign='start'}else if(s.type==='health'){const w=sz*.34,h=sz*.34,top=sy+sz*.27;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.035,w*1.24,h+sz*.07);ctx.fillStyle='#b52e2e';ctx.fillRect(sx-w/2,top,w,h);ctx.fillStyle='#fff0df';ctx.fillRect(sx-w*.13,top+h*.17,w*.26,h*.66);ctx.fillRect(sx-w*.33,top+h*.37,w*.66,h*.26)}else if(s.type==='armor'){const w=sz*.38,h=sz*.34,top=sy+sz*.27;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.035,w*1.24,h+sz*.07);ctx.fillStyle='#287da5';ctx.beginPath();ctx.moveTo(sx,top);ctx.lineTo(sx+w*.48,top+h*.18);ctx.lineTo(sx+w*.38,top+h*.7);ctx.lineTo(sx,top+h);ctx.lineTo(sx-w*.38,top+h*.7);ctx.lineTo(sx-w*.48,top+h*.18);ctx.closePath();ctx.fill();ctx.strokeStyle='#a9e7f7';ctx.lineWidth=Math.max(1,sz*.025);ctx.stroke()}else{const w=sz*.42,h=sz*.32,top=sy+sz*.28;ctx.fillStyle='#101719';ctx.fillRect(sx-w*.62,top-sz*.025,w*1.24,h+sz*.05);for(let k=0;k<3;k++){const bx=sx-w*.36+k*w*.27;ctx.fillStyle='#b47a32';ctx.fillRect(bx,top+sz*.07,w*.16,h*.72);ctx.fillStyle='#f4d078';ctx.fillRect(bx,top+sz*.035,w*.16,sz*.07);ctx.fillStyle='#d7d0b4';ctx.fillRect(bx,top+h*.68,w*.16,h*.12)}}}
 drawMinimap();drawCrosshair();drawWeapon();if(levelNumber===4||levelNumber===5){const vg=ctx.createRadialGradient(W/2,H*.48,Math.min(W,H)*.12,W/2,H*.48,Math.max(W,H)*.72);vg.addColorStop(0,'rgba(0,0,0,.08)');vg.addColorStop(1,'rgba(0,0,0,.58)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}if(damage>0){ctx.fillStyle='rgba(220,0,0,'+(damage*1.3)+')';ctx.fillRect(0,0,W,H)}}
