@@ -88,3 +88,17 @@ Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat han
 - No Level 2–5 exit coordinates or map layouts were changed in the Level One sprite repair. The sprite rendering path is shared; Level Five retains its existing `doorOpen` visibility gate.
 - This is a source/map consistency audit, not a browser playtest. Actual in-game sprite visibility, approach, activation and transitions on Levels 2–5 remain unverified.
 - README updated with the same audit. No source-code changes were made for this audit.
+
+
+## 2026-12-12 — Correct exit design: restore original artwork as fixed wall panel
+
+- User clarified the required design: the exit must use the artwork they supplied in the repository, be fixed against a wall (or close enough to a wall panel that it cannot rotate), and must not float or behave as a billboard.
+- Investigation found the original `exit.jpg` was present in Git history but had been removed from the current branch in commit `c602364589418e511c31e3ccaa5f62c009fca7e3` ("Delete exit.jpg"). It was recoverable from the preceding commit `3af963914b0f63ad55128e228f8d64bb44c5a6dd`.
+- Restored the exact original binary asset (blob `3f3e692dd871e05d3398e06ff0c1819dbc8daf62`) to the repository root in commit `7b53effba4f0ec458cf382b24bbf3c671dedf2e3`.
+- Replaced the generated canvas initializer with `new Image()` loading `exit.jpg`.
+- Removed the exit from the depth-sorted billboard sprite list and removed the billboard drawing branch.
+- Restored the raycaster wall-panel method: identify the solid wall tile adjacent to `exitDoor`, then draw vertical slices of the original 5×4 sprite sheet onto that wall face. This keeps the artwork flush with the architecture and fixed in orientation.
+- Preserved all `exitDoor` coordinates and the existing door-opening frame progression. No map geometry was changed.
+- Source correction commit: `48cb27e108e0ad9e9ee82dd2b9b4852684b60314`.
+- Repository verification confirms the original asset is now in the main tree, `index.html` loads it and uses the wall-mounted texture path, and the procedural canvas and billboard implementations are absent.
+- No live browser visual test has yet been performed. The user should hard-refresh the GitHub Pages game after deployment and confirm the artwork's appearance and alignment.
