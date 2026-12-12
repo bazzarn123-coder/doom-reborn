@@ -380,3 +380,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Switch activation positions, keycard checks and progression logic are unchanged.
 - Source commit: `eb10ad5ecebb299ea5fbf727566d681121af7277`.
 - Inline JavaScript syntax check passed and source checks confirmed the old switch billboard paths are removed. No live browser visual test has been performed; verify wall orientation/visibility for every switch in all five levels and confirm HUD readability in-game.
+
+
+### 2026-12-12 — Restore compact switches and mount them on posts
+
+- Replaced the overly wide wall-textured switch treatment with the original compact switch-panel proportions and detailing.
+- Each switch is now positioned directly in front of its adjacent wall on a narrow upright post. The post uses the same width as the switch, with a visible base and metal side faces; the switch is mounted on its front.
+- Switch interaction coordinates, activation and keycard progression remain unchanged.
+- Source commit: `802f14437641d73cf7005c8402d6dbd5155b5c35`.
+- Inline JavaScript syntax check passed. No live browser visual test has been performed; confirm post depth against the wall and switch/post proportions in all five levels.
