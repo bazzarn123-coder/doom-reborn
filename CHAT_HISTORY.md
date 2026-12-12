@@ -189,3 +189,12 @@ Verification: all inline JavaScript passed syntax compilation; source checks con
 - Corrected the switch post world position so it is placed toward the adjacent wall face rather than away from it. The visual post remains the compact original mechanical design.
 - Switch interaction coordinates and keycard progression are unchanged.
 - Renderer source and inline JavaScript syntax checks passed. No browser visual test has been performed.
+
+
+## Switch mounting and control handling — 12 December 2026
+- Reworked the switch renderer into a compact, coloured mechanical housing on a visibly narrow metal post; reduced the previous oversized post/panel proportions.
+- Moved each switch sprite closer to the adjacent wall face while keeping it a separate post-mounted control, not a wall-sized texture.
+- Fixed keyboard arrow-key handling: the keydown handler stores lower-case key names, so the prior upper-case ArrowUp/ArrowDown/ArrowLeft/ArrowRight checks never matched.
+- Normalised combined movement input to prevent diagonal movement from being faster than straight movement.
+- Reduced mobile aim-stick sensitivity and added a wider dead zone with a smoother response curve.
+- Validation: inline JavaScript syntax compilation passed. This is a source-level correction only; no live browser rendering or device playtest has been performed.
