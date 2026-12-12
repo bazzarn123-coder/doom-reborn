@@ -102,3 +102,13 @@ Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat han
 - Source correction commit: `48cb27e108e0ad9e9ee82dd2b9b4852684b60314`.
 - Repository verification confirms the original asset is now in the main tree, `index.html` loads it and uses the wall-mounted texture path, and the procedural canvas and billboard implementations are absent.
 - No live browser visual test has yet been performed. The user should hard-refresh the GitHub Pages game after deployment and confirm the artwork's appearance and alignment.
+
+
+## 2026-12-12 — Shotgun was killing enemies at excessive distance
+
+- User reported the shotgun was killing enemies from far too far away.
+- Inspected `shoot()` in `index.html`. Found there was no maximum shotgun range and the damage formula `150 * max(0.55, 1 - distance * 0.08)` guaranteed at least 55% damage at any distance, subject only to the targeting ray.
+- Changed it to a hard 5.5 map-unit maximum range, with linear damage falloff from 150 at point-blank to zero at the range limit. Shots beyond the limit deal no damage.
+- Rifle damage and range logic, ammo, shells, and fire cooldown remain unchanged.
+- Commit: `bf0cbaa21ca171b5a0e6648f19f1475557ccbbf5`.
+- The code change is committed; actual in-game balance has not yet been playtested. Recheck close, medium and maximum shotgun ranges.
