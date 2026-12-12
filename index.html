@@ -370,16 +370,16 @@ if(exitTransitionPhase){
 }
 weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
 let speed=((keys.Shift||keys.run)?3.8:2.5)*dt,dx=0,dy=0;
-if(keys.w||keys.ArrowUp){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
-if(keys.s||keys.ArrowDown){dx-=Math.cos(player.a)*speed;dy-=Math.sin(player.a)*speed}
+if(keys.w||keys.arrowup){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
+if(keys.s||keys.arrowdown){dx-=Math.cos(player.a)*speed;dy-=Math.sin(player.a)*speed}
 if(keys.a){dx+=Math.cos(player.a-Math.PI/2)*speed;dy+=Math.sin(player.a-Math.PI/2)*speed}
 if(keys.d){dx+=Math.cos(player.a+Math.PI/2)*speed;dy+=Math.sin(player.a+Math.PI/2)*speed}
 const forward=-stickY,strafe=stickX;
 dx+=(Math.cos(player.a)*forward+Math.cos(player.a+Math.PI/2)*strafe)*speed;
 dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
-if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
-if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
-if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(keys[' ']||mouseDown)shoot();
+if(lookActive){const raw=Math.abs(lookX),dead=.10,amount=raw<=dead?0:Math.pow((raw-dead)/(1-dead),1.15);player.a+=Math.sign(lookX)*amount*dt*2.8;}
+if(keys.arrowleft)player.a-=dt*2.2;if(keys.arrowright)player.a+=dt*2.2;
+const moveLen=Math.hypot(dx,dy);if(moveLen>speed&&moveLen>0){dx=dx/moveLen*speed;dy=dy/moveLen*speed;}if(moveLen>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(keys[' ']||mouseDown)shoot();
 for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  const e=enemies[enemyIndex];
  if(!e.variantReady&&!e.boss){const rank=enemies.filter(q=>!q.boss).indexOf(e);e.type=rank%5===1?"fast":rank%5===3?"armoured":"normal";e.hp=e.type==="fast"?65:e.type==="armoured"?150:100;e.variantReady=true;}
@@ -575,7 +575,7 @@ if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&h
  ctx.restore();
 }
 }
-let sprites=[];for(const q of switches){const mounts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>wall(q.x+dx,q.y+dy)).sort((a,b)=>Math.hypot(q.x+a[0]*.5-player.x,q.y+a[1]*.5-player.y)-Math.hypot(q.x+b[0]*.5-player.x,q.y+b[1]*.5-player.y));const mount=mounts[0]||[1,0];sprites.push({x:q.x+mount[0]*.38,y:q.y+mount[1]*.38,type:'switch',obj:q,mount})}for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});/* Exit is rendered directly onto its backing wall, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+let sprites=[];for(const q of switches){const mounts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>wall(q.x+dx,q.y+dy)).sort((a,b)=>Math.hypot(q.x+a[0]*.5-player.x,q.y+a[1]*.5-player.y)-Math.hypot(q.x+b[0]*.5-player.x,q.y+b[1]*.5-player.y));const mount=mounts[0]||[1,0];sprites.push({x:q.x+mount[0]*.46,y:q.y+mount[1]*.46,type:'switch',obj:q,mount})}for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});/* Exit is rendered directly onto its backing wall, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(!s.obj?.boss&&zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
 ctx.save();ctx.imageSmoothingEnabled=false;
@@ -602,28 +602,27 @@ if(!s.obj.alive){
 ctx.restore();
 }
 else if(s.type==='switch'){
- // Narrow upright post sits directly against the wall; compact original switch face is fixed to its front.
- const active=s.obj.active,w=sz*.48,h=sz*.64,postW=w,postTop=sy+sz*.015,postH=sz*.98,top=sy+sz*.18;
+ // Compact mechanical control on a slim freestanding metal post beside the wall.
+ const active=s.obj.active,w=sz*.30,h=sz*.34,postW=sz*.105,postTop=sy+sz*.31,postH=sz*.61,top=sy+sz*.34;
  ctx.save();
- // The post and switch share the same width.
- ctx.fillStyle='#080b0d';ctx.fillRect(sx-postW*.56,postTop,postW*1.12,postH);
+ // Narrow post and small floor/base plate: deliberately much slimmer than the switch face.
+ ctx.fillStyle='#080b0d';ctx.fillRect(sx-postW*.72,postTop,postW*1.44,postH);
  ctx.fillStyle='#303a3e';ctx.fillRect(sx-postW*.5,postTop,postW,postH);
- ctx.fillStyle='#596367';ctx.fillRect(sx-postW*.5,postTop,postW*.13,postH);
- ctx.fillStyle='#11191d';ctx.fillRect(sx+postW*.37,postTop,postW*.13,postH);
- ctx.fillStyle='#687276';ctx.fillRect(sx-postW*.5,postTop+postH*.035,postW,Math.max(2,sz*.025));
- ctx.fillStyle='#111719';ctx.fillRect(sx-postW*.58,postTop+postH*.91,postW*1.16,postH*.075);
- ctx.fillStyle='#899396';ctx.fillRect(sx-postW*.5,postTop+postH*.91,postW,Math.max(2,sz*.018));
- // Original compact switch design restored on the front of the post.
- ctx.fillStyle='#080d10';ctx.fillRect(sx-w*.56,top-sz*.035,w*1.12,h+sz*.07);
+ ctx.fillStyle='#657176';ctx.fillRect(sx-postW*.5,postTop,postW*.22,postH);
+ ctx.fillStyle='#121a1e';ctx.fillRect(sx+postW*.28,postTop,postW*.22,postH);
+ ctx.fillStyle='#111719';ctx.fillRect(sx-sz*.105,postTop+postH*.91,sz*.21,sz*.055);
+ ctx.fillStyle='#899396';ctx.fillRect(sx-sz*.095,postTop+postH*.91,sz*.19,Math.max(2,sz*.012));
+ // Small, clearly coloured switch housing with a visible toggle/button.
+ ctx.fillStyle='#080d10';ctx.fillRect(sx-w*.57,top-sz*.025,w*1.14,h+sz*.05);
  ctx.fillStyle='#343d40';ctx.fillRect(sx-w*.5,top,w,h);
- ctx.fillStyle='#101719';ctx.fillRect(sx-w*.42,top+sz*.035,w*.84,h-sz*.07);
+ ctx.fillStyle='#101719';ctx.fillRect(sx-w*.40,top+sz*.025,w*.80,h-sz*.05);
  const tint=s.obj.color==='yellow'?'#e5bd42':s.obj.color==='blue'?'#3e9ce8':'#d94b3f';
- ctx.fillStyle=tint;ctx.globalAlpha=.75;ctx.fillRect(sx-w*.34,top+sz*.07,w*.68,sz*.055);ctx.globalAlpha=1;
- ctx.fillStyle=active?'#3be477':tint;ctx.fillRect(sx-w*.24,top+sz*.17,w*.48,sz*.13);
- ctx.fillStyle='#05090b';ctx.fillRect(sx-w*.2,top+sz*.37,w*.4,sz*.19);
- ctx.fillStyle='#aeb6b3';ctx.fillRect(sx-w*.12,top+sz*.41,w*.24,sz*.055);
- ctx.fillStyle=active?'#7affad':'#b7a77b';ctx.fillRect(sx-w*.31,top+h-sz*.09,w*.62,Math.max(2,sz*.025));
- ctx.fillStyle='#9ca6a5';for(const side of [-1,1]){ctx.fillRect(sx+side*w*.43-sz*.012,top+sz*.04,sz*.024,sz*.024);ctx.fillRect(sx+side*w*.43-sz*.012,top+h-sz*.065,sz*.024,sz*.024)}
+ ctx.fillStyle=tint;ctx.globalAlpha=.88;ctx.fillRect(sx-w*.31,top+sz*.045,w*.62,sz*.035);ctx.globalAlpha=1;
+ ctx.fillStyle=active?'#3be477':tint;ctx.fillRect(sx-w*.22,top+sz*.105,w*.44,sz*.12);
+ ctx.fillStyle='#05090b';ctx.fillRect(sx-w*.18,top+sz*.255,w*.36,sz*.045);
+ ctx.fillStyle='#aeb6b3';ctx.fillRect(sx-w*.105,top+sz*.265,w*.21,sz*.018);
+ ctx.fillStyle=active?'#7affad':'#b7a77b';ctx.fillRect(sx-w*.27,top+h-sz*.055,w*.54,Math.max(2,sz*.015));
+ ctx.fillStyle='#9ca6a5';for(const side of [-1,1]){ctx.fillRect(sx+side*w*.43-sz*.006,top+sz*.035,sz*.012,sz*.012);ctx.fillRect(sx+side*w*.43-sz*.012,top+h-sz*.045,sz*.012,sz*.012)}
  ctx.restore();
 }
 else if(s.type==='projectile'){
@@ -780,7 +779,7 @@ document.getElementById('start').onclick=reset;
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
 const soundToggle=document.getElementById('soundToggle');
 soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;soundToggle.textContent='SOUND: '+(soundEnabled?'ON':'OFF');if(soundEnabled){audioReady();sfx(620,.1,'triangle',.03,100)}});
-document.addEventListener('keydown',e=>{keys[e.key===' '?' ':e.key.toLowerCase()]=true;if(e.key==='e')useWorld();if(e.key.toLowerCase()==='q')swapWeapon();if(['1','2','3'].includes(e.key))setWeapon(weaponOrder[Number(e.key)-1])});document.addEventListener('keyup',e=>keys[e.key===' '?' ':e.key.toLowerCase()]=false);
+document.addEventListener('keydown',e=>{const key=e.key===' '?' ':e.key.toLowerCase();keys[key]=true;if(e.key==='e')useWorld();if(e.key.toLowerCase()==='q')swapWeapon();if(['1','2','3'].includes(e.key))setWeapon(weaponOrder[Number(e.key)-1])});document.addEventListener('keyup',e=>{const key=e.key===' '?' ':e.key.toLowerCase();keys[key]=false});
 canvas.addEventListener('click',()=>{if(running){canvas.requestPointerLock?.();shoot()}});document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&running)player.a+=e.movementX*.0025});document.addEventListener('mousedown',()=>mouseDown=true);document.addEventListener('mouseup',()=>mouseDown=false);
 // Mobile twin-stick controls: left thumb moves, right thumb aims.
 const stick=document.getElementById('stickBase'),knob=document.getElementById('stickKnob'),look=document.getElementById('lookBase'),lookKnob=document.getElementById('lookKnob');
