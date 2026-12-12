@@ -209,3 +209,14 @@ Source inspection found the bug: the mounting wall was selected according to the
 Source commits: `af9035834ae88997ce836273b411580120bf7ff7` (wall-face rendering and removal from billboard list), followed by `c2aaab2b2c675f354348b9b5ca0939e331becc42` (initialize fixed wall mounts before the raycast pass).
 
 Validation: inline JavaScript syntax parsing passed. No browser playtest or visual verification has been performed. Next check: refresh the live game and view each switch from multiple angles to confirm it stays attached to the same wall and remains interactable.
+
+
+## 2026-12-12 — Narrower, recognisable wall switch
+
+User asked to narrow the wall-mounted switch and make it look like a switch again. The prior fixed-wall implementation used a broad 40%-of-tile panel with minimal detail, making it read as a large wall panel rather than a switch.
+
+Changed only the wall-face switch drawing: width is now 13% of the wall tile and height 19% of wall height. Added a small colour indicator, recessed horizontal toggle slot, central metal lever/grip and small mounting screws. It remains drawn directly on its previously selected fixed wall face; it does not become a billboard or rotate/follow the player.
+
+Source commit: `ffc346a2bb589a0aac4fdde52f0099352cbefeb0`.
+
+Validation: inline JavaScript syntax parsing passed. No browser visual verification has been performed.
