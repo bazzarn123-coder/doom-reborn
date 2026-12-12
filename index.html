@@ -305,6 +305,16 @@ function loadLevelFive(){
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
 function enemyWall(x,y){const r=.27;if(wall(x,y))return true;for(let i=0;i<16;i++){const a=i*Math.PI/8;if(wall(x+Math.cos(a)*r,y+Math.sin(a)*r))return true}return false}
 function moveEnemy(e,dx,dy){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.06)),sx=dx/steps,sy=dy/steps;for(let i=0;i<steps;i++){if(!enemyWall(e.x+sx,e.y))e.x+=sx;if(!enemyWall(e.x,e.y+sy))e.y+=sy}}
+function enemyChaseDirection(e){
+ const sx=Math.floor(e.x),sy=Math.floor(e.y),gx=Math.floor(player.x),gy=Math.floor(player.y);
+ if(sx===gx&&sy===gy)return {x:player.x-e.x,y:player.y-e.y};
+ const h=map.length,w=map[0].length,queue=[[sx,sy]],seen=Array.from({length:h},()=>Array(w).fill(false)),first=Array.from({length:h},()=>Array(w).fill(null));
+ if(!map[sy]||map[sy][sx]!==0)return {x:0,y:0};
+ seen[sy][sx]=true;let head=0;const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ while(head<queue.length){const [x,y]=queue[head++];if(x===gx&&y===gy)break;for(const [dx,dy] of dirs){const nx=x+dx,ny=y+dy;if(ny<0||ny>=h||nx<0||nx>=w||seen[ny][nx]||map[ny][nx]!==0)continue;seen[ny][nx]=true;first[ny][nx]=(x===sx&&y===sy)?{x:nx,y:ny}:first[y][x];queue.push([nx,ny]);}}
+ const step=map[gy]?.[gx]===0?first[gy][gx]:null;if(!step)return {x:player.x-e.x,y:player.y-e.y};
+ const tx=step.x+.5-e.x,ty=step.y+.5-e.y,len=Math.hypot(tx,ty)||1;return {x:tx/len,y:ty/len};
+}
 function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-player.y)>1.8}
 function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1;radius<=3;radius++)for(let a=0;a<16;a++){const ang=a*Math.PI/8,tx=Math.floor(x)+.5+Math.cos(ang)*radius,ty=Math.floor(y)+.5+Math.sin(ang)*radius;if(safeEnemySpawn(tx,ty))return{x:tx,y:ty}}return{x,y}}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;const legacyExitBlocked=(x,y)=>levelNumber===1&&!doorOpen&&Math.floor(x)===14&&Math.floor(y)===11;if(!wall(nx,player.y)&&!legacyExitBlocked(nx,player.y))player.x=nx;if(!wall(player.x,ny)&&!legacyExitBlocked(player.x,ny))player.y=ny}
@@ -371,15 +381,12 @@ for(const e of enemies){
   if(e.attackWindup>0){e.attackWindup-=dt;if(e.attackWindup<=0&&e.rangedShot){const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;projectiles.push({x:e.x+dx/d*.48,y:e.y+dy/d*.48,vx:dx/d*7.2,vy:dy/d*7.2,life:2.5});e.rangedShot=false;sound('shot');}}
   continue;
  }
- if(visible){
-  if(dist<6.5&&dist>1.0){
-  const sp=(e.boss?1.5:levelNumber===4?.92:levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
-  moveEnemy(e,ux*sp,uy*sp);
-  if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.15){
-   const base=Math.atan2(uy,ux),options=[.55,-.55,1.05,-1.05,Math.PI/2,-Math.PI/2].map(a=>({dx:Math.cos(base+a)*sp,dy:Math.sin(base+a)*sp}));
-   for(const p of options){const tx=e.x,ty=e.y;moveEnemy(e,p.dx,p.dy);if(Math.hypot(e.x-tx,e.y-ty)>.01)break;}
-  }
-  }
+ // Demons actively hunt from across the room and route around walls instead of
+ // stopping when line of sight is broken. The grid path is recalculated as they move.
+ if(dist<12&&dist>1.0){
+  const dir=enemyChaseDirection(e),sp=(levelNumber===4?1.35:levelNumber===3?1.25:levelNumber===2?1.15:1.05)*dt;
+  const oldX=e.x,oldY=e.y;moveEnemy(e,dir.x*sp,dir.y*sp);
+  if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.12){const side={x:-dir.y,y:dir.x};moveEnemy(e,side.x*sp,side.y*sp);}
  }
  if(visible&&dist<(e.boss?1.9:1.18)&&e.attackCooldown<=0&&e.attackWindup<=0){
   e.attackWindup=e.boss?.18:.24;e.attackAnim=e.boss?.58:.48;e.attackCooldown=e.boss?.78:1.15;
