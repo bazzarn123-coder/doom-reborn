@@ -371,3 +371,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Moved each switch's rendered position onto the face of its nearest adjacent solid wall; the original switch interaction coordinates, keycard requirements and activation progression are unchanged.
 - Source commit: `6a60947a3f70a5f51016cfe012403b8fb04ff471`.
 - Inline JavaScript syntax check passed. No live browser visual/playability test has been performed; verify ceiling perspective and switch visibility/orientation in all five levels.
+
+
+### 2026-12-12 — Correct wall-mounted switch rendering and HUD transparency
+
+- Removed switches from the depth-sorted, camera-facing sprite renderer. Each switch is now resolved to an adjacent solid wall tile and drawn during the wall ray-casting pass using that wall's texture coordinate, fixing the billboard/floating appearance.
+- Reduced the HUD strip and active-weapon panel background opacity while preserving all labels, values and text-shadow contrast.
+- Switch activation positions, keycard checks and progression logic are unchanged.
+- Source commit: `eb10ad5ecebb299ea5fbf727566d681121af7277`.
+- Inline JavaScript syntax check passed and source checks confirmed the old switch billboard paths are removed. No live browser visual test has been performed; verify wall orientation/visibility for every switch in all five levels and confirm HUD readability in-game.
