@@ -363,3 +363,11 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Kept the existing pickup positions, proximity collection, ammunition amounts, health restoration and armour pickup behaviour unchanged.
 - Source commits: main pickup/weapon revision `4a7dbf1775a9d53f2b2f4e18c975953aa64c3418`; renderer closure correction `d491ead50b0fd1d249f0738971ce9cebc915af3b`.
 - Verification: committed inline JavaScript compiles successfully with a syntax check; confirmed knife selection/fire/render paths are absent and ammo/medipack floor artwork branches are present. No live browser visual test has been performed; pickup scale and floor placement still need in-game confirmation.
+
+
+### 2026-12-12 — Enclosed ceilings and wall-mounted switches
+
+- Replaced the flat ceiling gradient with perspective-sampled industrial roof panels, giving all five levels a visible enclosed roof rather than an open-sky appearance.
+- Moved each switch's rendered position onto the face of its nearest adjacent solid wall; the original switch interaction coordinates, keycard requirements and activation progression are unchanged.
+- Source commit: `6a60947a3f70a5f51016cfe012403b8fb04ff471`.
+- Inline JavaScript syntax check passed. No live browser visual/playability test has been performed; verify ceiling perspective and switch visibility/orientation in all five levels.
