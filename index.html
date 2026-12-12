@@ -572,41 +572,54 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
  // not as camera-facing sprites, so they never rotate, follow the player, or float in the room.
  for(const sw of switches){
   const [mx,my]=sw.mount||[1,0],wallX=Math.floor(sw.x+mx),wallY=Math.floor(sw.y+my),wallSide=mx!==0?0:1;
-  // Compact DOOM-style wall switch: a visible throw lever, not a push-button panel.
+  // Small wall-mounted retro control terminal: CRT above a connected mechanical switch.
   if(tileX===wallX&&tileY===wallY&&hit.side===wallSide&&tex>.435&&tex<.565){
-   const u=(tex-.435)/.13,boxTop=top+height*.405,boxH=height*.19;
+   const u=(tex-.435)/.13,boxTop=top+height*.365,boxH=height*.255;
    const tint=sw.color==='yellow'?'#e5bd42':sw.color==='blue'?'#3e9ce8':'#d94b3f';
+   // Compact industrial terminal housing and bevelled steel rim.
    ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop,3,boxH);
-   ctx.fillStyle=shadeColor('#899294',shade*.9);ctx.fillRect(x,boxTop+boxH*.025,3,boxH*.95);
-   ctx.fillStyle=shadeColor('#252e31',shade);ctx.fillRect(x,boxTop+boxH*.07,3,boxH*.86);
-   ctx.fillStyle=shadeColor('#090f12',shade);ctx.fillRect(x,boxTop+boxH*.11,3,boxH*.78);
-   // Coloured warning lamp at the top of the switch.
-   if(u>.20&&u<.80){ctx.fillStyle=shadeColor('#020405',shade);ctx.fillRect(x,boxTop+boxH*.14,3,boxH*.20);}
-   if(u>.25&&u<.75){ctx.fillStyle=shadeColor(sw.active?'#48f28b':tint,shade);ctx.fillRect(x,boxTop+boxH*.17,3,boxH*.14);}
-   if(u>.31&&u<.69){ctx.fillStyle=shadeColor(sw.active?'#c8ffdc':(sw.color==='yellow'?'#fff0b1':sw.color==='blue'?'#c7eaff':'#ffd0c8'),shade*.8);ctx.fillRect(x,boxTop+boxH*.175,3,boxH*.035);}
-   // Deep lever travel slot.
-   if(u>.24&&u<.76){ctx.fillStyle=shadeColor('#020405',shade);ctx.fillRect(x,boxTop+boxH*.405,3,boxH*.49);}
-   if(u>.30&&u<.70){ctx.fillStyle=shadeColor('#303a3e',shade);ctx.fillRect(x,boxTop+boxH*.43,3,boxH*.43);}
-   // Fixed pivot at the lower centre of the slot.
-   if(u>.405&&u<.595){ctx.fillStyle=shadeColor('#070b0d',shade);ctx.fillRect(x,boxTop+boxH*.70,3,boxH*.17);}
-   if(u>.435&&u<.565){ctx.fillStyle=shadeColor('#aeb8b6',shade);ctx.fillRect(x,boxTop+boxH*.735,3,boxH*.095);}
-   // The lever visibly tilts to the opposite side after activation.
-   const endU=sw.active?.32:.68,pivotU=.5,pivotY=.79,endY=.48;
-   if(u>=Math.min(pivotU,endU)-.025&&u<=Math.max(pivotU,endU)+.025){
-    const t=(u-pivotU)/(endU-pivotU),cy=pivotY+(endY-pivotY)*t;
-    ctx.fillStyle=shadeColor('#030506',shade);ctx.fillRect(x,boxTop+boxH*(cy-.085),3,boxH*.17);
-    ctx.fillStyle=shadeColor('#9ba7a5',shade);ctx.fillRect(x,boxTop+boxH*(cy-.055),3,boxH*.11);
-    ctx.fillStyle=shadeColor('#edf0e8',shade*.9);ctx.fillRect(x,boxTop+boxH*(cy-.045),3,boxH*.035);
+   ctx.fillStyle=shadeColor('#899294',shade*.9);ctx.fillRect(x,boxTop+boxH*.018,3,boxH*.964);
+   ctx.fillStyle=shadeColor('#242e32',shade);ctx.fillRect(x,boxTop+boxH*.055,3,boxH*.89);
+   ctx.fillStyle=shadeColor('#0a1114',shade);ctx.fillRect(x,boxTop+boxH*.085,3,boxH*.83);
+   // Upper CRT: thick bezel, dark glass and monochrome green phosphor readout.
+   if(u>.105&&u<.895){ctx.fillStyle=shadeColor('#020506',shade);ctx.fillRect(x,boxTop+boxH*.105,3,boxH*.385);}
+   if(u>.15&&u<.85){ctx.fillStyle=shadeColor('#26383a',shade);ctx.fillRect(x,boxTop+boxH*.13,3,boxH*.335);}
+   if(u>.19&&u<.81){ctx.fillStyle=shadeColor('#071b19',shade);ctx.fillRect(x,boxTop+boxH*.16,3,boxH*.275);}
+   if(u>.22&&u<.78){
+    ctx.fillStyle=shadeColor(sw.active?'#8dffad':'#54d58a',shade*.9);
+    ctx.fillRect(x,boxTop+boxH*.19,3,boxH*.018);
+    ctx.fillRect(x,boxTop+boxH*.245,3,boxH*.014);
+    ctx.fillRect(x,boxTop+boxH*.285,3,boxH*.014);
+    ctx.fillRect(x,boxTop+boxH*.365,3,boxH*.014);
+    ctx.fillRect(x,boxTop+boxH*.405,3,boxH*.014);
    }
-   // Chunky rounded grip at the end of the angled lever.
-   if(Math.abs(u-endU)<.075){const du=Math.abs(u-endU)/.075,hh=Math.sqrt(Math.max(0,1-du*du))*.085;
-    ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop+boxH*(endY-hh-.018),3,boxH*(hh*2+.036));
-    ctx.fillStyle=shadeColor(sw.active?'#8dffb4':'#d5ddd8',shade);ctx.fillRect(x,boxTop+boxH*(endY-hh),3,boxH*(hh*2));
-    ctx.fillStyle=shadeColor('#ffffff',shade*.7);ctx.fillRect(x,boxTop+boxH*(endY-hh),3,boxH*.025);
+   if(u>.24&&u<.39){ctx.fillStyle=shadeColor('#b5ffc9',shade);ctx.fillRect(x,boxTop+boxH*.32,3,boxH*.035);}
+   if(u>.57&&u<.76){ctx.fillStyle=shadeColor(tint,shade);ctx.fillRect(x,boxTop+boxH*.32,3,boxH*.035);}
+   if(u>.18&&u<.82){ctx.fillStyle='rgba(120,255,190,'+(.12*shade)+')';ctx.fillRect(x,boxTop+boxH*.215,3,Math.max(1,boxH*.008));ctx.fillRect(x,boxTop+boxH*.335,3,Math.max(1,boxH*.008));}
+   // Coloured status strip links the CRT display to the physical switch below.
+   if(u>.13&&u<.87){ctx.fillStyle=shadeColor('#05090b',shade);ctx.fillRect(x,boxTop+boxH*.505,3,boxH*.085);}
+   if(u>.20&&u<.80){ctx.fillStyle=shadeColor(tint,shade);ctx.fillRect(x,boxTop+boxH*.525,3,boxH*.045);}
+   if(u>.44&&u<.56){ctx.fillStyle=shadeColor(sw.active?'#77ffad':'#c5d0cc',shade);ctx.fillRect(x,boxTop+boxH*.535,3,boxH*.025);}
+   // Lower mechanical switch: recessed gate, fixed pivot and an angled toggle.
+   if(u>.22&&u<.78){ctx.fillStyle=shadeColor('#020506',shade);ctx.fillRect(x,boxTop+boxH*.625,3,boxH*.30);}
+   if(u>.30&&u<.70){ctx.fillStyle=shadeColor('#354145',shade);ctx.fillRect(x,boxTop+boxH*.65,3,boxH*.245);}
+   if(u>.405&&u<.595){ctx.fillStyle=shadeColor('#070b0d',shade);ctx.fillRect(x,boxTop+boxH*.77,3,boxH*.105);}
+   if(u>.435&&u<.565){ctx.fillStyle=shadeColor('#aeb8b6',shade);ctx.fillRect(x,boxTop+boxH*.785,3,boxH*.075);}
+   const leverEnd=sw.active?.34:.66,pivot=.5,leverBaseY=.82,leverTipY=.70;
+   if(u>=Math.min(pivot,leverEnd)-.022&&u<=Math.max(pivot,leverEnd)+.022){
+    const t=(u-pivot)/(leverEnd-pivot),cy=leverBaseY+(leverTipY-leverBaseY)*t;
+    ctx.fillStyle=shadeColor('#020405',shade);ctx.fillRect(x,boxTop+boxH*(cy-.045),3,boxH*.09);
+    ctx.fillStyle=shadeColor('#c2ccca',shade);ctx.fillRect(x,boxTop+boxH*(cy-.027),3,boxH*.054);
+    ctx.fillStyle=shadeColor('#f0f3ed',shade*.85);ctx.fillRect(x,boxTop+boxH*(cy-.02),3,boxH*.018);
    }
-   if((u>.105&&u<.19)||(u>.81&&u<.895)){ctx.fillStyle=shadeColor('#c4ccca',shade*.85);ctx.fillRect(x,boxTop+boxH*.09,3,Math.max(1,boxH*.035));ctx.fillRect(x,boxTop+boxH*.875,3,Math.max(1,boxH*.035));}
-   if(u>.22&&u<.78){ctx.fillStyle=shadeColor('#596467',shade);ctx.fillRect(x,boxTop+boxH*.925,3,Math.max(1,boxH*.025));}
-  } }
+   if(Math.abs(u-leverEnd)<.065){const du=Math.abs(u-leverEnd)/.065,hh=Math.sqrt(Math.max(0,1-du*du))*.045;
+    ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop+boxH*(leverTipY-hh-.012),3,boxH*(hh*2+.024));
+    ctx.fillStyle=shadeColor('#d7dfda',shade);ctx.fillRect(x,boxTop+boxH*(leverTipY-hh),3,boxH*(hh*2));
+    ctx.fillStyle=shadeColor('#ffffff',shade*.75);ctx.fillRect(x,boxTop+boxH*(leverTipY-hh),3,boxH*.012);
+   }
+   if((u>.075&&u<.14)||(u>.86&&u<.925)){ctx.fillStyle=shadeColor('#c4ccca',shade*.8);ctx.fillRect(x,boxTop+boxH*.07,3,Math.max(1,boxH*.018));ctx.fillRect(x,boxTop+boxH*.91,3,Math.max(1,boxH*.018));}
+   if(u>.18&&u<.82){ctx.fillStyle=shadeColor('#687477',shade);ctx.fillRect(x,boxTop+boxH*.955,3,Math.max(1,boxH*.018));}
+  }}
  if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
  const texU=((exitWall[2]===0?hit.y:hit.x)%1+1)%1;
  const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
