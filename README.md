@@ -501,3 +501,10 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Replaced only the perspective-sampled ceiling texture loop with a single solid near-black fill (#050505) across the ceiling area in every level.
 - Left the floor renderer, wall raycasting and textures, ambient overlay, sprites, lighting outside the ceiling fill, controls, enemies, combat, maps, switches, exits and progression unchanged.
 - This removes the repeated world-space ceiling sampling loops and their per-sample colour calculations. Inline JavaScript syntax validation passed. Browser appearance and frame-rate impact have not yet been tested; user is to check the live game for smoothness and visual preference.
+
+
+## 2026-12-12 — Replace procedural wall decoration with repository textures
+- Loaded the existing eight repository wall images and mapped them into the shared ray-cast wall renderer. Level 1 uses the two blood-brick images; Level 2 uses both damp-rock images; Level 3 uses both light-metal images; Level 4 uses both dark-metal images; Level 5 uses the blood-brick pair.
+- Texture variation is selected by fixed world-tile coordinates so the same wall tile retains its artwork as the player moves. The renderer samples the image horizontally from the ray's wall-hit coordinate and scales it to the wall slice. Distance/side shading remains; the old procedural brick courses, wall seams, random conduit/grille/placard details and decorative wall marks were removed.
+- Kept the existing ceiling, floor, ray casting, exit artwork/animation overlay, sprites, switches, maps, enemies, weapons, controls, combat and progression unchanged. No new image assets were added; all ten texture references point to the eight existing repository files (the two brick files are reused for Level 5).
+- Inline JavaScript syntax validation passed. No browser visual test or performance test has been performed. User should inspect all five levels for texture appearance, scale, orientation and visible repetition before further changes.
