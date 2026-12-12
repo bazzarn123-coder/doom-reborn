@@ -90,6 +90,15 @@ function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(l
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false,doorOpenProgress=0,levelNumber=1,exitTransitionPhase='',exitTransitionTime=0,wardenKey=false;
 const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSprite.src='exit.jpg';
+const wallTextures={brick:[],bloodBrick:[],stone:[],lightMetal:[],darkMetal:[]};
+function loadWallTexture(file,group,index){
+ const img=new Image();
+ img.onload=()=>{wallTextures[group][index]=img};
+ img.onerror=()=>console.warn('Wall texture unavailable: '+file);
+ img.src=file;
+}
+[['blood brick 1.jpg','brick',0],['blood brick 2.jpg','bloodBrick',0],['blood brick 2.jpg','brick',1],['blood brick 1.jpg','bloodBrick',1],['damp rock 1.jpg','stone',0],['damp rock 2.jpg','stone',1],['light metal 1.jpg','lightMetal',0],['light metal 2.jpg','lightMetal',1],['dark metal 1.jpg','darkMetal',0],['dark metal 2.jpg','darkMetal',1]].forEach(([file,group,index])=>loadWallTexture(file,group,index));
+
 ;
 const enemyState=()=>({hp:100,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,alertTimer:0,boss:false,variantReady:false,type:"normal"});
 let bossFrames=[],armouredFrames=[],bossMaxHp=600;
@@ -507,69 +516,34 @@ const exitWall=exitWallCandidates.find(([wx,wy])=>wall(wx+.5,wy+.5));
 const exitAnimProgress=exitTransitionPhase==='door'?doorOpenProgress:(exitTransitionPhase==='fadeout'?1:0);
 const exitFrame=Math.min(19,Math.floor(exitAnimProgress*20));
 const exitFrameW=exitSprite.naturalWidth/5,exitFrameH=exitSprite.naturalHeight/4;
-for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=levelNumber===5?(hit.cell===3?'#75433a':'#555b5a'):hit.cell===2?'#526f82':hit.cell===3?'#76513a':(levelNumber===4?'#555b5e':'#747879');const edgeU=Math.abs(x/W-.5)*2;const cornerShade=1-edgeU*edgeU*.34;let shade=Math.max(.10,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1)*cornerShade;const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%(levelNumber===4?9:6)===0;const lightSeed=(tileX*17+tileY*29+hit.cell*11),lampPulse=.88+.12*Math.sin(now*.0024+lightSeed);shade*=lampPulse;ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);
-const seamY=top+height*(.18+Math.floor(tex*4)*.2);
-ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
-// Repeating grey concrete blocks with staggered joints; doors and machinery keep their rusty metal finish.
-const mortar=levelNumber===5?'#241d1c':levelNumber===4?'#202527':'#34393a',block=levelNumber===5?'#77716d':levelNumber===4?'#62696b':'#92999a',courses=5,courseH=height/courses;
-for(let course=0;course<courses;course++){
- const by=top+course*courseH,stagger=course%2?.5:0,joint=((tex*4+stagger)%1+1)%1;
- ctx.fillStyle=shadeColor(mortar,shade*.95);ctx.fillRect(x,by,3,Math.max(1,height*.018));
- if(joint<.075){ctx.fillStyle=shadeColor('#252a2b',shade*.92);ctx.fillRect(x,by+1,3,Math.max(1,courseH*.94))}
- const variation=((tileX*13+tileY*7+course*5)%9)/100;
- ctx.fillStyle=shadeColor(block,shade*(.15+variation));ctx.fillRect(x,by+courseH*.12,2,Math.max(1,courseH*.72));
-}
-if(levelNumber===5){ctx.fillStyle=shadeColor('#202628',shade*.9);ctx.fillRect(x,top+height*.48,3,Math.max(1,height*.025));ctx.fillStyle=shadeColor('#9b9185',shade*.42);ctx.fillRect(x,top+height*.16,3,Math.max(1,height*.012));if(tex<.045||tex>.955){ctx.fillStyle=shadeColor('#b3a18b',shade*.62);ctx.fillRect(x,top+height*.22,2,Math.max(1,height*.025));ctx.fillRect(x,top+height*.76,2,Math.max(1,height*.025))}}
-if((tileX*7+tileY*11)%9===0){ctx.fillStyle=shadeColor('#5b6263',shade*.22);ctx.fillRect(x,top+height*.68,3,Math.max(1,height*.07))}
-if(levelNumber===5&&((tileX*13+tileY*7)%5===0)){const drip=((tileX*17+tileY*11)%7)/7;ctx.fillStyle=shadeColor('#5b1118',shade*.8);ctx.fillRect(x,top+height*(.12+drip*.12),3,height*(.24+drip*.23));ctx.fillRect(x,top+height*(.36+drip*.12),2,height*.12);ctx.fillStyle=shadeColor('#8e2526',shade*.55);ctx.fillRect(x,top+height*.15,1,height*.22)}
-
-if(tex<.035||tex>.965){ctx.fillStyle=shadeColor('#c0b9a7',shade*.34);ctx.fillRect(x,top+height*.045,2,height*.91);ctx.fillStyle=shadeColor('#15191a',shade*.8);ctx.fillRect(x,top+height*.12,2,height*.76)}
-if(Math.floor(tex*8)%2===0){ctx.fillStyle=shadeColor('#c1b8a4',shade*.16);ctx.fillRect(x,top+height*.08,1,height*.84)}
-if(levelNumber===5&&fixture&&tex>.3&&tex<.7){const skullY=top+height*.34,sk=height*.17;ctx.fillStyle=shadeColor('#b9b09a',shade*.72);ctx.beginPath();ctx.arc(x+1.2,skullY,Math.max(1,sk*.25),0,Math.PI*2);ctx.fill();ctx.fillStyle=shadeColor('#171313',shade);ctx.fillRect(x,skullY-sk*.08,2,Math.max(1,sk*.12));ctx.fillRect(x,skullY+sk*.13,2,Math.max(1,sk*.06))}
-if(fixture&&tex>.28&&tex<.72){
-const pulse=levelNumber===4?(.22+.12*Math.sin(now*.009+tileX*2+tileY)+.06*Math.sin(now*.027+tileX)): (.72+.28*Math.sin(now*.006+tileX*2+tileY));
-const zones=pickups.filter(p=>p.type==='key').map(p=>({x:p.x,y:p.y,c:p.color==='yellow'?'#e7bd42':p.color==='red'?'#d94b3f':'#398edc',g:p.color==='yellow'?'rgba(255,205,72,':p.color==='red'?'rgba(255,75,55,':'rgba(70,160,255,'}));
-let zone=zones[0],zd=99;for(const z of zones){const q=Math.hypot(hit.x-z.x,hit.y-z.y);if(q<zd){zd=q;zone=z}}
-const tint=zd<4.5?zone.c:'#d4b66d',glow=zd<4.5?zone.g:'rgba(255,190,105,';
-ctx.fillStyle=shadeColor('#111719',shade);ctx.fillRect(x,top+height*.105,3,Math.max(2,height*.075));
-ctx.fillStyle=shadeColor(tint,shade*pulse);ctx.fillRect(x,top+height*.125,3,Math.max(2,height*.018));
-ctx.fillStyle=glow+(Math.max(0,1-dist/7)*(levelNumber===4?.045:.16)*pulse)+')';ctx.fillRect(x,top+height*.08,3,height*.11);if(levelNumber===4){ctx.fillStyle=shadeColor('#b58b50',shade*.22);ctx.fillRect(x,top+height*.095,3,Math.max(2,height*.012));}
-}
-if(hit.cell===3&&tex>.42&&tex<.58){ctx.fillStyle=shadeColor('#b04b37',shade*.75);ctx.fillRect(x,top+height*.72,3,Math.max(1,height*.025))}
-ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.fillRect(x,top+height-3,3,3);
- // Wall-mounted industrial detail, keyed to world tiles so it stays fixed as the player moves.
- const detail=(Math.abs(tileX*31+tileY*47+hit.cell*13)%12);
- if(detail===0||detail===5){
-  // Heavy conduit with a narrow metallic highlight.
-  const pipeX=tex>.18&&tex<.235?x:tex>.765&&tex<.82?x:-99;
-  if(pipeX>=0){ctx.fillStyle=shadeColor('#171d20',shade*.95);ctx.fillRect(pipeX,top+height*.08,3,height*.84);ctx.fillStyle=shadeColor('#899397',shade*.52);ctx.fillRect(pipeX,top+height*.09,1,height*.82);ctx.fillStyle=shadeColor('#303b3e',shade);ctx.fillRect(pipeX+2,top+height*.1,1,height*.8)}
- }else if(detail===1||detail===7){
-  // Recessed ventilation grille with dark slots and a worn frame.
-  if(tex>.24&&tex<.76){ctx.fillStyle=shadeColor('#151b1e',shade);ctx.fillRect(x,top+height*.3,3,height*.34);ctx.fillStyle=shadeColor('#899093',shade*.48);ctx.fillRect(x,top+height*.3,3,Math.max(1,height*.018));for(let v=0;v<5;v++){ctx.fillStyle=shadeColor('#657074',shade*.62);ctx.fillRect(x,top+height*(.33+v*.061),3,Math.max(1,height*.012))}}
- }else if(detail===2||detail===9){
-  // Hazard placard: amber border, dark inset and diagonal warning marks.
-  if(tex>.34&&tex<.66){ctx.fillStyle=shadeColor('#b17a32',shade*.82);ctx.fillRect(x,top+height*.22,3,height*.32);ctx.fillStyle=shadeColor('#171b1b',shade);ctx.fillRect(x,top+height*.235,3,height*.29);if(Math.floor(tex*36)%2===0){ctx.fillStyle=shadeColor('#d9ae55',shade*.9);ctx.fillRect(x,top+height*.27,3,Math.max(1,height*.025))}}
- }else if(detail===3||detail===8){
-  // Cable tray and bundled conduits crossing the wall.
-  const cableY=top+height*(.16+.025*Math.sin(tex*18));
-  ctx.fillStyle=shadeColor('#101719',shade);ctx.fillRect(x,cableY,3,Math.max(2,height*.035));ctx.fillStyle=shadeColor('#687477',shade*.65);ctx.fillRect(x,cableY+Math.max(2,height*.012),3,Math.max(1,height*.009));
+for(let x=0;x<W;x+=2){
+ let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;
+ zbuf[x]=dist;zbuf[x+1]=dist;
+ const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y);
+ const variant=((tileX*17+tileY*31+levelNumber*7)&1);
+ const textureSet=levelNumber===1?wallTextures.brick:levelNumber===2?wallTextures.stone:levelNumber===3?wallTextures.lightMetal:levelNumber===4?wallTextures.darkMetal:wallTextures.bloodBrick;
+ const texture=textureSet[variant]||textureSet[0];
+ const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;
+ if(texture&&texture.complete&&texture.naturalWidth){
+  const sourceX=tex*texture.naturalWidth;
+  const sourceWidth=Math.max(1,texture.naturalWidth*2/W);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(texture,sourceX,0,Math.min(sourceWidth,texture.naturalWidth-sourceX),texture.naturalHeight,x,top,3,height);
+ }else{
+  ctx.fillStyle=levelNumber===5?'#51201f':levelNumber===2?'#51483e':'#44494b';
+  ctx.fillRect(x,top,3,height);
  }
- // Small status lamps pulse gently; occasional brief electrical sparks flicker nearby.
- if((detail===4||detail===10)&&tex>.38&&tex<.62){
-  const pulse=.45+.55*(.5+.5*Math.sin(now*.006+lightSeed));
-  ctx.fillStyle='rgba(255,165,65,'+(.18+.55*pulse)+')';ctx.fillRect(x,top+height*.39,3,Math.max(2,height*.035));
-  ctx.fillStyle='rgba(255,210,125,'+(.12+.42*pulse)+')';ctx.fillRect(x,top+height*.35,3,Math.max(1,height*.012));
-  if(Math.sin(now*.019+lightSeed*3)>.965){ctx.fillStyle='#ffe0a0';ctx.fillRect(x,top+height*(.34+Math.abs(Math.sin(now*.031+tileX))*.13),2,Math.max(2,height*.045));ctx.fillStyle='#ff9b3d';ctx.fillRect(x+1,top+height*.48,1,Math.max(2,height*.06))}
- }
-
+ const edgeU=Math.abs(x/W-.5)*2;
+ const shade=Math.max(.12,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1)*(1-edgeU*edgeU*.34);
+ if(shade<.99){ctx.fillStyle='rgba(0,0,0,'+(1-shade)+')';ctx.fillRect(x,top,3,height)}
  if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
- const texU=((exitWall[2]===0?hit.y:hit.x)%1+1)%1;
- const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
- const srcY=Math.floor(exitFrame/5)*exitFrameH;
- ctx.save();ctx.imageSmoothingEnabled=false;
- ctx.drawImage(exitSprite,srcX,srcY,Math.max(1,exitFrameW*2/W),exitFrameH,x,top,3,height);
- ctx.restore();
-}
+  const texU=((exitWall[2]===0?hit.y:hit.x)%1+1)%1;
+  const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
+  const srcY=Math.floor(exitFrame/5)*exitFrameH;
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(exitSprite,srcX,srcY,Math.max(1,exitFrameW*2/W),exitFrameH,x,top,3,height);
+  ctx.restore();
+ }
 }
 let sprites=[];for(const q of switches)sprites.push({x:q.x,y:q.y,type:'switch',obj:q});for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});/* Exit is rendered directly onto its backing wall, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(!s.obj?.boss&&zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
