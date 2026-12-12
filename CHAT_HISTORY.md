@@ -141,3 +141,12 @@ User reported that switches still appeared to float rather than sit on walls, an
 Source commit: `eb10ad5ecebb299ea5fbf727566d681121af7277`.
 
 Verification: extracted inline JavaScript passed `new Function(...)` syntax compilation. Confirmed that the previous switch billboard insertion and billboard rendering branch are absent, wall-mounted switch drawing is present, HUD opacity values are updated, and switch activation logic remains present. No live browser visual/playability test has been performed. Check switch placement and visibility in every level, especially corridors/corners, and HUD text readability in-game.
+
+
+## 2026-12-12 — Put compact switches on narrow posts against walls
+
+User clarified that the previous wall-rendered switches were stretched too wide and no longer looked like switches. Removed the wall-texture switch drawing. Restored the compact original switch-panel proportions and detailing, and returned switches to the depth-sorted sprite renderer at a position shifted toward the nearest adjacent solid wall. Added a narrow upright post directly behind each switch, matching the switch width, with a visible base and metal side faces. The switch is drawn on the front of the post. Existing switch interaction coordinates, keycard requirements and progression remain unchanged.
+
+Source commit: `802f14437641d73cf7005c8402d6dbd5155b5c35`.
+
+Verification: inline JavaScript passed syntax compilation. Source checks confirm compact switch proportions, post width matching switch width, removal of the stretched wall-texture switch treatment, and unchanged activation logic. No live browser visual/playability test has been performed; inspect placement, depth against wall and proportions in all five levels.
