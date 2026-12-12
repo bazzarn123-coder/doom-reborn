@@ -581,21 +581,22 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
    ctx.fillStyle=shadeColor('#899294',shade*.9);ctx.fillRect(x,boxTop+boxH*.018,3,boxH*.964);
    ctx.fillStyle=shadeColor('#242e32',shade);ctx.fillRect(x,boxTop+boxH*.055,3,boxH*.89);
    ctx.fillStyle=shadeColor('#0a1114',shade);ctx.fillRect(x,boxTop+boxH*.085,3,boxH*.83);
-   // Upper CRT: thick bezel, dark glass and monochrome green phosphor readout.
+   // Upper CRT: amber phosphor while locked; green phosphor after activation.
+   const phosphor=sw.active?'#8dffad':'#ffd45a',phosphorBright=sw.active?'#c8ffdc':'#fff0b1';
    if(u>.105&&u<.895){ctx.fillStyle=shadeColor('#020506',shade);ctx.fillRect(x,boxTop+boxH*.105,3,boxH*.385);}
-   if(u>.15&&u<.85){ctx.fillStyle=shadeColor('#26383a',shade);ctx.fillRect(x,boxTop+boxH*.13,3,boxH*.335);}
-   if(u>.19&&u<.81){ctx.fillStyle=shadeColor('#071b19',shade);ctx.fillRect(x,boxTop+boxH*.16,3,boxH*.275);}
+   if(u>.15&&u<.85){ctx.fillStyle=shadeColor(sw.active?'#26383a':'#40351d',shade);ctx.fillRect(x,boxTop+boxH*.13,3,boxH*.335);}
+   if(u>.19&&u<.81){ctx.fillStyle=shadeColor(sw.active?'#071b19':'#211807',shade);ctx.fillRect(x,boxTop+boxH*.16,3,boxH*.275);}
    if(u>.22&&u<.78){
-    ctx.fillStyle=shadeColor(sw.active?'#8dffad':'#54d58a',shade*.9);
+    ctx.fillStyle=shadeColor(phosphor,shade*.95);
     ctx.fillRect(x,boxTop+boxH*.19,3,boxH*.018);
     ctx.fillRect(x,boxTop+boxH*.245,3,boxH*.014);
     ctx.fillRect(x,boxTop+boxH*.285,3,boxH*.014);
     ctx.fillRect(x,boxTop+boxH*.365,3,boxH*.014);
     ctx.fillRect(x,boxTop+boxH*.405,3,boxH*.014);
    }
-   if(u>.24&&u<.39){ctx.fillStyle=shadeColor('#b5ffc9',shade);ctx.fillRect(x,boxTop+boxH*.32,3,boxH*.035);}
+   if(u>.24&&u<.39){ctx.fillStyle=shadeColor(phosphorBright,shade);ctx.fillRect(x,boxTop+boxH*.32,3,boxH*.035);}
    if(u>.57&&u<.76){ctx.fillStyle=shadeColor(tint,shade);ctx.fillRect(x,boxTop+boxH*.32,3,boxH*.035);}
-   if(u>.18&&u<.82){ctx.fillStyle='rgba(120,255,190,'+(.12*shade)+')';ctx.fillRect(x,boxTop+boxH*.215,3,Math.max(1,boxH*.008));ctx.fillRect(x,boxTop+boxH*.335,3,Math.max(1,boxH*.008));}
+   if(u>.18&&u<.82){ctx.fillStyle=sw.active?'rgba(120,255,190,'+(.12*shade)+')':'rgba(255,205,90,'+(.16*shade)+')';ctx.fillRect(x,boxTop+boxH*.215,3,Math.max(1,boxH*.008));ctx.fillRect(x,boxTop+boxH*.335,3,Math.max(1,boxH*.008));}
    // Coloured status strip links the CRT display to the physical switch below.
    if(u>.13&&u<.87){ctx.fillStyle=shadeColor('#05090b',shade);ctx.fillRect(x,boxTop+boxH*.505,3,boxH*.085);}
    if(u>.20&&u<.80){ctx.fillStyle=shadeColor(tint,shade);ctx.fillRect(x,boxTop+boxH*.525,3,boxH*.045);}
