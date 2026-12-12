@@ -43,11 +43,15 @@ html,body{height:100%;height:100dvh}
 @media(orientation:landscape) and (max-width:1000px) and (max-height:520px){#panel{padding:10px 18px}#panel h1{font-size:clamp(26px,5vw,38px);letter-spacing:2px}#panel p{margin:7px 0;line-height:1.3}#panel .small{font-size:10px}#panel button{padding:10px 18px;font-size:16px}}
 
 #exitFade{position:fixed;inset:0;z-index:20;background:#000;opacity:0;pointer-events:none;transition:none}
+#levelBanner{position:fixed;z-index:6;left:50%;top:22%;transform:translate(-50%,-8px);padding:12px 24px;border:1px solid #b94b3d;background:#090b0eeF;color:#f3d7a0;text-align:center;font-size:clamp(15px,2.5vw,24px);font-weight:bold;letter-spacing:3px;text-shadow:2px 2px #000;opacity:0;pointer-events:none;white-space:nowrap;max-width:90vw}
+#levelBanner.show{animation:levelBannerIn 2.8s ease both}
+@keyframes levelBannerIn{0%{opacity:0;transform:translate(-50%,-8px)}12%,72%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-5px)}}
+@media(max-width:600px){#levelBanner{top:19%;padding:10px 14px;letter-spacing:1px}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="exitFade" aria-hidden="true"></div>
+<div id="exitFade" aria-hidden="true"></div><div id="levelBanner" aria-live="polite"></div>
 <div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E ACTIVATE / EXIT · ESC PAUSE</div>
 <div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="stat">HEALTH <b id="health">100</b></div><div class="stat">ARMOR <b id="armor">25</b></div><div class="stat">AMMO <b id="ammo">40</b></div><div class="stat">KILLS <b id="kills">0</b></div><div class="stat" id="cardStat">CARDS <b id="key">Y:NO R:NO B:NO</b></div><div class="stat">SWITCHES <b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="fire">FIRE</button></div></div>
@@ -138,6 +142,7 @@ function buildLevelTwoMap(){
  for(const [x,y] of [[3,8],[4,8],[12,3],[13,3],[19,8],[20,8],[10,13],[10,14],[4,13],[5,13]])m[y][x]=1;
  return m;
 }
+function announceLevel(title){const b=document.getElementById('levelBanner');b.textContent=title;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}
 function loadLevelTwo(){
   document.getElementById('cardStat').style.display='';
 
@@ -163,7 +168,7 @@ function loadLevelTwo(){
  exitDoor={x:22.5,y:16.5};revealMap();
  document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
  document.getElementById('help').textContent='LEVEL 2 · THE LOWER FOUNDRY · FIND THE YELLOW ACCESS CARD';
- document.getElementById('overlay').style.display='none';
+ document.getElementById('overlay').style.display='none';announceLevel('LEVEL 2 · THE LOWER FOUNDRY');
 }
 
 
@@ -209,7 +214,7 @@ function loadLevelThree(){
  exitDoor={x:25.5,y:19.5};revealMap();
  document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
  document.getElementById('help').textContent='LEVEL 3 · THE IRON MAZE · FIND THE YELLOW ACCESS CARD';
- document.getElementById('overlay').style.display='none';
+ document.getElementById('overlay').style.display='none';announceLevel('LEVEL 3 · THE IRON MAZE');
 }
 
 function buildLevelFourMap(){
@@ -253,7 +258,7 @@ function loadLevelFour(){
  exitDoor={x:25.5,y:19.5};revealMap();
  document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
  document.getElementById('help').textContent='LEVEL 4 · THE BLACKOUT WARD · FIND THE YELLOW ACCESS CARD';
- document.getElementById('overlay').style.display='none';
+ document.getElementById('overlay').style.display='none';announceLevel('LEVEL 4 · THE BLACKOUT WARD');
 }
 
 function buildLevelFiveMap(){
@@ -295,7 +300,7 @@ function loadLevelFive(){
  document.getElementById('key').textContent='BOSS';document.getElementById('switches').textContent='FINAL';
  document.getElementById('help').textContent='THE BLOOD FORGE: FOUR DEMONS POWER THE WARDEN’S SHIELD. KILL ALL FOUR TO MAKE HIM VULNERABLE. USE THE PILLARS TO BLOCK HIS CANNON FIRE.';
  document.getElementById('bossBar').style.display='block';document.getElementById('bossFill').style.width='100%';
- document.getElementById('overlay').style.display='none';
+ document.getElementById('overlay').style.display='none';announceLevel('LEVEL 5 · THE BLOOD FORGE');
 }
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
 function enemyWall(x,y){const r=.27;if(wall(x,y))return true;for(let i=0;i<16;i++){const a=i*Math.PI/8;if(wall(x+Math.cos(a)*r,y+Math.sin(a)*r))return true}return false}
@@ -704,7 +709,7 @@ function reset(){
  kills=0;dead=false;won=false;document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';
  document.getElementById('help').textContent='LEVEL 1 · COLLECT ACCESS CARDS AND ACTIVATE THE COLOURED PANELS';document.getElementById('bossBar').style.display='none';
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
- requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
+ announceLevel('LEVEL 1 · THE FACILITY');requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
 }
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=reset;
