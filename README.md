@@ -451,3 +451,10 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - User reported that the wall-fixed switch had become too wide and no longer read as a switch. Requirement remains a stationary object fixed to the wall; this change is strictly to make the control narrower and recognisably mechanical.
 - Reduced its wall-face width from 40% of the wall tile to 13%, and its height to 19% of the wall height. Added a small coloured status lens, recessed toggle slot, central metal lever/grip, and small mounting screws. Kept it drawn directly onto the same fixed wall face; no billboard, rotation, or player-following behaviour was reintroduced.
 - JavaScript syntax validation passed. No browser visual test has been performed.
+
+
+## 2026-12-12 — DOOM-style wall switch face
+- User confirmed the wall switch is now the correct size, but it still did not read as a switch.
+- Kept the existing narrow dimensions, fixed wall-face placement, selected wall orientation, and interaction/progression logic unchanged.
+- Reworked only the switch face into a more legible industrial DOOM-style control: dark armoured bezel with bevels, larger colour-matched indicator lamp, deep vertical lever channel, prominent metal throw handle with a distinct activated position, and recessed mounting fasteners.
+- JavaScript syntax validation passed. This is not a browser visual test; confirm the lever reads clearly at normal gameplay distance and remains fixed to the wall.
