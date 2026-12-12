@@ -225,3 +225,11 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Replaces the previous generic exit artwork with the complete integrated industrial wall-panel artwork.
 - On activation, plays the 20 frames in sequence, then fades to black, loads the next level, and fades back in.
 - The animation and transition are implemented in source; browser playback and frame timing still require in-game verification.
+
+
+### 2026-12-12 — Regular demon close-range attack adjustment
+
+- Changed regular demons to continue chasing until approximately 0.48 map units from the player, instead of stopping at 0.62.
+- Tightened the melee attack-animation trigger from 0.82 to 0.62 map units, so demons visibly approach closer before beginning their lashing attack.
+- Kept the existing line-of-sight requirement, attack wind-up, cooldown, damage values, and Warden boss ranged behaviour unchanged.
+- **Testing:** source-level change committed. Browser gameplay and GitHub Pages deployment have not been tested; a playtest is required to confirm the approach distance and attack animation feel correct.
