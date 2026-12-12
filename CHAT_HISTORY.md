@@ -272,3 +272,10 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - Scope note: this is intentionally a small cleanup, not a broad refactor. The game is still a single-file implementation with shared rendering and gameplay state; splitting or restructuring those systems without regression tests would create more risk than it removes.
 
 **Next hand-off:** Playtest all five levels on desktop and mobile. Record any reproducible glitch before changing the related system. Future changes should be isolated, and each edit should be checked against the current source rather than restoring older blocks wholesale.
+
+
+## 2026-12-12 — Enemy navigation performance stabilisation
+- Inspected the current README, CHAT_HISTORY and live main-branch source before editing.
+- Found that every alerted demon rebuilt a breadth-first route through the level map on every update frame. This repeated map allocation and traversal for every pursuing enemy.
+- Added a short per-enemy route cache. A route is recalculated when its refresh interval expires or when the player or enemy enters a different map tile. Existing chase movement, speeds, collision, enemy stats, maps, combat and progression are unchanged.
+- Validation: the inline JavaScript parsed successfully with `new Function`. This is a source-level performance optimisation only. No browser, frame-rate, desktop, mobile or full-level playtest has been performed; confirm that demons still route correctly around corners and do not hesitate excessively.
