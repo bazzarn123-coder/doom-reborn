@@ -308,7 +308,7 @@ if(exitTransitionPhase){
   if(exitTransitionTime>=.85){
    exitFade.style.opacity='1';
    exitTestMode=false;
-    if(levelNumber===1)loadLevelTwo();else if(levelNumber===2)loadLevelThree();else if(levelNumber===3)loadLevelFour();else if(levelNumber===4)loadLevelFive();else{exitTransitionPhase='';end('GAME COMPLETE','You defeated the Warden and escaped the Blood Forge. The facility is finally clear.');return}
+    if(levelNumber===1)loadLevelTwo();else if(levelNumber===2)loadLevelThree();else if(levelNumber===3)loadLevelFour();else if(levelNumber===4)loadLevelFive();else{exitTransitionPhase='';exitTransitionTime=0;exitFade.style.opacity='0';end('GAME COMPLETE','You defeated the Warden and escaped the Blood Forge. The facility is finally clear.');return}
    exitTransitionPhase='fadein';exitTransitionTime=0;
   }
  }else if(exitTransitionPhase==='fadein'){
@@ -510,8 +510,8 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
   ctx.restore();
  }
 }
-let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
-for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
+let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});if(levelNumber===5)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:{}});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(!s.obj?.boss&&zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
 ctx.save();ctx.imageSmoothingEnabled=false;
 if(!s.obj.alive){
@@ -529,10 +529,10 @@ if(!s.obj.alive){
   const bossFrame=s.obj.attackAnim>0
    ?10+Math.min(4,Math.floor(((.72-s.obj.attackAnim)/.72)*5))
    :Math.floor(s.obj.walk*1.5)%5;
-  art=bossFrames[bossFrame];
+  art=bossFrames[bossFrame]||sprite;
  }
  const idleBob=s.obj.boss?0:Math.sin(s.obj.walk*2)*sz*.018;
- ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge+idleBob-(s.obj.boss?sz*1.02:0),drawW,drawH);
+ if(s.obj.boss){const left=sx-drawW/2,top=sy+sz*.02-lunge+idleBob-sz*1.02;for(let px=Math.max(0,Math.floor(left));px<Math.min(W,Math.ceil(left+drawW));px+=2){if(zbuf[px]>=dist-.25){const srcX=(px-left)/drawW*art.width,srcW=Math.min(art.width-srcX,2/drawW*art.width);ctx.drawImage(art,srcX,0,Math.max(1,srcW),art.height,px,top,Math.min(2,left+drawW-px),drawH)}}}else ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge+idleBob,drawW,drawH);
 }
 ctx.restore();
 }
