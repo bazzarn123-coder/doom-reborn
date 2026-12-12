@@ -410,7 +410,7 @@ for(let sy=horizon+2;sy<H;sy+=3){
 const ambience=ctx.createRadialGradient(W*.5,horizon*.72,2,W*.5,horizon*.72,Math.max(W,H)*.72);
 ambience.addColorStop(0,levelNumber===5?'rgba(190,91,48,.12)':'rgba(130,157,164,.08)');
 ambience.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=ambience;ctx.fillRect(0,0,W,H);
-for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=levelNumber===5?(hit.cell===3?'#75433a':'#555b5a'):hit.cell===2?'#526f82':hit.cell===3?'#76513a':(levelNumber===4?'#555b5e':'#747879');let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%(levelNumber===4?9:6)===0;
+for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=levelNumber===5?(hit.cell===3?'#75433a':'#555b5a'):hit.cell===2?'#526f82':hit.cell===3?'#76513a':(levelNumber===4?'#555b5e':'#747879');const edgeU=Math.abs(x/W-.5)*2;const cornerShade=1-edgeU*edgeU*.34;const lightSeed=(tileX*17+tileY*29+hit.cell*11);const lampPulse=.88+.12*Math.sin(now*.0024+lightSeed);let shade=Math.max(.10,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1)*cornerShade*lampPulse;ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%(levelNumber===4?9:6)===0;
 const seamY=top+height*(.18+Math.floor(tex*4)*.2);
 ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
 // Repeating grey concrete blocks with staggered joints; doors and machinery keep their rusty metal finish.
@@ -439,7 +439,32 @@ ctx.fillStyle=shadeColor(tint,shade*pulse);ctx.fillRect(x,top+height*.125,3,Math
 ctx.fillStyle=glow+(Math.max(0,1-dist/7)*(levelNumber===4?.045:.16)*pulse)+')';ctx.fillRect(x,top+height*.08,3,height*.11);if(levelNumber===4){ctx.fillStyle=shadeColor('#b58b50',shade*.22);ctx.fillRect(x,top+height*.095,3,Math.max(2,height*.012));}
 }
 if(hit.cell===3&&tex>.42&&tex<.58){ctx.fillStyle=shadeColor('#b04b37',shade*.75);ctx.fillRect(x,top+height*.72,3,Math.max(1,height*.025))}
-ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.fillRect(x,top+height-3,3,3)}
+ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.fillRect(x,top+height-3,3,3);
+ // Wall-mounted industrial detail, keyed to world tiles so it stays fixed as the player moves.
+ const detail=(Math.abs(tileX*31+tileY*47+hit.cell*13)%12);
+ if(detail===0||detail===5){
+  // Heavy conduit with a narrow metallic highlight.
+  const pipeX=tex>.18&&tex<.235?x:tex>.765&&tex<.82?x:-99;
+  if(pipeX>=0){ctx.fillStyle=shadeColor('#171d20',shade*.95);ctx.fillRect(pipeX,top+height*.08,3,height*.84);ctx.fillStyle=shadeColor('#899397',shade*.52);ctx.fillRect(pipeX,top+height*.09,1,height*.82);ctx.fillStyle=shadeColor('#303b3e',shade);ctx.fillRect(pipeX+2,top+height*.1,1,height*.8)}
+ }else if(detail===1||detail===7){
+  // Recessed ventilation grille with dark slots and a worn frame.
+  if(tex>.24&&tex<.76){ctx.fillStyle=shadeColor('#151b1e',shade);ctx.fillRect(x,top+height*.3,3,height*.34);ctx.fillStyle=shadeColor('#899093',shade*.48);ctx.fillRect(x,top+height*.3,3,Math.max(1,height*.018));for(let v=0;v<5;v++){ctx.fillStyle=shadeColor('#657074',shade*.62);ctx.fillRect(x,top+height*(.33+v*.061),3,Math.max(1,height*.012))}}
+ }else if(detail===2||detail===9){
+  // Hazard placard: amber border, dark inset and diagonal warning marks.
+  if(tex>.34&&tex<.66){ctx.fillStyle=shadeColor('#b17a32',shade*.82);ctx.fillRect(x,top+height*.22,3,height*.32);ctx.fillStyle=shadeColor('#171b1b',shade);ctx.fillRect(x,top+height*.235,3,height*.29);if(Math.floor(tex*36)%2===0){ctx.fillStyle=shadeColor('#d9ae55',shade*.9);ctx.fillRect(x,top+height*.27,3,Math.max(1,height*.025))}}
+ }else if(detail===3||detail===8){
+  // Cable tray and bundled conduits crossing the wall.
+  const cableY=top+height*(.16+.025*Math.sin(tex*18));
+  ctx.fillStyle=shadeColor('#101719',shade);ctx.fillRect(x,cableY,3,Math.max(2,height*.035));ctx.fillStyle=shadeColor('#687477',shade*.65);ctx.fillRect(x,cableY+Math.max(2,height*.012),3,Math.max(1,height*.009));
+ }
+ // Small status lamps pulse gently; occasional brief electrical sparks flicker nearby.
+ if((detail===4||detail===10)&&tex>.38&&tex<.62){
+  const pulse=.45+.55*(.5+.5*Math.sin(now*.006+lightSeed));
+  ctx.fillStyle='rgba(255,165,65,'+(.18+.55*pulse)+')';ctx.fillRect(x,top+height*.39,3,Math.max(2,height*.035));
+  ctx.fillStyle='rgba(255,210,125,'+(.12+.42*pulse)+')';ctx.fillRect(x,top+height*.35,3,Math.max(1,height*.012));
+  if(Math.sin(now*.019+lightSeed*3)>.965){ctx.fillStyle='#ffe0a0';ctx.fillRect(x,top+height*(.34+Math.abs(Math.sin(now*.031+tileX))*.13),2,Math.max(2,height*.045));ctx.fillStyle='#ff9b3d';ctx.fillRect(x+1,top+height*.48,1,Math.max(2,height*.06))}
+ }
+}
 let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});if(levelNumber!==5)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
