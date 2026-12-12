@@ -322,3 +322,14 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Level 5: `{x:24.5,y:18.5}` is the walkable tile immediately west of the deliberately sealed wall tile at (25,18) in the 26 × 20 arena.
 - No coordinates or map layouts for Levels 2–5 were modified by the Level One sprite repair. The shared sprite renderer is used for these exits as well (Level Five's exit is gated by its existing `doorOpen` state).
 - **Verification status:** coordinate/map consistency checked from source; no browser playthrough of Levels 2–5 has been performed. Actual visibility, approach distance, activation and transition still require in-game testing.
+
+
+### 2026-12-12 — Restore original exit artwork and wall mounting
+
+- Corrected the earlier Level One exit repair. The generated canvas/billboard replacement was not the requested design and has been removed.
+- Recovered the exact original `exit.jpg` binary from Git history (blob `3f3e692dd871e05d3398e06ff0c1819dbc8daf62`) and restored it to the repository root.
+- Restored image loading from `exit.jpg` and wall-mounted rendering: the raycaster replaces the backing wall tile with vertical slices from the original 5-column × 4-row artwork. The panel is part of the wall, remains fixed in orientation, and is not a billboard/world sprite.
+- Kept the existing `exitDoor` coordinates and door animation progression. The renderer finds the adjacent backing wall from the exit tile; no exit coordinates or map layouts were changed.
+- Removed the procedural canvas artwork and the exit billboard from the world-sprite list.
+- Commits: source correction `48cb27e108e0ad9e9ee82dd2b9b4852684b60314`; restored asset `7b53effba4f0ec458cf382b24bbf3c671dedf2e3`.
+- Verification: confirmed `exit.jpg` is back in the main-branch tree, `index.html` loads that asset, the wall-texture draw path is present, and the procedural canvas/billboard paths are absent. No live browser visual test has yet been performed.
