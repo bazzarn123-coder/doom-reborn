@@ -293,3 +293,10 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - User reported that the Armoured Demon sprite "looked very well" in-game and that the sprite integration worked perfectly.
 - Treat the Armoured Demon artwork/rendering as visually accepted by the user; no further sprite changes are requested at this stage.
 - This is user-reported visual confirmation, not an independent browser test by the assistant. Other animation states, level progression, combat balance, mobile performance, and deployment checks remain outstanding unless separately verified.
+
+
+### Level One exit position and artwork correction — 12 December 2026
+- User reported that the previous repair moved the exit from its established bottom-right location to the top-right of the automap, and that the visible result looked like a red/grey procedural block rather than the intended exit artwork.
+- The earlier interpretation of the red map tile at (12,3) as the exit location was incorrect. Restore the original Level One exit interaction position to `{x:14.25,y:11.5}`, adjacent to the right boundary wall at the bottom-right of the map.
+- Remove the procedural red/grey bulkhead fallback from the raycast wall renderer. Render the existing `exit.jpg` spritesheet there; do not substitute a generic block.
+- Other level exit coordinates are unchanged. Browser verification remains outstanding; user must retest the bottom-right exit appearance and interaction.
