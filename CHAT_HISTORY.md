@@ -123,3 +123,12 @@ User requested world pickups that sit on the floor rather than floating icons: a
 Source commits: `4a7dbf1775a9d53f2b2f4e18c975953aa64c3418` (feature changes), `d491ead50b0fd1d249f0738971ce9cebc915af3b` (renderer closure fix).
 
 Verification: latest inline JavaScript passed compilation; checked no knife weapon selection/fire/render path remains and both new pickup art branches exist. No live game visual test was performed; scale and floor placement require user playtest.
+
+
+## 2026-12-12 — Add roof and mount switches on walls
+
+User clarified that all five levels need an actual roof/enclosed ceiling and switches must be attached to walls rather than floating in space. Updated the shared renderer so every level receives perspective-sampled industrial ceiling panels with world-space panel seams and light falloff. Changed switch rendering to find the nearest adjacent solid map wall and position the control panel just in front of that wall face. Kept switch interaction coordinates and all keycard/activation logic unchanged.
+
+Source commit: `6a60947a3f70a5f51016cfe012403b8fb04ff471`.
+
+Verification: extracted inline JavaScript passed `new Function(...)` syntax compilation before commit. No live browser visual test has been performed. Remaining check: inspect roof perspective and each switch's wall attachment/visibility in all five levels, including tight maze corridors and corners.
