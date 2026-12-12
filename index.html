@@ -131,8 +131,7 @@ let pickups=[{x:1.5,y:2.5,type:'ammo',taken:false},{x:13.5,y:7.5,type:'health',t
 const levelOnePickups=pickups.map(p=>({...p}));
 let switches=[{x:3.5,y:3.5,color:'yellow',active:false},{x:10.5,y:5.5,color:'red',active:false},{x:5.5,y:10.5,color:'blue',active:false}];
 const levelOneSwitches=switches.map(q=>({...q}));
-// Stand on the approach tile directly in front of the red exit marker at map tile (12,3).
-let exitDoor={x:11.5,y:3.5};const levelOneExit={...exitDoor};
+let exitDoor={x:14.25,y:11.5};const levelOneExit={...exitDoor};
 const keys={};let mouseDown=false,kills=0,shotCooldown=0;
 
 function buildLevelTwoMap(){
@@ -563,13 +562,6 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
    ctx.save();ctx.imageSmoothingEnabled=false;
    ctx.drawImage(exitSprite,srcX,srcY,Math.max(1,exitFrameW*2/W),exitFrameH,x,top,3,height);
    ctx.restore();
-  }else{
-   // Always render a visible bulkhead if the optional exit artwork fails to load.
-   ctx.fillStyle=shadeColor('#171d20',shade);ctx.fillRect(x,top,3,height);
-   ctx.fillStyle=shadeColor('#8b6842',shade*.95);ctx.fillRect(x,top+height*.08,3,Math.max(2,height*.035));
-   ctx.fillStyle=shadeColor('#394448',shade);ctx.fillRect(x,top+height*.13,3,height*.76);
-   ctx.fillStyle=shadeColor(doorOpen?'#4fbd79':'#d34a36',shade);ctx.fillRect(x,top+height*.22,3,Math.max(2,height*.055));
-   ctx.fillStyle=shadeColor('#c2b18b',shade*.8);ctx.fillRect(x,top+height*.84,3,Math.max(2,height*.035));
   }
  }
 }
