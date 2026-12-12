@@ -112,6 +112,7 @@ function loadBossSprite(){
  img.src='boss-sprite.png';
 }
 loadBossSprite();
+let projectiles=[];
 let enemies=[
 {x:2.5,y:5.5,...enemyState()},{x:10.5,y:2.5,...enemyState()},
 {x:3.5,y:6.5,...enemyState()},{x:10.5,y:7.5,...enemyState()},
@@ -263,7 +264,12 @@ function loadLevelFive(){
  levelNumber=5;map=buildLevelFiveMap();seen=map.map(r=>r.map(()=>false));
  player.x=2.5;player.y=9.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;won=false;
  // 600 HP at 25 damage per shot means 24 confirmed hits to defeat the boss.
- enemies=[{x:23.0,y:10.0,...enemyState(),hp:600,boss:true,patrolIndex:0,rangedCooldown:1.0,rangedShot:false}];
+ projectiles=[];
+ enemies=[
+  {x:23.0,y:10.0,...enemyState(),hp:600,boss:true,patrolIndex:0,rangedCooldown:1.0,rangedShot:false},
+  {x:12.25,y:5.5,...enemyState()},{x:21.5,y:5.5,...enemyState()},
+  {x:12.25,y:13.5,...enemyState()},{x:21.5,y:13.5,...enemyState()}
+ ];
  pickups=[
   {x:5.5,y:9.5,type:'ammo',taken:false},{x:11.5,y:9.5,type:'ammo',taken:false},
   {x:11.5,y:3.5,type:'health',taken:false},{x:11.5,y:16.5,type:'armor',taken:false},
@@ -305,12 +311,12 @@ for(const e of enemies){
  if(e.boss){
   e.rangedCooldown=Math.max(0,(e.rangedCooldown||0)-dt);
   e.walk+=dt*8;
-  const patrol=[[23,10],[22,4],[16,3],[11,9],[16,16],[22,16]];
+  const patrol=[[23,10],[22.5,3.5],[16,3.5],[11.5,8.5],[11.5,11.5],[16,16.5],[22.5,16.5],[24,10]];
   const target=patrol[e.patrolIndex||0];
   if(!visible){
    if(Math.hypot(target[0]-e.x,target[1]-e.y)<.65)e.patrolIndex=((e.patrolIndex||0)+1)%patrol.length;
    const p=patrol[e.patrolIndex||0],px=p[0]-e.x,py=p[1]-e.y,pd=Math.hypot(px,py);
-   if(pd>.1){const step=Math.min(1.25*dt,pd),ox=e.x,oy=e.y;moveEnemy(e,px/pd*step,py/pd*step);if(Math.hypot(e.x-ox,e.y-oy)<step*.2)e.patrolIndex=((e.patrolIndex||0)+1)%patrol.length;}
+   if(pd>.1){const step=Math.min(1.55*dt,pd),ox=e.x,oy=e.y;moveEnemy(e,px/pd*step,py/pd*step);if(Math.hypot(e.x-ox,e.y-oy)<step*.2)e.patrolIndex=((e.patrolIndex||0)+1)%patrol.length;}
   }else{
    const ux=vx/dist,uy=vy/dist;
    // Hold a dangerous firing distance instead of blindly walking into the player.
@@ -318,9 +324,9 @@ for(const e of enemies){
    if(dist>7.2){mx=ux;my=uy}else if(dist<4.2){mx=-ux;my=-uy}else{const side=(Math.sin(performance.now()*.0012)>0?1:-1);mx=-uy*side;my=ux*side;}
    const step=1.35*dt,ox=e.x,oy=e.y;moveEnemy(e,mx*step,my*step);
    if(Math.hypot(e.x-ox,e.y-oy)<step*.15){moveEnemy(e,-my*step,mx*step)}
-   if(dist>2.6&&e.rangedCooldown<=0&&e.attackWindup<=0){e.attackWindup=.62;e.attackAnim=.62;e.rangedShot=true;e.rangedCooldown=1.85;}
+   if(dist>2.6&&e.rangedCooldown<=0&&e.attackWindup<=0){e.attackWindup=.72;e.attackAnim=.72;e.rangedShot=true;e.rangedCooldown=1.9;}
   }
-  if(e.attackWindup>0){e.attackWindup-=dt;if(e.attackWindup<=0){const d=Math.hypot(player.x-e.x,player.y-e.y),a=Math.atan2(player.y-e.y,player.x-e.x);if(e.rangedShot&&d<14&&cast(a).d>d-.35){let dmg=15;if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb;}player.hp=Math.max(0,player.hp-dmg);sound('hurt');damage=.32;if(player.hp<=0){dead=true;end('YOU DIED','The Warden’s cannon found its mark.');return;}}e.rangedShot=false;}}
+  if(e.attackWindup>0){e.attackWindup-=dt;if(e.attackWindup<=0&&e.rangedShot){const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;projectiles.push({x:e.x+dx/d*.48,y:e.y+dy/d*.48,vx:dx/d*7.2,vy:dy/d*7.2,life:2.5});e.rangedShot=false;sound('shot');}}
   continue;
  }
  if(visible){
@@ -348,6 +354,20 @@ for(const e of enemies){
  }
 }
 for(const p of pickups){if(p.taken||p.locked||Math.hypot(player.x-p.x,player.y-p.y)>.82)continue;p.taken=true;sound('pickup');if(p.type==='ammo')player.ammo+=20;if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key'){player.cards[p.color]=true;document.getElementById('help').textContent=p.color.toUpperCase()+' KEYCARD COLLECTED · FIND THE '+p.color.toUpperCase()+' SWITCH';}}
+if(levelNumber===5){
+ for(let i=projectiles.length-1;i>=0;i--){
+  const p=projectiles[i];p.life-=dt;
+  const nx=p.x+p.vx*dt,ny=p.y+p.vy*dt;
+  if(p.life<=0||wall(nx,ny)){projectiles.splice(i,1);continue;}
+  p.x=nx;p.y=ny;
+  if(Math.hypot(player.x-p.x,player.y-p.y)<.42){
+   projectiles.splice(i,1);let dmg=18;
+   if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb;}
+   player.hp=Math.max(0,player.hp-dmg);sound('hurt');damage=.34;
+   if(player.hp<=0){dead=true;end('YOU DIED','The Warden’s projectile struck you.');return;}
+  }
+ }
+}else projectiles=[];
 document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=levelNumber===5?'FINAL':switches.filter(q=>q.active).length+'/3';
 if(levelNumber===5){const boss=enemies.find(e=>e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%'}
 }
@@ -383,7 +403,7 @@ ctx.fillStyle=glow+(Math.max(0,1-dist/7)*(levelNumber===4?.045:.16)*pulse)+')';c
 }
 if(hit.cell===3&&tex>.42&&tex<.58){ctx.fillStyle=shadeColor('#b04b37',shade*.75);ctx.fillRect(x,top+height*.72,3,Math.max(1,height*.025))}
 ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.fillRect(x,top+height-3,3,3)}
-let sprites=[];for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});if(levelNumber!==5)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});if(levelNumber!==5)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
 ctx.save();ctx.imageSmoothingEnabled=false;
@@ -395,18 +415,26 @@ if(!s.obj.alive){
  const frame=s.obj.attackAnim>0?4+((s.obj.attackAnim>.24)?0:1):Math.floor(s.obj.walk*1.6)%4;
  const sprite=demonFrames[frame];
  const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
- const drawW=sz*(s.obj.boss?2.58:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?2.22:.98);
+ const drawW=sz*(s.obj.boss?3.15:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?2.72:.98);
  if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
  let art=sprite;
  if(s.obj.boss&&bossFrames.length){
   const bossFrame=s.obj.attackAnim>0
-   ?5+Math.min(4,Math.floor(((.58-s.obj.attackAnim)/.58)*5))
+   ?10+Math.min(4,Math.floor(((.72-s.obj.attackAnim)/.72)*5))
    :Math.floor(s.obj.walk*1.5)%5;
   art=bossFrames[bossFrame];
  }
- ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*.72:0),drawW,drawH);
+ ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*1.02:0),drawW,drawH);
 }
 ctx.restore();
+}
+else if(s.type==='projectile'){
+ const r=Math.max(4,sz*.14);
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ const glow=ctx.createRadialGradient(sx,sy,1,sx,sy,r*2.8);
+ glow.addColorStop(0,'rgba(255,245,180,.95)');glow.addColorStop(.28,'rgba(255,105,35,.9)');glow.addColorStop(1,'rgba(220,25,10,0)');
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(sx,sy,r*2.8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff2b0';ctx.beginPath();ctx.arc(sx,sy,r*.72,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 else if(s.type==='switch'){
 const active=s.obj.active,w=sz*.5,h=sz*.78,top=sy+sz*.12;
