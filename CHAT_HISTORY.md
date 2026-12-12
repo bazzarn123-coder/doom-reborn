@@ -112,3 +112,14 @@ Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat han
 - Rifle damage and range logic, ammo, shells, and fire cooldown remain unchanged.
 - Commit: `bf0cbaa21ca171b5a0e6648f19f1475557ccbbf5`.
 - The code change is committed; actual in-game balance has not yet been playtested. Recheck close, medium and maximum shotgun ranges.
+
+
+## 2026-12-12 — Remove knife and redesign ammo/health pickups
+
+User clarified that an unlimited-ammo handgun makes the knife unnecessary. Agreed and removed the knife from the weapon order, firing logic, sound branch and first-person artwork. The game now cycles rifle → shotgun → handgun; Q and mobile SWAP cycle all three, while desktop keys 1–3 select directly.
+
+User requested world pickups that sit on the floor rather than floating icons: a green military ammo box and a Tomb Raider-style medical pack. Replaced the ammo pickup artwork with a green low-profile crate with lid/front-band/latch details; replaced health artwork with an off-white floor medipack featuring a red strip and red/white cross. Pickup coordinates and collection logic are unchanged.
+
+Source commits: `4a7dbf1775a9d53f2b2f4e18c975953aa64c3418` (feature changes), `d491ead50b0fd1d249f0738971ce9cebc915af3b` (renderer closure fix).
+
+Verification: latest inline JavaScript passed compilation; checked no knife weapon selection/fire/render path remains and both new pickup art branches exist. No live game visual test was performed; scale and floor placement require user playtest.
