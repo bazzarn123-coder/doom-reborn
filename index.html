@@ -572,15 +572,22 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
  // not as camera-facing sprites, so they never rotate, follow the player, or float in the room.
  for(const sw of switches){
   const [mx,my]=sw.mount||[1,0],wallX=Math.floor(sw.x+mx),wallY=Math.floor(sw.y+my),wallSide=mx!==0?0:1;
-  if(tileX===wallX&&tileY===wallY&&hit.side===wallSide&&tex>.30&&tex<.70){
-   const boxTop=top+height*.39,boxH=height*.25;
-   ctx.fillStyle=shadeColor('#111719',shade*.98);ctx.fillRect(x,boxTop,3,boxH);
-   ctx.fillStyle=shadeColor('#596367',shade*.95);ctx.fillRect(x,boxTop+boxH*.04,3,boxH*.92);
-   ctx.fillStyle=shadeColor('#151d20',shade);ctx.fillRect(x,boxTop+boxH*.10,3,boxH*.80);
+  // A slim, fixed wall switch: narrow metal backplate, indicator, recessed slot and toggle.
+  if(tileX===wallX&&tileY===wallY&&hit.side===wallSide&&tex>.435&&tex<.565){
+   const u=(tex-.435)/.13,boxTop=top+height*.405,boxH=height*.19;
    const tint=sw.color==='yellow'?'#e5bd42':sw.color==='blue'?'#3e9ce8':'#d94b3f';
-   ctx.fillStyle=shadeColor(tint,shade*.95);ctx.fillRect(x,boxTop+boxH*.20,3,boxH*.16);
-   ctx.fillStyle=shadeColor(sw.active?'#3be477':tint,shade);ctx.fillRect(x,boxTop+boxH*.43,3,boxH*.30);
-   ctx.fillStyle=shadeColor('#9ca6a5',shade*.8);ctx.fillRect(x,boxTop+boxH*.83,3,Math.max(1,boxH*.035));
+   ctx.fillStyle=shadeColor('#090e10',shade);ctx.fillRect(x,boxTop,3,boxH);
+   ctx.fillStyle=shadeColor('#687477',shade*.92);ctx.fillRect(x,boxTop+boxH*.035,3,boxH*.93);
+   ctx.fillStyle=shadeColor('#182124',shade);ctx.fillRect(x,boxTop+boxH*.09,3,boxH*.82);
+   // Small coloured status lens at the top.
+   if(u>.25&&u<.75){ctx.fillStyle=shadeColor(sw.active?'#54f18b':tint,shade);ctx.fillRect(x,boxTop+boxH*.17,3,boxH*.13);}
+   // Recessed horizontal toggle slot.
+   if(u>.17&&u<.83){ctx.fillStyle=shadeColor('#050809',shade);ctx.fillRect(x,boxTop+boxH*.49,3,boxH*.20);}
+   // Central metal toggle stem and round-ended grip, rendered as a narrow raised lever.
+   if(u>.43&&u<.57){ctx.fillStyle=shadeColor('#aab4b3',shade);ctx.fillRect(x,boxTop+boxH*.35,3,boxH*.37);}
+   if(u>.34&&u<.66){ctx.fillStyle=shadeColor(sw.active?'#70f5a2':'#c7d0cc',shade);ctx.fillRect(x,boxTop+boxH*(sw.active?.31:.38),3,boxH*.12);}
+   // Two tiny mounting screws at the upper and lower edges.
+   if(u>.18&&u<.82){ctx.fillStyle=shadeColor('#c0c8c5',shade*.75);ctx.fillRect(x,boxTop+boxH*.055,3,Math.max(1,boxH*.025));ctx.fillRect(x,boxTop+boxH*.92,3,Math.max(1,boxH*.025));}
   }
  }
  if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
