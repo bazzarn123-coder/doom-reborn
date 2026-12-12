@@ -372,7 +372,7 @@ for(const e of enemies){
   continue;
  }
  if(visible){
-  if(dist<(e.boss?6.5:4.2)&&dist>.78){
+  if(dist<6.5&&dist>1.0){
   const sp=(e.boss?1.5:levelNumber===4?.92:levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
   moveEnemy(e,ux*sp,uy*sp);
   if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.15){
