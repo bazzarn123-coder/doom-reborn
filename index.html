@@ -408,7 +408,7 @@ if(levelNumber===5){
  }
 }else projectiles=[];
 document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=levelNumber===5?'FINAL':switches.filter(q=>q.active).length+'/3';
-if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>!e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%';document.getElementById('help').textContent=guards.some(e=>e.alive)?'OBJECTIVE: KILL ALL FOUR DEMONS TO BREAK THE WARDEN’S SHIELD · USE PILLARS AS COVER':'SHIELD DOWN: THE WARDEN IS VULNERABLE · KEEP MOVING AND USE COVER'}
+if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>!e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%';document.getElementById('help').textContent=guards.some(e=>e.alive)?'OBJECTIVE: KILL ALL FOUR DEMONS TO BREAK THE WARDEN’S SHIELD · USE PILLARS AS COVER':boss?.alive?'SHIELD DOWN: THE WARDEN IS VULNERABLE · KEEP MOVING AND USE COVER':wardenKey?'WARDEN KEY COLLECTED · THE FINAL EXIT IS UNLOCKED':'THE WARDEN IS DOWN · HE DROPPED THE EXIT KEY · COLLECT IT'}
 }
 function draw(){const now=performance.now();
 const horizon=H/2;
