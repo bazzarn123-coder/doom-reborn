@@ -40,6 +40,10 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 ## Conversation & development log
 
+Check on the chat history
+
+For cross-chat continuity, read [`CHAT_HISTORY.md`](./CHAT_HISTORY.md) before continuing work. Keep that file updated with the conversation, user instructions, decisions, completed work, and outstanding actions. This README remains the detailed project and development hand-off.
+
 This log records durable project decisions, work performed, and the next hand-off point. It is a project record, not a verbatim transcript of every chat message. Add an entry after each substantial development session and update the current state and next steps when they change.
 
 ### 2026-12-11 — Repository hand-off and continuity
