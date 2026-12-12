@@ -444,3 +444,10 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Added switch rendering directly into the raycast wall-face pass, keyed to the adjacent wall tile and wall orientation. The box therefore remains fixed to that wall surface as the player moves.
 - Syntax validation: inline JavaScript parsed successfully with `new Function()` after both source updates.
 - Not browser-playtested or visually verified. User should refresh and check the switches from multiple angles; verify each is fixed to its wall and remains interactable.
+
+
+## 2026-12-12 — Narrowed wall-mounted switch
+
+- User reported that the wall-fixed switch had become too wide and no longer read as a switch. Requirement remains a stationary object fixed to the wall; this change is strictly to make the control narrower and recognisably mechanical.
+- Reduced its wall-face width from 40% of the wall tile to 13%, and its height to 19% of the wall height. Added a small coloured status lens, recessed toggle slot, central metal lever/grip, and small mounting screws. Kept it drawn directly onto the same fixed wall face; no billboard, rotation, or player-following behaviour was reintroduced.
+- JavaScript syntax validation passed. No browser visual test has been performed.
