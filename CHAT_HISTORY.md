@@ -159,3 +159,12 @@ User uploaded three separate switch images and requested that each be used as a 
 Source commit: `1f46ea927820c3ca6482b1f5ca39dc5257132a99`.
 
 Verification: all inline JavaScript passed syntax compilation; source checks confirm the three image assets are loaded, images render in the wall pass, old post/billboard rendering is removed, and switch activation logic remains. No live browser visual/playability test has been performed. Inspect wall alignment, scale and orientation for all three colours across all five levels.
+
+
+## 2026-12-12 — Correct switch rendering to use both sprite-sheet frames
+
+User clarified that each uploaded coloured switch image is a sprite sheet: top half is one frame and bottom half is the second frame. The previous implementation incorrectly treated the complete image as one wall texture. Updated the wall-mounted switch renderer to crop the top half while inactive and the bottom half once activated. Each colour still uses its matching image (`yellow switch.jpg`, `blue switch.jpg`, `red switch.jpg`). Frame width/height ratio is calculated using one half of the image to preserve the intended sprite proportions. Existing switch locations, wall placement, keycard requirements, activation handling and progression logic remain unchanged.
+
+Source commit: `9b3faf4c4b96cc90b7064e315a0e8ac7c5267991`.
+
+Verification: all inline JavaScript passed syntax compilation; source checks confirm top/bottom frame selection, correct colour mapping, removal of post rendering, and retained activation logic. No live browser visual/playability test has been performed.
