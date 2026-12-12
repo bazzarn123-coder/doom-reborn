@@ -89,7 +89,7 @@ function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(l
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false,doorOpenProgress=0,levelNumber=1,exitTransitionPhase='',exitTransitionTime=0,wardenKey=false;
 const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSprite.src='exit.jpg';
-const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,boss:false});
+const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,alertTimer:0,boss:false});
 let bossFrames=[],bossMaxHp=900;
 function cleanBossCell(sheet,sx,sy,sw,sh){
  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
@@ -311,6 +311,9 @@ function moveEnemyChase(e,dir,step){
  let bestX=ox,bestY=oy,bestScore=0;
  for(const v of candidates){
   e.x=ox;e.y=oy;moveEnemy(e,v.x*step,v.y*step);
+  // Demons need personal space: do not let their collision circles overlap.
+  const crowded=enemies.some(other=>other!==e&&other.alive&&Math.hypot(e.x-other.x,e.y-other.y)<.62);
+  if(crowded)continue;
   const dx=e.x-ox,dy=e.y-oy,forward=dx*dir.x+dy*dir.y,sideways=Math.abs(dx*side.x+dy*side.y);
   const score=forward>step*.05?forward+sideways*.02:0;
   if(score>bestScore){bestScore=score;bestX=e.x;bestY=e.y;}
@@ -363,7 +366,8 @@ dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive){const raw=Math.abs(lookX),dead=.035,amount=raw<=dead?0:(raw-dead)/(1-dead);player.a+=Math.sign(lookX)*amount*dt*4.0;}
 if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
 if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(keys[' ']||mouseDown)shoot();
-for(const e of enemies){
+for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
+ const e=enemies[enemyIndex];
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
  // Keep every living demon animated, even while guarding a position or blocked by a wall.
@@ -397,17 +401,22 @@ for(const e of enemies){
  }
  // A demon only becomes hostile after it gets a clear view of the player.
  // Once alerted, it remembers the player and can route around corners.
- if(inView)e.alerted=true;
- if(e.alerted&&dist<12&&dist>1.0){
+ // Alert only on an unobstructed sightline. Stagger the response so a whole room
+ // does not turn into a single rushing pack when the player is first spotted.
+ if(visible&&!e.alerted){e.alerted=true;e.alertTimer=.35+(enemyIndex%5)*.28;}
+ if(e.alerted){e.alertTimer=Math.max(0,e.alertTimer-dt);}
+ if(e.alerted&&e.alertTimer<=0&&dist<12&&dist>1.0){
   const dir=enemyChaseDirection(e),speed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),sp=speed*dt;
   moveEnemyChase(e,dir,sp);
  }
- if(e.alerted&&inView&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
+ // Melee is not tied to the player's facing direction; a demon can strike from
+ // either side, but still needs a clear path and close range.
+ if(e.alerted&&e.alertTimer<=0&&visible&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
   e.attackWindup=.24;e.attackAnim=.48;e.attackCooldown=1.15;
  }
  if(e.attackWindup>0){
   e.attackWindup-=dt;
-  if(e.attackWindup<=0&&e.alerted&&inView&&visible&&dist<1.18){
+  if(e.attackWindup<=0&&e.alerted&&visible&&dist<1.18){
    let dmg=e.boss?28:(levelNumber>=3?14:10);
    if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}
    player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.28;
