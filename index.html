@@ -539,7 +539,10 @@ ctx.fillStyle='#9ca6a5';for(const side of [-1,1]){ctx.fillRect(sx+side*w*.43-sz*
 else if(s.type==='exit'){
 // The uploaded artwork is a complete wall-mounted bulkhead panel (5 columns x 4 rows).
 // Keep its metal surround as the panel itself; do not draw the old generic door behind it.
-const w=sz*1.08,h=sz*.76,top=sy-h*.5;
+// Unlike floor-level billboards, the exit is a wall-mounted panel: anchor its
+// bottom edge to the projected floor line. The old sy-h*.5 offset lifted it
+// by almost half a sprite, leaving it visibly floating above the floor.
+const w=sz*1.08,h=sz,top=sy;
 const animProgress=exitTransitionPhase==='door'?doorOpenProgress:(exitTransitionPhase==='fadeout'?1:0);
 const frame=Math.min(19,Math.floor(animProgress*20));
 const frameW=exitSprite.naturalWidth/5,frameH=exitSprite.naturalHeight/4;
