@@ -389,3 +389,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Switch interaction coordinates, activation and keycard progression remain unchanged.
 - Source commit: `802f14437641d73cf7005c8402d6dbd5155b5c35`.
 - Inline JavaScript syntax check passed. No live browser visual test has been performed; confirm post depth against the wall and switch/post proportions in all five levels.
+
+
+### 2026-12-12 — Use uploaded coloured switch artwork as wall panels
+
+- Removed the procedural switch graphics and post renderer.
+- Loaded the repository assets `yellow switch.jpg`, `blue switch.jpg` and `red switch.jpg` and matched each image to its corresponding switch colour.
+- Each image is drawn in the ray-cast wall pass directly onto the adjacent solid wall face, centred as a compact panel and scaled using its source image aspect ratio. It is no longer a camera-facing sprite or a post-mounted object.
+- Kept the existing switch positions, keycard requirements, activation handling and level progression unchanged.
+- Source commit: `1f46ea927820c3ca6482b1f5ca39dc5257132a99` (includes the renderer syntax correction).
+- Verification: inline JavaScript syntax compilation passed; source checks confirm all three image paths, wall-face rendering, removal of procedural post/billboard rendering, and retained switch activation logic. No live browser visual test has been performed; inspect image scale, orientation and wall alignment in all five levels.
