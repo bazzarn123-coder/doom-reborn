@@ -199,3 +199,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Kept the texture sampled in world coordinates so surface detail remains anchored as the player moves.
 - **Checks performed:** verified the new renderer has no level-specific floor pattern branch and uses only low-contrast grey stone shading.
 - **Not yet tested:** browser appearance, perceived motion while walking/turning, and mobile performance.
+
+
+### 2026-12-12 — Industrial lighting and wall-detail pass
+
+- Added stronger edge and corner falloff to the wall renderer, with subtle world-tile-based light pulsing to make corridors feel less evenly lit.
+- Added deterministic wall-mounted industrial details: heavy conduits/pipes, cable trays, recessed ventilation grilles, and amber hazard placards.
+- Added softly pulsing status lamps and brief, occasional electrical spark flickers on selected wall fixtures.
+- Details are keyed to map tile coordinates so they remain attached to the environment as the player moves; the existing unified grey stone floor is unchanged.
+- **Checks performed:** verified the source contains the new wall fixture branches and corrected the lighting calculation to use tile coordinates only after they are initialized.
+- **Not yet tested:** browser rendering, visual balance, performance on mobile, and whether fixture placement looks natural from all viewing angles.
