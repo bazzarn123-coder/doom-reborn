@@ -168,3 +168,12 @@ User clarified that each uploaded coloured switch image is a sprite sheet: top h
 Source commit: `9b3faf4c4b96cc90b7064e315a0e8ac7c5267991`.
 
 Verification: all inline JavaScript passed syntax compilation; source checks confirm top/bottom frame selection, correct colour mapping, removal of post rendering, and retained activation logic. No live browser visual/playability test has been performed.
+
+
+### 2026-12-12 — Restore the original compact switch design
+
+- User reported that the recent image-based switch change resulted in two yellow-looking switches and no visible red switch, and explicitly asked to put the switches back as they were while keeping them against the walls.
+- Reverted the switch visuals to the previously used compact, colour-coded mechanical switch face on a narrow upright metal post. The post is positioned immediately against the nearest adjacent solid wall using the earlier wall-mount placement logic.
+- Removed the new two-frame JPG wall-texture rendering path from gameplay. Existing switch coordinates, yellow → red → blue keycard release order, interaction distances, activation states and exit progression were left unchanged. The uploaded JPG assets remain in the repository but are no longer used by the switch renderer.
+- Source commit: `03fd79c757f1e1a9d4431d99bf070e1e2a0d6210`.
+- Verification: inline JavaScript syntax compilation passed; source checks confirm the prior compact switch renderer and wall-adjacent placement are restored, and the JPG switch renderer is removed. No live browser visual/playability test has been performed. User should refresh the game and confirm the three distinct switch colours and wall placement.
