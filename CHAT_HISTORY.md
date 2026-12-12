@@ -64,3 +64,14 @@ Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat han
 - The earlier interpretation of the red map tile at (12,3) as the exit location was incorrect. Restore the original Level One exit interaction position to `{x:14.25,y:11.5}`, adjacent to the right boundary wall at the bottom-right of the map.
 - Remove the procedural red/grey bulkhead fallback from the raycast wall renderer. Render the existing `exit.jpg` spritesheet there; do not substitute a generic block.
 - Other level exit coordinates are unchanged. Browser verification remains outstanding; user must retest the bottom-right exit appearance and interaction.
+
+
+## 2026-12-12 — Level One exit still grey; missing sprite asset identified and replaced
+
+- User supplied the live game URL: https://bazzarn123-coder.github.io/doom-reborn/.
+- User clarified the issue precisely: the red minimap dot is at the intended bottom-right location, but the in-world exit is only a grey block and is not visible as a sprite.
+- Inspected the repository root via GitHub's contents listing. It contains `distance.jpg`, `exit activate.mp4`, and the demon/boss spritesheets, but **does not contain `exit.jpg`. The previous source set `exitSprite.src='exit.jpg'`; consequently the image never loaded and the renderer displayed its grey/red fallback. Earlier documentation incorrectly claimed that `exit.jpg` existed; that claim is superseded by this repository inspection.
+- Corrected `index.html`: removed the wall-strip overlay and added the exit to the depth-tested world-sprite list at the existing `exitDoor` coordinates. Added a self-contained 5-column × 4-row animated industrial bulkhead sprite sheet using an offscreen canvas, so no missing external image is required. The sprite has a metal surround, readable EXIT header, warning lights, sliding door leaves, illuminated opening, and hazard-striped sill; the existing door-opening progression selects its frames.
+- Level One's intended coordinate remains `{x:14.25,y:11.5}`. No coordinate change was made in this repair. Other level coordinates and unlock/transition logic were not intentionally changed.
+- Source commit: `18cfeeae3fe601b76b06861151f962e112507ecd`. README was updated to document the missing asset discovery and replacement.
+- **Not yet verified:** no browser automation or live visual playtest was available. The user needs to hard-refresh the supplied GitHub Pages URL and check that the sprite is visible at the bottom-right minimap marker and that it remains interactable after the three-card/three-switch unlock sequence.
