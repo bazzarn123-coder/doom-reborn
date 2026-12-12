@@ -495,3 +495,9 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Removed the switch wall-face ray-rendering pass and its wall-mount selection. Re-added each switch at its original world coordinates to the existing sprite collection, which uses the existing freestanding post-mounted switch renderer. This restores the post-based placement without camera-following wall fixtures.
 - Inspected all level exit coordinates: Level 1 (14.25,11.5), Level 2 (22.5,16.5), Level 3 (25.5,19.5), Level 4 (25.5,19.5), Level 5 (24.5,18.5). Kept these unchanged. The same wall-mounted exit-art ray-rendering mechanism is shared across levels; Level 2 is not a separate implementation. The original exit artwork remains on the wall at the existing exit coordinate's adjacent backing wall tile.
 - No level maps, enemy data, pickups, progression, or exit coordinates changed. Inline JavaScript syntax validation passed. No browser playtest performed.
+
+
+## 2026-12-12 — Solid black ceiling trial
+- Replaced only the perspective-sampled ceiling texture loop with a single solid near-black fill (#050505) across the ceiling area in every level.
+- Left the floor renderer, wall raycasting and textures, ambient overlay, sprites, lighting outside the ceiling fill, controls, enemies, combat, maps, switches, exits and progression unchanged.
+- This removes the repeated world-space ceiling sampling loops and their per-sample colour calculations. Inline JavaScript syntax validation passed. Browser appearance and frame-rate impact have not yet been tested; user is to check the live game for smoothness and visual preference.
