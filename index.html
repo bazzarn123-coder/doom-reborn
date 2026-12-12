@@ -566,7 +566,22 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
   if(Math.sin(now*.019+lightSeed*3)>.965){ctx.fillStyle='#ffe0a0';ctx.fillRect(x,top+height*(.34+Math.abs(Math.sin(now*.031+tileX))*.13),2,Math.max(2,height*.045));ctx.fillStyle='#ff9b3d';ctx.fillRect(x+1,top+height*.48,1,Math.max(2,height*.06))}
  }
 
-if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
+// Switches are fixed to a single wall face in world space. They are drawn in the wall ray pass,
+ // not as camera-facing sprites, so they never rotate, follow the player, or float in the room.
+ for(const sw of switches){
+  const [mx,my]=sw.mount||[1,0],wallX=Math.floor(sw.x+mx),wallY=Math.floor(sw.y+my),wallSide=mx!==0?0:1;
+  if(tileX===wallX&&tileY===wallY&&hit.side===wallSide&&tex>.30&&tex<.70){
+   const boxTop=top+height*.39,boxH=height*.25;
+   ctx.fillStyle=shadeColor('#111719',shade*.98);ctx.fillRect(x,boxTop,3,boxH);
+   ctx.fillStyle=shadeColor('#596367',shade*.95);ctx.fillRect(x,boxTop+boxH*.04,3,boxH*.92);
+   ctx.fillStyle=shadeColor('#151d20',shade);ctx.fillRect(x,boxTop+boxH*.10,3,boxH*.80);
+   const tint=sw.color==='yellow'?'#e5bd42':sw.color==='blue'?'#3e9ce8':'#d94b3f';
+   ctx.fillStyle=shadeColor(tint,shade*.95);ctx.fillRect(x,boxTop+boxH*.20,3,boxH*.16);
+   ctx.fillStyle=shadeColor(sw.active?'#3be477':tint,shade);ctx.fillRect(x,boxTop+boxH*.43,3,boxH*.30);
+   ctx.fillStyle=shadeColor('#9ca6a5',shade*.8);ctx.fillRect(x,boxTop+boxH*.83,3,Math.max(1,boxH*.035));
+  }
+ }
+ if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
  const texU=((exitWall[2]===0?hit.y:hit.x)%1+1)%1;
  const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
  const srcY=Math.floor(exitFrame/5)*exitFrameH;
@@ -575,7 +590,7 @@ if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&h
  ctx.restore();
 }
 }
-let sprites=[];for(const q of switches){const mounts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>wall(q.x+dx,q.y+dy)).sort((a,b)=>Math.hypot(q.x+a[0]*.5-player.x,q.y+a[1]*.5-player.y)-Math.hypot(q.x+b[0]*.5-player.x,q.y+b[1]*.5-player.y));const mount=mounts[0]||[1,0];sprites.push({x:q.x+mount[0]*.46,y:q.y+mount[1]*.46,type:'switch',obj:q,mount})}for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});/* Exit is rendered directly onto its backing wall, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+let sprites=[];for(const q of switches){if(!q.mount){const mounts=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>wall(q.x+dx,q.y+dy));q.mount=mounts[0]||[1,0];} }for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});/* Exit is rendered directly onto its backing wall, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(!s.obj?.boss&&zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
 ctx.save();ctx.imageSmoothingEnabled=false;
