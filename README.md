@@ -300,3 +300,14 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - The earlier interpretation of the red map tile at (12,3) as the exit location was incorrect. Restore the original Level One exit interaction position to `{x:14.25,y:11.5}`, adjacent to the right boundary wall at the bottom-right of the map.
 - Remove the procedural red/grey bulkhead fallback from the raycast wall renderer. Render the existing `exit.jpg` spritesheet there; do not substitute a generic block.
 - Other level exit coordinates are unchanged. Browser verification remains outstanding; user must retest the bottom-right exit appearance and interaction.
+
+
+### 2026-12-12 — Level One exit sprite visibility repair
+
+- Confirmed the live game URL supplied by the user is the repository's GitHub Pages deployment: https://bazzarn123-coder.github.io/doom-reborn/.
+- The repository root does **not** contain `exit.jpg` even though the prior source and documentation referred to it. This missing asset explains why the exit renderer fell back to the grey panel with a red stripe instead of showing the intended artwork.
+- Removed the wall-strip exit overlay and now render the exit as a depth-tested billboard sprite at `exitDoor`'s world position. This keeps it visible as a distinct object in the scene while preserving the existing map coordinate and interaction point.
+- Added a self-contained 5 × 4 animated industrial bulkhead sprite sheet generated on an offscreen canvas at runtime. It does not depend on a missing image file; the panels part to reveal the lit opening during the existing door animation.
+- Level One exit position remains `{x:14.25,y:11.5}`. Other level exit coordinates and the existing unlock/transition logic were not intentionally changed.
+- **Committed:** `index.html` update, commit `18cfeeae3fe601b76b06861151f962e112507ecd`.
+- **Verification status:** source update committed and repository references checked. No live browser playtest has been performed in this session; user must refresh the GitHub Pages game (hard refresh if cached) and confirm the sprite is visible at the bottom-right map marker and that the exit still activates correctly.
