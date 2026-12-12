@@ -89,7 +89,7 @@ function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(l
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false,doorOpenProgress=0,levelNumber=1,exitTransitionPhase='',exitTransitionTime=0,wardenKey=false;
 const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSprite.src='exit.jpg';
-const enemyState=()=>({hp:50,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,alertTimer:0,boss:false});
+const enemyState=()=>({hp:100,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,alertTimer:0,boss:false,variantReady:false,type:"normal"});
 let bossFrames=[],bossMaxHp=900;
 function cleanBossCell(sheet,sx,sy,sw,sh){
  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
@@ -368,6 +368,7 @@ if(keys.ArrowLeft)player.a-=dt*2.2;if(keys.ArrowRight)player.a+=dt*2.2;
 if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(keys[' ']||mouseDown)shoot();
 for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  const e=enemies[enemyIndex];
+ if(!e.variantReady&&!e.boss){const rank=enemies.filter(q=>!q.boss).indexOf(e);e.type=rank%5===1?"fast":rank%5===3?"armoured":"normal";e.hp=e.type==="fast"?65:e.type==="armoured"?150:100;e.variantReady=true;}
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
  // Keep every living demon animated, even while guarding a position or blocked by a wall.
@@ -406,7 +407,7 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  if(visible&&!e.alerted){e.alerted=true;e.alertTimer=.35+(enemyIndex%5)*.28;}
  if(e.alerted){e.alertTimer=Math.max(0,e.alertTimer-dt);}
  if(e.alerted&&e.alertTimer<=0&&dist<12&&dist>.48){
-  const dir=enemyChaseDirection(e),speed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),sp=speed*dt;
+  const dir=enemyChaseDirection(e),baseSpeed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),speed=baseSpeed*(e.type==="fast"?1.28:e.type==="armoured"?.72:1),sp=speed*dt;
   moveEnemyChase(e,dir,sp);
  }
  // Melee is not tied to the player's facing direction; a demon can strike from
@@ -565,7 +566,7 @@ if(!s.obj.alive){
  const sprite=demonFrames[frame];
  const lunge=s.obj.attackAnim>0?Math.sin((.48-s.obj.attackAnim)/.48*Math.PI)*sz*.055:0;
  const drawW=sz*(s.obj.boss?3.15:(s.obj.attackAnim>0?.84:.76)),drawH=sz*(s.obj.boss?2.72:.98);
- if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}
+ if(s.obj.hit>0){ctx.globalAlpha=.95;ctx.filter='brightness(2.8) saturate(.25)'}else if(!s.obj.boss&&s.obj.type==="fast"){ctx.filter="hue-rotate(88deg) saturate(1.45)"}else if(!s.obj.boss&&s.obj.type==="armoured"){ctx.filter="hue-rotate(-18deg) saturate(.82) brightness(.82)"}
  let art=sprite;
  if(s.obj.boss&&bossFrames.length){
   const bossFrame=s.obj.attackAnim>0
@@ -574,7 +575,7 @@ if(!s.obj.alive){
   art=bossFrames[bossFrame]||sprite;
  }
  const idleBob=s.obj.boss?0:Math.sin(s.obj.walk*2)*sz*.018;
- if(s.obj.boss){const left=sx-drawW/2,top=sy+sz*.02-lunge+idleBob-sz*1.02;for(let px=Math.max(0,Math.floor(left));px<Math.min(W,Math.ceil(left+drawW));px+=2){if(zbuf[px]>=dist-.25){const srcX=(px-left)/drawW*art.width,srcW=Math.min(art.width-srcX,2/drawW*art.width);ctx.drawImage(art,srcX,0,Math.max(1,srcW),art.height,px,top,Math.min(2,left+drawW-px),drawH)}}}else ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge+idleBob,drawW,drawH);
+ if(s.obj.boss){const left=sx-drawW/2,top=sy+sz*.02-lunge+idleBob-sz*1.02;for(let px=Math.max(0,Math.floor(left));px<Math.min(W,Math.ceil(left+drawW));px+=2){if(zbuf[px]>=dist-.25){const srcX=(px-left)/drawW*art.width,srcW=Math.min(art.width-srcX,2/drawW*art.width);ctx.drawImage(art,srcX,0,Math.max(1,srcW),art.height,px,top,Math.min(2,left+drawW-px),drawH)}}}else{ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge+idleBob,drawW,drawH);if(s.obj.type==="armoured"){const ax=sx-drawW*.19,ay=sy+sz*.34-lunge+idleBob;ctx.fillStyle="#46545a";ctx.fillRect(ax,ay,drawW*.38,drawH*.19);ctx.fillStyle="#aeb9b4";ctx.fillRect(ax+drawW*.035,ay+drawH*.025,drawW*.31,Math.max(2,drawH*.025));ctx.fillStyle="#252c30";ctx.fillRect(sx-drawW*.34,sy+sz*.31-lunge+idleBob,drawW*.17,drawH*.12);ctx.fillRect(sx+drawW*.17,sy+sz*.31-lunge+idleBob,drawW*.17,drawH*.12);}}
 }
 ctx.restore();
 }
