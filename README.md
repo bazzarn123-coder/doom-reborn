@@ -477,3 +477,9 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Changed the screen phosphor, scanline glow, and glass tint to amber/yellow while inactive and green while active. Retained the switch's own assigned yellow/red/blue status strip, fixed wall placement, and activation logic.
 - Video review: the terminal scales up strongly as the player approaches; this is consistent with close-range perspective in the current wall-ray renderer, but should be checked in gameplay to ensure it does not dominate the view unexpectedly. No perspective scaling change was made in this update.
 - JavaScript syntax validation passed. No new browser visual test has been performed.
+
+
+## 2026-12-12 — Shallow wall-box proportions
+- User clarified the terminal should be mounted on a shallow shoebox-like box fitted to the wall, with the switch physically on the box; current terminal still stretched too much as the player approached.
+- Changed the wall-mounted unit's projected dimensions to a wider, shorter fixed wall-plane footprint (0.22 wall-tile width by 0.18 wall-height) instead of the previous narrow/tall 0.13 by 0.255 footprint. Kept the CRT-over-switch layout and fixed wall-face attachment. This preserves perspective scaling while correcting the unit's proportions; it is not a camera-facing sprite.
+- Syntax validation passed. No browser visual test performed.
