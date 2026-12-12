@@ -305,6 +305,18 @@ function loadLevelFive(){
 function wall(x,y){let mx=Math.floor(x),my=Math.floor(y);return !map[my]||map[my][mx]===undefined||map[my][mx]!==0}
 function enemyWall(x,y){const r=.27;if(wall(x,y))return true;for(let i=0;i<16;i++){const a=i*Math.PI/8;if(wall(x+Math.cos(a)*r,y+Math.sin(a)*r))return true}return false}
 function moveEnemy(e,dx,dy){const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/.06)),sx=dx/steps,sy=dy/steps;for(let i=0;i<steps;i++){if(!enemyWall(e.x+sx,e.y))e.x+=sx;if(!enemyWall(e.x,e.y+sy))e.y+=sy}}
+function moveEnemyChase(e,dir,step){
+ const ox=e.x,oy=e.y,side={x:-dir.y,y:dir.x};
+ const candidates=[dir,side,{x:-side.x,y:-side.y},{x:dir.x,y:0},{x:-dir.x,y:0},{x:0,y:dir.y},{x:0,y:-dir.y}];
+ let bestX=ox,bestY=oy,bestScore=0;
+ for(const v of candidates){
+  e.x=ox;e.y=oy;moveEnemy(e,v.x*step,v.y*step);
+  const dx=e.x-ox,dy=e.y-oy,forward=dx*dir.x+dy*dir.y,sideways=Math.abs(dx*side.x+dy*side.y);
+  const score=forward+sideways*.12;
+  if(score>bestScore){bestScore=score;bestX=e.x;bestY=e.y;}
+ }
+ e.x=bestX;e.y=bestY;
+}
 function enemyChaseDirection(e){
  const sx=Math.floor(e.x),sy=Math.floor(e.y),gx=Math.floor(player.x),gy=Math.floor(player.y);
  if(sx===gx&&sy===gy)return {x:player.x-e.x,y:player.y-e.y};
@@ -388,15 +400,14 @@ for(const e of enemies){
  if(inView)e.alerted=true;
  if(e.alerted&&dist<12&&dist>1.0){
   const dir=enemyChaseDirection(e),speed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),sp=speed*dt;
-  const oldX=e.x,oldY=e.y;moveEnemy(e,dir.x*sp,dir.y*sp);
-  if(Math.hypot(e.x-oldX,e.y-oldY)<sp*.12){const side={x:-dir.y,y:dir.x};moveEnemy(e,side.x*sp,side.y*sp);}
+  moveEnemyChase(e,dir,sp);
  }
- if(visible&&dist<(e.boss?1.9:1.18)&&e.attackCooldown<=0&&e.attackWindup<=0){
-  e.attackWindup=e.boss?.18:.24;e.attackAnim=e.boss?.58:.48;e.attackCooldown=e.boss?.78:1.15;
+ if(e.alerted&&inView&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
+  e.attackWindup=.24;e.attackAnim=.48;e.attackCooldown=1.15;
  }
  if(e.attackWindup>0){
   e.attackWindup-=dt;
-  if(e.attackWindup<=0&&visible&&dist<(e.boss?1.95:1.5)){
+  if(e.attackWindup<=0&&e.alerted&&inView&&visible&&dist<1.18){
    let dmg=e.boss?28:(levelNumber>=3?14:10);
    if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}
    player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.28;
