@@ -333,3 +333,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Removed the procedural canvas artwork and the exit billboard from the world-sprite list.
 - Commits: source correction `48cb27e108e0ad9e9ee82dd2b9b4852684b60314`; restored asset `7b53effba4f0ec458cf382b24bbf3c671dedf2e3`.
 - Verification: confirmed `exit.jpg` is back in the main-branch tree, `index.html` loads that asset, the wall-texture draw path is present, and the procedural canvas/billboard paths are absent. No live browser visual test has yet been performed.
+
+
+### 2026-12-12 — Shotgun range and damage falloff
+
+- Fixed the shotgun's excessive effective range. The previous damage formula had a 55% minimum and no maximum range, allowing it to inflict lethal damage at long distances.
+- Shotgun now has a hard maximum range of 5.5 map units. Beyond that distance, it deals no damage. Within range, damage falls linearly from 150 at point-blank to 0 at the range limit.
+- Rifle damage and range logic were not changed. Ammo count, shells, and fire cooldown were not changed.
+- Source commit: `bf0cbaa21ca171b5a0e6648f19f1475557ccbbf5`.
+- Source change verified in `index.html`. In-game balance still needs playtesting at point-blank, medium, and maximum range.
