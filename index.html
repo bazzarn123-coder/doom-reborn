@@ -249,11 +249,14 @@ function loadLevelFour(){
 
 function buildLevelFiveMap(){
  const w=26,h=20,m=Array.from({length:h},()=>Array(w).fill(0));
- // The approach is a narrow, straight industrial corridor.
- for(let x=0;x<=9;x++){m[7][x]=1;m[12][x]=1}
- // Seal the corridor sides and leave one broad doorway into the arena.
- for(let y=1;y<h-1;y++)m[y][9]=1;
- for(let y=8;y<=11;y++)m[y][9]=0;
+ // Seal the approach and carve a dog-leg corridor with two hard sight-line breaks.
+ for(let y=0;y<h;y++)for(let x=0;x<=9;x++)m[y][x]=1;
+ const carve=(x1,y1,x2,y2)=>{for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)m[y][x]=0;};
+ carve(0,8,4,11);
+ carve(3,4,6,9);
+ carve(4,4,8,7);
+ carve(6,6,9,11);
+ carve(7,8,9,11);
  // Four substantial, two-tile-square steel pillars provide real line-of-sight cover.
  for(const [px,py] of [[13,5],[19,5],[13,13],[19,13]]){
   for(let oy=0;oy<2;oy++)for(let ox=0;ox<2;ox++)m[py+oy][px+ox]=1;
@@ -288,7 +291,7 @@ function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-pla
 function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1;radius<=3;radius++)for(let a=0;a<16;a++){const ang=a*Math.PI/8,tx=Math.floor(x)+.5+Math.cos(ang)*radius,ty=Math.floor(y)+.5+Math.sin(ang)*radius;if(safeEnemySpawn(tx,ty))return{x:tx,y:ty}}return{x,y}}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;const legacyExitBlocked=(x,y)=>levelNumber===1&&!doorOpen&&Math.floor(x)===14&&Math.floor(y)===11;if(!wall(nx,player.y)&&!legacyExitBlocked(nx,player.y))player.x=nx;if(!wall(player.x,ny)&&!legacyExitBlocked(player.x,ny))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
-function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive)continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.18&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;if(best.boss){document.getElementById('bossFill').style.width='0%';end('THE WARDEN IS DEAD','You defeated the final boss. The Blood Forge falls silent.');return}}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
+function shoot(){if(!running||shotCooldown>0||player.ammo<=0)return;player.ammo--;shotCooldown=.28;flash=.09;weaponKick=1;sound("shot");let best=null,bestD=99;for(const e of enemies){if(!e.alive||(e.boss&&enemies.some(q=>!q.boss&&q.alive)))continue;let dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)<.18&&dist<bestD){let ray=cast(player.a+ang);if(ray.d>dist-.35){best=e;bestD=dist}}}if(best){hitMarker=.13;best.hp-=25;best.hit=.24;if(best.hp<=0){sound("kill");best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;if(best.boss){document.getElementById('bossFill').style.width='0%';end('THE WARDEN IS DEAD','You defeated the final boss. The Blood Forge falls silent.');return}}else sound("hit");if(best.hp<=0){document.getElementById('kills').textContent=kills}}}
 function update(dt){if(!running)return;weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
 let speed=((keys.Shift||keys.run)?3.8:2.5)*dt,dx=0,dy=0;
 if(keys.w||keys.ArrowUp){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
@@ -369,7 +372,7 @@ if(levelNumber===5){
  }
 }else projectiles=[];
 document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=levelNumber===5?'FINAL':switches.filter(q=>q.active).length+'/3';
-if(levelNumber===5){const boss=enemies.find(e=>e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%'}
+if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>!e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%';document.getElementById('help').textContent=guards.some(e=>e.alive)?'WARDEN SHIELDED · ELIMINATE ALL FOUR DEMONS':'WARDEN SHIELD DOWN · ATTACK THE WARDEN'}
 }
 function draw(){const now=performance.now();ctx.fillStyle=levelNumber===4?'#090c10':'#101722';ctx.fillRect(0,0,W,H/2);ctx.fillStyle=levelNumber===4?'#11100f':'#292321';ctx.fillRect(0,H/2,W,H/2);
 let horizon=H/2+Math.sin(now*.001)*1.2;
