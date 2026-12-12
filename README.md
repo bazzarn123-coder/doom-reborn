@@ -22,6 +22,8 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 ## Current playtest and polish plan
 
+The source has had a conservative cleanup pass: an unused enemy-spawn helper was removed, and the Warden health-bar maximum now matches the Warden's configured 600 HP. These are source-level corrections, not proof of a browser playtest. The next validation must be an actual playthrough on desktop and mobile.
+
 1. Play through all five levels and verify each exit animation, fade, and level transition, including the final Warden victory and completion report.
 2. Verify the regular demon, fast demon, and Armoured Demon visuals and combat balance. The Armoured Demon must use `armored demon.png`; its intended health remains 150 HP.
 3. Inspect sprite transparency/cropping, enemy walk/attack/death poses, wall fixtures, unified grey stone floor, exit artwork, and Blood Forge cover from normal play distances.
@@ -32,7 +34,7 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 
 - Main game code: `index.html`.
 - Map data is currently the `raw` grid near the start of the script.
-- The current exit logic calls `end('FACILITY CLEARED', ...)`; this is a Level One end screen, not a multi-level loader yet.
+- Levels One through Five are connected by the exit transition flow. The final Warden victory ends with the `GAME COMPLETE` report; do not treat older single-level notes elsewhere in the historical log as the current implementation.
 - Regular demon frames are loaded from `demon-spritesheet.png` into `demonFrames`, with procedural frames from `makeDemonFrame()` retained as an image-load fallback.
 - Armoured Demon frames are loaded separately from `armored demon.png` into `armouredFrames`; do not apply the old tint/plate overlay when these frames are available.
 - **Asset availability rule:** Before asking the user for any project asset, check the repository first. In particular, `demon-spritesheet.png` is already present at the repository root and must not be requested from the user again.
