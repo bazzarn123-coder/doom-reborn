@@ -287,3 +287,10 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - Replaced only the perspective-sampled roof loop in draw() with one solid near-black (#050505) fill over the ceiling region. Removed repeated ceiling world-coordinate sampling, panel/seam calculations and per-sample shade calls.
 - Floor, walls, ambient overlay, sprites, lighting elsewhere, movement, enemies, combat, maps, switches, exits and progression were not changed.
 - Inline JavaScript syntax validation passed. Not browser-playtested; user will assess smoothness and appearance on the live game.
+
+
+## 2026-12-12 — Replace procedural wall decoration with repository textures
+- Loaded the existing eight repository wall images and mapped them into the shared ray-cast wall renderer. Level 1 uses the two blood-brick images; Level 2 uses both damp-rock images; Level 3 uses both light-metal images; Level 4 uses both dark-metal images; Level 5 uses the blood-brick pair.
+- Texture variation is selected by fixed world-tile coordinates so the same wall tile retains its artwork as the player moves. The renderer samples the image horizontally from the ray's wall-hit coordinate and scales it to the wall slice. Distance/side shading remains; the old procedural brick courses, wall seams, random conduit/grille/placard details and decorative wall marks were removed.
+- Kept the existing ceiling, floor, ray casting, exit artwork/animation overlay, sprites, switches, maps, enemies, weapons, controls, combat and progression unchanged. No new image assets were added; all ten texture references point to the eight existing repository files (the two brick files are reused for Level 5).
+- Inline JavaScript syntax validation passed. No browser visual test or performance test has been performed. User should inspect all five levels for texture appearance, scale, orientation and visible repetition before further changes.
