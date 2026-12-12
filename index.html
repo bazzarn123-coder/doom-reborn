@@ -312,7 +312,7 @@ function moveEnemyChase(e,dir,step){
  for(const v of candidates){
   e.x=ox;e.y=oy;moveEnemy(e,v.x*step,v.y*step);
   const dx=e.x-ox,dy=e.y-oy,forward=dx*dir.x+dy*dir.y,sideways=Math.abs(dx*side.x+dy*side.y);
-  const score=forward+sideways*.12;
+  const score=forward>step*.05?forward+sideways*.02:0;
   if(score>bestScore){bestScore=score;bestX=e.x;bestY=e.y;}
  }
  e.x=bestX;e.y=bestY;
@@ -372,7 +372,7 @@ for(const e of enemies){
  e.attackAnim=Math.max(0,e.attackAnim-dt);
  e.attackCooldown=Math.max(0,e.attackCooldown-dt);
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
- const angle=Math.atan2(vy,vx),visible=dist<(e.boss?14:7)&&cast(angle).d>dist-.08;
+ const angle=Math.atan2(-vy,-vx),visible=dist<(e.boss?14:7)&&cast(angle).d>dist-.08;
  let viewDelta=angle-player.a;while(viewDelta>Math.PI)viewDelta-=Math.PI*2;while(viewDelta< -Math.PI)viewDelta+=Math.PI*2;
  const inView=visible&&Math.abs(viewDelta)<Math.PI/6;
  if(e.boss){
