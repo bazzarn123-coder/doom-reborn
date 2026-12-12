@@ -433,6 +433,15 @@ for(let sy=horizon+2;sy<H;sy+=3){
 const ambience=ctx.createRadialGradient(W*.5,horizon*.72,2,W*.5,horizon*.72,Math.max(W,H)*.72);
 ambience.addColorStop(0,levelNumber===5?'rgba(190,91,48,.12)':'rgba(130,157,164,.08)');
 ambience.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=ambience;ctx.fillRect(0,0,W,H);
+// Find the actual wall tile directly behind the exit. The panel is drawn as
+// wall texture columns below, so it stays fixed to the architecture and never
+// turns to face the camera like a billboard.
+const ex=Math.floor(exitDoor.x),ey=Math.floor(exitDoor.y);
+const exitWallCandidates=[[ex+1,ey,0],[ex-1,ey,0],[ex,ey+1,1],[ex,ey-1,1]];
+const exitWall=levelNumber===5?null:exitWallCandidates.find(([wx,wy])=>wall(wx+.5,wy+.5));
+const exitAnimProgress=exitTransitionPhase==='door'?doorOpenProgress:(exitTransitionPhase==='fadeout'?1:0);
+const exitFrame=Math.min(19,Math.floor(exitAnimProgress*20));
+const exitFrameW=exitSprite.naturalWidth/5,exitFrameH=exitSprite.naturalHeight/4;
 for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=levelNumber===5?(hit.cell===3?'#75433a':'#555b5a'):hit.cell===2?'#526f82':hit.cell===3?'#76513a':(levelNumber===4?'#555b5e':'#747879');const edgeU=Math.abs(x/W-.5)*2;const cornerShade=1-edgeU*edgeU*.34;let shade=Math.max(.10,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1)*cornerShade;const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%(levelNumber===4?9:6)===0;const lightSeed=(tileX*17+tileY*29+hit.cell*11),lampPulse=.88+.12*Math.sin(now*.0024+lightSeed);shade*=lampPulse;ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);
 const seamY=top+height*(.18+Math.floor(tex*4)*.2);
 ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
@@ -487,8 +496,19 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
   ctx.fillStyle='rgba(255,210,125,'+(.12+.42*pulse)+')';ctx.fillRect(x,top+height*.35,3,Math.max(1,height*.012));
   if(Math.sin(now*.019+lightSeed*3)>.965){ctx.fillStyle='#ffe0a0';ctx.fillRect(x,top+height*(.34+Math.abs(Math.sin(now*.031+tileX))*.13),2,Math.max(2,height*.045));ctx.fillStyle='#ff9b3d';ctx.fillRect(x+1,top+height*.48,1,Math.max(2,height*.06))}
  }
+ // Replace the exit's wall tile with a slice of the current animation frame.
+ // Each ray samples the artwork across the wall face, preserving a fixed,
+ // flush-mounted orientation as the player moves around the room.
+ if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&hit.side===exitWall[2]&&exitSprite.complete&&exitSprite.naturalWidth&&exitFrameW>0&&exitFrameH>0){
+  const texU=((exitWall[2]===0?hit.y:hit.x)%1+1)%1;
+  const srcX=exitFrame%5*exitFrameW+texU*exitFrameW;
+  const srcY=Math.floor(exitFrame/5)*exitFrameH;
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(exitSprite,srcX,srcY,Math.max(1,exitFrameW*2/W),exitFrameH,x,top,3,height);
+  ctx.restore();
+ }
 }
-let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});if(levelNumber!==5)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:exitDoor});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
 ctx.save();ctx.imageSmoothingEnabled=false;
