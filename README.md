@@ -424,3 +424,9 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Fixed a duplicated sprite-rendering pass in `index.html`. The duplicate referenced a loop variable outside its scope and could throw during rendering.
 - Kept the existing wall and ceiling rendering, lighting, switch appearance/placement, and keycard activation logic unchanged.
 - Validation: all inline JavaScript blocks compile with `new Function`; duplicate-pass source check passed. This is not a live browser playtest.
+
+
+## Switch mounting correction — 12 December 2026
+- Corrected the switch post world position so it is placed toward the adjacent wall face rather than away from it. The visual post remains the compact original mechanical design.
+- Switch interaction coordinates and keycard progression are unchanged.
+- Renderer source and inline JavaScript syntax checks passed. No browser visual test has been performed.
