@@ -411,12 +411,12 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  }
  // Melee is not tied to the player's facing direction; a demon can strike from
  // either side, but still needs a clear path and close range.
- if(e.alerted&&e.alertTimer<=0&&visible&&dist<1.18&&e.attackCooldown<=0&&e.attackWindup<=0){
+ if(e.alerted&&e.alertTimer<=0&&visible&&dist<.82&&e.attackCooldown<=0&&e.attackWindup<=0){
   e.attackWindup=.24;e.attackAnim=.48;e.attackCooldown=1.15;
  }
  if(e.attackWindup>0){
   e.attackWindup-=dt;
-  if(e.attackWindup<=0&&e.alerted&&visible&&dist<1.18){
+  if(e.attackWindup<=0&&e.alerted&&visible&&dist<.82){
    let dmg=e.boss?28:(levelNumber>=3?14:10);
    if(player.armor>0){const absorb=Math.min(player.armor,dmg*.6);player.armor-=absorb;dmg-=absorb}
    player.hp=Math.max(0,player.hp-dmg);sound("hurt");damage=.28;
