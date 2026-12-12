@@ -286,3 +286,10 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Removed an obsolete special movement block at (14, 11), which was unrelated to the marked exit and unnecessarily blocked a walkable tile.
 - Kept the previously added procedural exit-panel fallback for cases where `exit.jpg` fails to load.
 - **Testing:** code and repository update only; browser playtest remains outstanding. Ask user to refresh and inspect the red-map-marker location; verify the exit appears there and the three-card/three-switch unlock sequence works.
+
+
+### 2026-12-12 — Armoured Demon visual playtest feedback
+
+- User reported that the Armoured Demon sprite "looked very well" in-game and that the sprite integration worked perfectly.
+- Treat the Armoured Demon artwork/rendering as visually accepted by the user; no further sprite changes are requested at this stage.
+- This is user-reported visual confirmation, not an independent browser test by the assistant. Other animation states, level progression, combat balance, mobile performance, and deployment checks remain outstanding unless separately verified.
