@@ -188,3 +188,5 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Restyled switches as compact recessed industrial control panels rather than tall freestanding-looking devices.
 - Rebuilt the exit graphic as a framed bulkhead. When unlocked, its door leaf now lifts progressively into the lintel, revealing the dark passage; level transition waits until the opening animation is complete.
 - **Checks performed:** verified the committed source includes all floor and object-rendering changes, door animation progression, and resets for each level. Browser visual/gameplay testing has not yet been performed.
+
+- Follow-up refinement: normalized the checker-plate diagonal coordinates for all map quadrants and extended the lift travel so the door leaf clears the opening completely.
