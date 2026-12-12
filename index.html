@@ -384,38 +384,25 @@ ceiling.addColorStop(1,levelNumber===5?'#25201e':levelNumber===4?'#171718':'#303
 ctx.fillStyle=ceiling;ctx.fillRect(0,0,W,horizon);
 // Perspective-cast floor samples are calculated from player position and view direction.
 // This locks every stone and metal panel to the map, so it cannot slide as the player moves.
-const metalFloor=levelNumber>=2;
+// One restrained stone surface across every level: no bricks, plates, seams or grids.
 const leftAngle=player.a-Math.PI/6,rightAngle=player.a+Math.PI/6;
-for(let sy=horizon+2;sy<H;sy+=5){
+for(let sy=horizon+2;sy<H;sy+=3){
  const rowDist=(H*.41)/(sy-horizon);
  const leftX=player.x+Math.cos(leftAngle)*rowDist,leftY=player.y+Math.sin(leftAngle)*rowDist;
  const rightX=player.x+Math.cos(rightAngle)*rowDist,rightY=player.y+Math.sin(rightAngle)*rowDist;
- for(let sx=0;sx<W;sx+=8){
+ for(let sx=0;sx<W;sx+=4){
   const u=sx/W,wx=leftX+(rightX-leftX)*u,wy=leftY+(rightY-leftY)*u;
-  const tx=Math.floor(wx),ty=Math.floor(wy),fx=wx-tx,fy=wy-ty;
-  let hash=(tx*374761393+ty*668265263)|0;hash=Math.imul(hash^(hash>>>13),1274126177);hash^=hash>>>16;
-  const variation=(hash>>>0)%9,light=Math.max(.22,1-rowDist/19);
-  let base,detail;
-  if(metalFloor){
-   const panelX=Math.floor(wx/1.65),panelY=Math.floor(wy/1.65),px=wx/1.65-panelX,py=wy/1.65-panelY;
-   const seam=px<.025||py<.025||px>.975||py>.975;
-   // Raised diamond checker-plate tread, locked to the world coordinate grid.
-   const du=(((wx+wy)*1.8)%1+1)%1,dv=(((wx-wy)*1.8)%1+1)%1;
-   const ridge=Math.min(du,1-du,dv,1-dv),raised=ridge<.105;
-   base=levelNumber===5?'#51443d':levelNumber===4?'#41484a':'#48545a';
-   detail=seam?'#171d20':raised?(variation<4?'#879094':'#737d81'):(variation<3?'#424b50':'#354046');
-   ctx.fillStyle=shadeColor(seam?'#171d20':detail,light*(seam?.95:raised?.88:.66));ctx.fillRect(sx,sy,8,5);
-   if(raised&&ridge<.035){ctx.fillStyle=shadeColor('#aeb5b4',light*.7);ctx.fillRect(sx+2,sy+1,3,1)}
-   if(!seam&&px<.1&&py<.1){ctx.fillStyle=shadeColor('#a2a8a7',light*.58);ctx.fillRect(sx+1,sy+1,1,1)}
-  }else{
-   const course=Math.floor(wy/.82),stagger=course%2?.78:0;
-   const bx=(wx+stagger)/1.56,by=wy/.82,brickX=bx-Math.floor(bx),brickY=by-Math.floor(by);
-   const rock=(hash>>>0)%7;
-   base=rock<2?'#625e56':rock<4?'#716b60':rock<6?'#81796b':'#514f49';
-   ctx.fillStyle=shadeColor(base,light*(.72+variation*.018));ctx.fillRect(sx,sy,8,5);
-   // Large staggered old masonry blocks, with deep mortar joints and worn faces.
-   if(brickX<.035||brickY<.055){ctx.fillStyle=shadeColor('#252725',light*.86);ctx.fillRect(sx,sy,8,5)}
-   else if(variation<4){ctx.fillStyle=shadeColor(rock%2?'#a49a87':'#343633',light*.48);ctx.fillRect(sx+(hash>>>4)%6,sy+(hash>>>9)%4,2,1)}
+  // Low-contrast, smoothly varying stone grain sampled in world space.
+  const grain=Math.sin(wx*7.1+Math.sin(wy*3.7))*Math.sin(wy*8.3-wx*2.1);
+  const mottling=Math.sin(wx*2.4+wy*1.7)*Math.cos(wy*2.8-wx*1.3);
+  const fleck=Math.sin(wx*19.7+wy*13.1)*Math.sin(wy*17.3-wx*11.9);
+  const tone=0.76+grain*.045+mottling*.035+fleck*.018;
+  const light=Math.max(.24,1-rowDist/22);
+  ctx.fillStyle=shadeColor('#55595b',tone*light);
+  ctx.fillRect(sx,sy,4,3);
+  if(fleck>.94&&rowDist<9){
+   ctx.fillStyle=shadeColor('#85898a',light*.42);
+   ctx.fillRect(sx+1,sy,1,1);
   }
  }
 }
