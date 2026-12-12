@@ -233,3 +233,15 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Tightened the melee attack-animation trigger from 0.82 to 0.62 map units, so demons visibly approach closer before beginning their lashing attack.
 - Kept the existing line-of-sight requirement, attack wind-up, cooldown, damage values, and Warden boss ranged behaviour unchanged.
 - **Testing:** source-level change committed. Browser gameplay and GitHub Pages deployment have not been tested; a playtest is required to confirm the approach distance and attack animation feel correct.
+
+
+### 2026-12-12 — Fast and armoured demon variants
+
+- Added two regular enemy variants using the existing demon sprites, so no new artwork upload is required for this first pass.
+- Fast demons use an acid-green colour treatment, have 65 HP, and move 28% faster than standard demons.
+- Armoured demons use a darker steel-tinted treatment with visible chest/shoulder plates, have 150 HP, and move more slowly.
+- Standard demons now have 100 HP. With the existing 25-damage normal gun, this makes a standard demon take four confirmed hits rather than two. The Warden remains at 600 HP and its boss logic is unchanged.
+- Variants are distributed deterministically through each level's regular demon group; resets reinitialize their correct health and type.
+- **Testing:** source edits committed. No browser playtest or visual verification has been performed yet; check sprite tinting, armour overlay placement, and difficulty balance in-game.
+
+**Next hand-off:** Play Levels One through Five and confirm the three demon types are visually distinct, fast demons feel quicker without becoming unfair, and armoured demons take the intended extra hits. Then add the shotgun as a separate weapon, followed by the environmental atmosphere and final completion-screen pass.
