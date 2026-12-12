@@ -190,3 +190,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Checks performed:** verified the committed source includes all floor and object-rendering changes, door animation progression, and resets for each level. Browser visual/gameplay testing has not yet been performed.
 
 - Follow-up refinement: normalized the checker-plate diagonal coordinates for all map quadrants and extended the lift travel so the door leaf clears the opening completely.
+
+
+### 2026-12-12 — Simplified unified stone floor
+
+- Replaced the masonry-block and industrial checker-plate floor patterns across all levels with one consistent dark charcoal-grey stone surface.
+- Added restrained light-grey mottling, fine natural grain and rare subtle mineral flecks; removed visible block joints, plate seams and repeating geometric patterns.
+- Kept the texture sampled in world coordinates so surface detail remains anchored as the player moves.
+- **Checks performed:** verified the new renderer has no level-specific floor pattern branch and uses only low-contrast grey stone shading.
+- **Not yet tested:** browser appearance, perceived motion while walking/turning, and mobile performance.
