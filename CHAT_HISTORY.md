@@ -150,3 +150,12 @@ User clarified that the previous wall-rendered switches were stretched too wide 
 Source commit: `802f14437641d73cf7005c8402d6dbd5155b5c35`.
 
 Verification: inline JavaScript passed syntax compilation. Source checks confirm compact switch proportions, post width matching switch width, removal of the stretched wall-texture switch treatment, and unchanged activation logic. No live browser visual/playability test has been performed; inspect placement, depth against wall and proportions in all five levels.
+
+
+## 2026-12-12 — Replace switches with uploaded wall-panel images
+
+User uploaded three separate switch images and requested that each be used as a wall panel: yellow artwork for the yellow switch, blue for blue, and red for red. Removed the previous procedural switch and post drawing, plus the switch billboard sprites. Loaded the three JPG assets and added a ray-cast wall-face rendering pass. The matching image is drawn directly onto the nearest adjacent solid wall face, centred within a compact panel area and scaled according to the image's native aspect ratio. Switch/keycard interactions, activation positions and progression logic remain unchanged.
+
+Source commit: `1f46ea927820c3ca6482b1f5ca39dc5257132a99`.
+
+Verification: all inline JavaScript passed syntax compilation; source checks confirm the three image assets are loaded, images render in the wall pass, old post/billboard rendering is removed, and switch activation logic remains. No live browser visual/playability test has been performed. Inspect wall alignment, scale and orientation for all three colours across all five levels.
