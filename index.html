@@ -405,7 +405,7 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  // does not turn into a single rushing pack when the player is first spotted.
  if(visible&&!e.alerted){e.alerted=true;e.alertTimer=.35+(enemyIndex%5)*.28;}
  if(e.alerted){e.alertTimer=Math.max(0,e.alertTimer-dt);}
- if(e.alerted&&e.alertTimer<=0&&dist<12&&dist>1.0){
+ if(e.alerted&&e.alertTimer<=0&&dist<12&&dist>.62){
   const dir=enemyChaseDirection(e),speed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),sp=speed*dt;
   moveEnemyChase(e,dir,sp);
  }
