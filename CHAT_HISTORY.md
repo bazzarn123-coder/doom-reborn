@@ -220,3 +220,10 @@ Changed only the wall-face switch drawing: width is now 13% of the wall tile and
 Source commit: `ffc346a2bb589a0aac4fdde52f0099352cbefeb0`.
 
 Validation: inline JavaScript syntax parsing passed. No browser visual verification has been performed.
+
+
+## 2026-12-12 — DOOM-style wall switch face
+- User confirmed the wall switch is now the correct size, but it still did not read as a switch.
+- Kept the existing narrow dimensions, fixed wall-face placement, selected wall orientation, and interaction/progression logic unchanged.
+- Reworked only the switch face into a more legible industrial DOOM-style control: dark armoured bezel with bevels, larger colour-matched indicator lamp, deep vertical lever channel, prominent metal throw handle with a distinct activated position, and recessed mounting fasteners.
+- JavaScript syntax validation passed. This is not a browser visual test; confirm the lever reads clearly at normal gameplay distance and remains fixed to the wall.
