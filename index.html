@@ -360,7 +360,9 @@ for(const e of enemies){
  e.attackAnim=Math.max(0,e.attackAnim-dt);
  e.attackCooldown=Math.max(0,e.attackCooldown-dt);
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
- const angle=Math.atan2(vy,vx),visible=dist<(e.boss?14:7)&&cast(angle).d>dist-.35;
+ const angle=Math.atan2(vy,vx),visible=dist<(e.boss?14:7)&&cast(angle).d>dist-.08;
+ let viewDelta=angle-player.a;while(viewDelta>Math.PI)viewDelta-=Math.PI*2;while(viewDelta< -Math.PI)viewDelta+=Math.PI*2;
+ const inView=visible&&Math.abs(viewDelta)<Math.PI/6;
  if(e.boss){
   e.rangedCooldown=Math.max(0,(e.rangedCooldown||0)-dt);
   const patrol=[[23,10],[22.5,3.5],[16,3.5],[11.5,8.5],[11.5,11.5],[16,16.5],[22.5,16.5],[24,10]];
@@ -383,7 +385,7 @@ for(const e of enemies){
  }
  // A demon only becomes hostile after it gets a clear view of the player.
  // Once alerted, it remembers the player and can route around corners.
- if(visible)e.alerted=true;
+ if(inView)e.alerted=true;
  if(e.alerted&&dist<12&&dist>1.0){
   const dir=enemyChaseDirection(e),speed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),sp=speed*dt;
   const oldX=e.x,oldY=e.y;moveEnemy(e,dir.x*sp,dir.y*sp);
