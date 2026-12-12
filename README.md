@@ -209,3 +209,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Details are keyed to map tile coordinates so they remain attached to the environment as the player moves; the existing unified grey stone floor is unchanged.
 - **Checks performed:** verified the source contains the new wall fixture branches and corrected the lighting calculation to use tile coordinates only after they are initialized.
 - **Not yet tested:** browser rendering, visual balance, performance on mobile, and whether fixture placement looks natural from all viewing angles.
+
+### 2026-12-12 — Exit sprite and cinematic level transition
+
+- Replaced the generated exit-door leaf with the repository's existing `exit.jpg` artwork, retaining the industrial bulkhead frame and lifting-door animation.
+- The player now activates the unlocked exit at close range; movement, firing and other gameplay updates pause while the door lifts.
+- After the door finishes opening, the screen fades to black, the next level loads, and the new level fades in. The same sequence is used between the first four levels.
+- Kept a procedural door fallback in case the image has not finished loading.
+- **Checks performed:** verified the sprite path, renderer usage, exit activation and transition phases in the source.
+- **Not yet tested:** browser playback, image crop/fit, timing feel, and mobile performance.
