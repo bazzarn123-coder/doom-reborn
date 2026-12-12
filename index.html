@@ -307,13 +307,15 @@ if(Math.abs(dx)+Math.abs(dy)>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(d
 for(const e of enemies){
  if(!e.alive){e.death=Math.max(0,e.death-dt);continue}
  e.hit=Math.max(0,e.hit-dt);
+ // Keep every living demon animated, even while guarding a position or blocked by a wall.
+ // Animation is deliberately independent of pursuit/line-of-sight decisions.
+ e.walk+=dt*(e.boss?8:6.6);
  e.attackAnim=Math.max(0,e.attackAnim-dt);
  e.attackCooldown=Math.max(0,e.attackCooldown-dt);
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
  const angle=Math.atan2(vy,vx),visible=dist<(e.boss?14:7)&&cast(angle).d>dist-.35;
  if(e.boss){
   e.rangedCooldown=Math.max(0,(e.rangedCooldown||0)-dt);
-  e.walk+=dt*8;
   const patrol=[[23,10],[22.5,3.5],[16,3.5],[11.5,8.5],[11.5,11.5],[16,16.5],[22.5,16.5],[24,10]];
   const target=patrol[e.patrolIndex||0];
   if(!visible){
@@ -333,7 +335,6 @@ for(const e of enemies){
   continue;
  }
  if(visible){
-  e.walk+=dt*7;
   if(dist<(e.boss?6.5:4.2)&&dist>.78){
   const sp=(e.boss?1.5:levelNumber===4?.92:levelNumber===3?.88:levelNumber===2?.68:.62)*dt,ux=vx/dist,uy=vy/dist,oldX=e.x,oldY=e.y;
   moveEnemy(e,ux*sp,uy*sp);
@@ -374,8 +375,26 @@ if(levelNumber===5){
 document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=levelNumber===5?'FINAL':switches.filter(q=>q.active).length+'/3';
 if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>!e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%';document.getElementById('help').textContent=guards.some(e=>e.alive)?'OBJECTIVE: KILL ALL FOUR DEMONS TO BREAK THE WARDEN’S SHIELD · USE PILLARS AS COVER':'SHIELD DOWN: THE WARDEN IS VULNERABLE · KEEP MOVING AND USE COVER'}
 }
-function draw(){const now=performance.now();ctx.fillStyle=levelNumber===4?'#090c10':'#101722';ctx.fillRect(0,0,W,H/2);ctx.fillStyle=levelNumber===4?'#11100f':'#292321';ctx.fillRect(0,H/2,W,H/2);
+function draw(){const now=performance.now();
 let horizon=H/2+Math.sin(now*.001)*1.2;
+// Atmospheric ceiling and floor gradients give the ray-cast scene more depth.
+const ceiling=ctx.createLinearGradient(0,0,0,horizon);
+ceiling.addColorStop(0,levelNumber===5?'#080d12':levelNumber===4?'#070a0e':'#111b25');
+ceiling.addColorStop(1,levelNumber===5?'#25201e':levelNumber===4?'#171718':'#30302d');
+ctx.fillStyle=ceiling;ctx.fillRect(0,0,W,horizon);
+const floor=ctx.createLinearGradient(0,horizon,0,H);
+floor.addColorStop(0,levelNumber===5?'#302421':levelNumber===4?'#191817':'#302c28');
+floor.addColorStop(.42,levelNumber===5?'#17191a':levelNumber===4?'#101213':'#1b2022');
+floor.addColorStop(1,'#080b0e');ctx.fillStyle=floor;ctx.fillRect(0,horizon,W,H-horizon);
+// Faint perspective floor joints: restrained enough to preserve the low-res retro look.
+ctx.save();ctx.globalAlpha=levelNumber===5?.19:.12;ctx.strokeStyle=levelNumber===5?'#b77b58':'#aab1ae';ctx.lineWidth=1;
+for(let row=1;row<=9;row++){const t=row/10,y=horizon+(H-horizon)*t*t;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+for(let col=-8;col<=8;col++){ctx.beginPath();ctx.moveTo(W/2+col*2,horizon);ctx.lineTo(W/2+col*W*.12,H);ctx.stroke()}
+ctx.restore();
+// Soft central spill light and a subtle edge falloff.
+const ambience=ctx.createRadialGradient(W*.5,horizon*.72,2,W*.5,horizon*.72,Math.max(W,H)*.72);
+ambience.addColorStop(0,levelNumber===5?'rgba(190,91,48,.12)':'rgba(130,157,164,.08)');
+ambience.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=ambience;ctx.fillRect(0,0,W,H);
 for(let x=0;x<W;x+=2){let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;zbuf[x]=dist;zbuf[x+1]=dist;let base=levelNumber===5?(hit.cell===3?'#75433a':'#555b5a'):hit.cell===2?'#526f82':hit.cell===3?'#76513a':(levelNumber===4?'#555b5e':'#747879');let shade=Math.max(.12,1-dist/12)*(hit.side?.72:1)*(levelNumber===4?.58:1);ctx.fillStyle=shadeColor(base,shade);ctx.fillRect(x,top,3,height);const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y),fixture=(tileX*7+tileY*11+hit.cell*3)%(levelNumber===4?9:6)===0;
 const seamY=top+height*(.18+Math.floor(tex*4)*.2);
 ctx.fillStyle=shadeColor('#171b1c',shade*.82);ctx.fillRect(x,seamY,3,Math.max(1,height*.018));
@@ -427,7 +446,8 @@ if(!s.obj.alive){
    :Math.floor(s.obj.walk*1.5)%5;
   art=bossFrames[bossFrame];
  }
- ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge-(s.obj.boss?sz*1.02:0),drawW,drawH);
+ const idleBob=s.obj.boss?0:Math.sin(s.obj.walk*2)*sz*.018;
+ ctx.drawImage(art,sx-drawW/2,sy+sz*.02-lunge+idleBob-(s.obj.boss?sz*1.02:0),drawW,drawH);
 }
 ctx.restore();
 }
