@@ -430,3 +430,7 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Corrected the switch post world position so it is placed toward the adjacent wall face rather than away from it. The visual post remains the compact original mechanical design.
 - Switch interaction coordinates and keycard progression are unchanged.
 - Renderer source and inline JavaScript syntax checks passed. No browser visual test has been performed.
+
+
+### Latest maintenance
+- Compact post-mounted switch proportions, wall-adjacent placement, arrow-key handling, diagonal movement normalisation, and mobile aim-stick response were adjusted. See `CHAT_HISTORY.md` for details and testing limits.
