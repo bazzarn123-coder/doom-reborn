@@ -420,7 +420,18 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  if(visible&&!e.alerted){e.alerted=true;e.alertTimer=.35+(enemyIndex%5)*.28;}
  if(e.alerted){e.alertTimer=Math.max(0,e.alertTimer-dt);}
  if(e.alerted&&e.alertTimer<=0&&dist<12&&dist>.48){
-  const dir=enemyChaseDirection(e),baseSpeed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),speed=baseSpeed*(e.type==="fast"?1.28:e.type==="armoured"?.72:1),sp=speed*dt;
+  // Reuse the current route between tile changes; rebuilding the full map path
+  // for every demon on every animation frame caused avoidable CPU spikes.
+  const playerCellX=Math.floor(player.x),playerCellY=Math.floor(player.y);
+  const enemyCellX=Math.floor(e.x),enemyCellY=Math.floor(e.y);
+  e.pathRefresh=(e.pathRefresh||0)-dt;
+  if(!e.pathDir||e.pathRefresh<=0||e.pathPlayerX!==playerCellX||e.pathPlayerY!==playerCellY||e.pathEnemyX!==enemyCellX||e.pathEnemyY!==enemyCellY){
+   e.pathDir=enemyChaseDirection(e);
+   e.pathRefresh=.18;
+   e.pathPlayerX=playerCellX;e.pathPlayerY=playerCellY;
+   e.pathEnemyX=enemyCellX;e.pathEnemyY=enemyCellY;
+  }
+  const dir=e.pathDir,baseSpeed=(levelNumber===4?.88:levelNumber===3?.82:levelNumber===2?.76:.70),speed=baseSpeed*(e.type==="fast"?1.28:e.type==="armoured"?.72:1),sp=speed*dt;
   moveEnemyChase(e,dir,sp);
  }
  // Melee is not tied to the player's facing direction; a demon can strike from
