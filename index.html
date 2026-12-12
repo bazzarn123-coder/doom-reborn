@@ -677,6 +677,7 @@ function reset(){
  requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
 }
 function startLevelTest(level){
+ exitTransitionPhase='';exitTransitionTime=0;exitFade.style.opacity='0';
  // Temporary direct-entry test shortcut for Levels 2–5.
  player.hp=100;player.armor=25;player.ammo=40;player.cards={yellow:false,blue:false,red:false};
  kills=0;dead=false;won=false;document.getElementById('kills').textContent='0';
