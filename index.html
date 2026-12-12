@@ -89,7 +89,45 @@ let seen=map.map(r=>r.map(()=>false));let mapVisible=true;
 function revealMap(){const px=Math.floor(player.x),py=Math.floor(player.y);for(let y=Math.max(0,py-3);y<=Math.min(map.length-1,py+3);y++)for(let x=Math.max(0,px-3);x<=Math.min(map[y].length-1,px+3);x++)if(Math.hypot(x+.5-player.x,y+.5-player.y)<3.6)seen[y][x]=true;}
 const player={x:7.5,y:6.5,a:0,hp:100,armor:25,ammo:40,cards:{yellow:false,blue:false,red:false}};
 let doorOpen=false,doorOpenProgress=0,levelNumber=1,exitTransitionPhase='',exitTransitionTime=0,wardenKey=false;
-const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSprite.src='exit.jpg';
+const exitFade=document.getElementById('exitFade'),exitSprite=document.createElement('canvas');
+(function buildExitSprite(){
+ const cw=128,ch=160;exitSprite.width=cw*5;exitSprite.height=ch*4;
+ const g=exitSprite.getContext('2d');
+ for(let i=0;i<20;i++){
+  const ox=(i%5)*cw,oy=Math.floor(i/5)*ch,t=i/19;
+  g.save();g.translate(ox,oy);
+  // Heavy riveted frame and recessed dark opening.
+  const frame=g.createLinearGradient(0,0,cw,0);frame.addColorStop(0,'#252b30');frame.addColorStop(.18,'#a4aaa5');frame.addColorStop(.48,'#3c4549');frame.addColorStop(.82,'#9ca39d');frame.addColorStop(1,'#20272b');
+  g.fillStyle=frame;g.fillRect(3,3,cw-6,ch-6);
+  g.fillStyle='#101619';g.fillRect(12,12,cw-24,ch-24);
+  g.fillStyle='#080d10';g.fillRect(19,26,cw-38,ch-48);
+  // Header plate, readable EXIT lettering and warning lamps.
+  g.fillStyle='#252d31';g.fillRect(25,10,cw-50,20);
+  g.fillStyle='#d7d0b4';g.font='bold 13px Consolas';g.textAlign='center';g.fillText('EXIT',cw/2,25);
+  g.fillStyle='#b62e25';g.fillRect(22,35,cw-44,5);
+  g.fillStyle='#ff4a35';g.fillRect(26,36,10,3);g.fillRect(cw-36,36,10,3);
+  // Sliding steel leaves separate as the exit animation advances.
+  const leafW=47*(1-t*.88),leafY=43,leafH=91;
+  for(const side of [-1,1]){
+   const x=side<0?19: cw-19-leafW;
+   const metal=g.createLinearGradient(x,0,x+leafW,0);metal.addColorStop(0,'#303a3e');metal.addColorStop(.22,'#9aa3a1');metal.addColorStop(.5,'#596468');metal.addColorStop(.8,'#aeb5ae');metal.addColorStop(1,'#30383c');
+   g.fillStyle=metal;g.fillRect(x,leafY,leafW,leafH);
+   g.strokeStyle='#c2c5b9';g.lineWidth=1;g.strokeRect(x+2,leafY+3,Math.max(1,leafW-4),leafH-6);
+   g.fillStyle='#20282b';g.fillRect(x+5,leafY+17,Math.max(2,leafW-10),5);
+   g.fillStyle='#d4ad5e';g.fillRect(x+5,leafY+leafH-17,Math.max(2,leafW-10),4);
+   for(let yy=leafY+9;yy<leafY+leafH-7;yy+=22){g.fillStyle='#171e21';g.beginPath();g.arc(x+leafW/2,yy,2,0,Math.PI*2);g.fill();}
+  }
+  // Lit interior becomes visible as the leaves part.
+  g.fillStyle='rgba(244,112,48,'+(0.12+t*.48)+')';g.fillRect(cw/2-7,50,14,75);
+  g.fillStyle='rgba(255,205,112,'+(0.08+t*.58)+')';g.fillRect(cw/2-2,54,4,66);
+  // Hazard-striped sill and corner bolts.
+  g.fillStyle='#c28a37';g.fillRect(15,138,cw-30,7);
+  g.fillStyle='#171b1d';for(let q=0;q<8;q++)g.fillRect(17+q*13,138,6,7);
+  g.fillStyle='#d4d1bf';for(const bx of [9,cw-13])for(const by of [9,ch-14]){g.beginPath();g.arc(bx,by,2.3,0,Math.PI*2);g.fill();}
+  g.fillStyle=t>.82?'#52e58a':'#e34b35';g.beginPath();g.arc(cw-22,22,4,0,Math.PI*2);g.fill();
+  g.restore();
+ }
+})();
 const enemyState=()=>({hp:100,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,alertTimer:0,boss:false,variantReady:false,type:"normal"});
 let bossFrames=[],armouredFrames=[],bossMaxHp=900;
 function cleanBossCell(sheet,sx,sy,sw,sh){
@@ -601,8 +639,8 @@ else if(s.type==='exit'){
 const w=sz*1.08,h=sz,top=sy;
 const animProgress=exitTransitionPhase==='door'?doorOpenProgress:(exitTransitionPhase==='fadeout'?1:0);
 const frame=Math.min(19,Math.floor(animProgress*20));
-const frameW=exitSprite.naturalWidth/5,frameH=exitSprite.naturalHeight/4;
-if(exitSprite.complete&&exitSprite.naturalWidth&&frameW>0&&frameH>0){
+const frameW=exitSprite.width/5,frameH=exitSprite.height/4;
+if(frameW>0&&frameH>0){
  const col=frame%5,row=Math.floor(frame/5);
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.drawImage(exitSprite,col*frameW,row*frameH,frameW,frameH,sx-w*.5,top,w,h);
