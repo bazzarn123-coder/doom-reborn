@@ -272,6 +272,8 @@ function buildLevelFiveMap(){
  for(const [px,py] of [[13,5],[19,5],[13,13],[19,13]]){
   for(let oy=0;oy<2;oy++)for(let ox=0;ox<2;ox++)m[py+oy][px+ox]=1;
  }
+ // Anchor the final exit panel to a solid tile on the east arena boundary.
+ m[18][25]=1;
  return m;
 }
 function loadLevelFive(){
@@ -448,7 +450,7 @@ ambience.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=ambience;ctx.fillRect(0,0
 // turns to face the camera like a billboard.
 const ex=Math.floor(exitDoor.x),ey=Math.floor(exitDoor.y);
 const exitWallCandidates=[[ex+1,ey,0],[ex-1,ey,0],[ex,ey+1,1],[ex,ey-1,1]];
-const exitWall=levelNumber===5?null:exitWallCandidates.find(([wx,wy])=>wall(wx+.5,wy+.5));
+const exitWall=exitWallCandidates.find(([wx,wy])=>wall(wx+.5,wy+.5));
 const exitAnimProgress=exitTransitionPhase==='door'?doorOpenProgress:(exitTransitionPhase==='fadeout'?1:0);
 const exitFrame=Math.min(19,Math.floor(exitAnimProgress*20));
 const exitFrameW=exitSprite.naturalWidth/5,exitFrameH=exitSprite.naturalHeight/4;
@@ -518,7 +520,7 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
   ctx.restore();
  }
 }
-let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});if(levelNumber===5)sprites.push({x:exitDoor.x,y:exitDoor.y,type:'exit',obj:{}});sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});/* Exit is drawn directly onto its backing wall above, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(!s.obj?.boss&&zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
 ctx.save();ctx.imageSmoothingEnabled=false;
