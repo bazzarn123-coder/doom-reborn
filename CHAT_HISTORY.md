@@ -177,3 +177,9 @@ Verification: all inline JavaScript passed syntax compilation; source checks con
 - Removed the new two-frame JPG wall-texture rendering path from gameplay. Existing switch coordinates, yellow → red → blue keycard release order, interaction distances, activation states and exit progression were left unchanged. The uploaded JPG assets remain in the repository but are no longer used by the switch renderer.
 - Source commit: `03fd79c757f1e1a9d4431d99bf070e1e2a0d6210`.
 - Verification: inline JavaScript syntax compilation passed; source checks confirm the prior compact switch renderer and wall-adjacent placement are restored, and the JPG switch renderer is removed. No live browser visual/playability test has been performed. User should refresh the game and confirm the three distinct switch colours and wall placement.
+
+
+## Renderer recovery — 12 December 2026
+- Fixed a duplicated sprite-rendering pass in `index.html`. The duplicate referenced a loop variable outside its scope and could throw during rendering.
+- Kept the existing wall and ceiling rendering, lighting, switch appearance/placement, and keycard activation logic unchanged.
+- Validation: all inline JavaScript blocks compile with `new Function`; duplicate-pass source check passed. This is not a live browser playtest.
