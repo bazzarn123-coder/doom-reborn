@@ -574,21 +574,25 @@ ctx.fillStyle='#ffffff0c';ctx.fillRect(x,top,3,2);ctx.fillStyle='#00000035';ctx.
   if(Math.sin(now*.019+lightSeed*3)>.965){ctx.fillStyle='#ffe0a0';ctx.fillRect(x,top+height*(.34+Math.abs(Math.sin(now*.031+tileX))*.13),2,Math.max(2,height*.045));ctx.fillStyle='#ff9b3d';ctx.fillRect(x+1,top+height*.48,1,Math.max(2,height*.06))}
  }
 
-// Draw each coloured switch image directly onto its backing wall face.
-// The image keeps its own aspect ratio and occupies a compact, centred wall-panel area.
+// Draw the matching two-frame switch sprite on its wall face.
+// Top half is the idle frame; bottom half is the activated frame.
 for(const panel of switchWalls){
  if(Math.floor(hit.x)!==panel.wx||Math.floor(hit.y)!==panel.wy||hit.side!==panel.side)continue;
  const img=panel.art;
  if(!img.complete||!img.naturalWidth||!img.naturalHeight)continue;
- const panelH=.70,panelAspect=img.naturalWidth/img.naturalHeight;
- const panelW=Math.min(.72,Math.max(.24,panelH*panelAspect));
- const left=(1-panelW)/2,texU=((panel.side===0?hit.y:hit.x)%1+1)%1;
+ const frameH=img.naturalHeight/2;
+ const frameAspect=img.naturalWidth/frameH;
+ const panelH=.70,panelW=Math.min(.72,panelH*frameAspect);
+ const left=(1-panelW)/2;
+ const texU=((panel.side===0?hit.y:hit.x)%1+1)%1;
  if(texU<left||texU>left+panelW)continue;
  const srcX=(texU-left)/panelW*img.naturalWidth;
  const srcW=Math.max(1,img.naturalWidth*(2*dist*(2*Math.tan(Math.PI/6))/W)/panelW);
+ const srcY=panel.q.active?frameH:0;
  const screenH=height*panelH,screenTop=top+(height-screenH)/2;
+ const sx=Math.max(0,Math.min(img.naturalWidth-1,srcX));
  ctx.save();ctx.imageSmoothingEnabled=true;
- ctx.drawImage(img,Math.max(0,Math.min(img.naturalWidth-1,srcX)),0,Math.min(srcW,img.naturalWidth-Math.max(0,Math.min(img.naturalWidth-1,srcX))),img.naturalHeight,x,screenTop,3,screenH);
+ ctx.drawImage(img,sx,srcY,Math.min(srcW,img.naturalWidth-sx),frameH,x,screenTop,3,screenH);
  ctx.restore();
 }
 // Replace the backing wall panel with the matching frame from the repository's
