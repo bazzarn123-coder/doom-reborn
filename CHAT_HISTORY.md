@@ -1,0 +1,40 @@
+# Chat History — DOOM: REBORN
+
+Repository: https://github.com/bazzarn123-coder/doom-reborn
+Default branch: main
+
+## Continuity instruction
+
+At the start of every new chat about this project, read this file and README.md before doing anything else. Keep this file updated throughout the conversation with the user's instructions, requests, decisions, clarifications, work performed, test results, and next actions. Do not make the user repeat information already recorded. Preserve earlier entries; append new dated entries rather than silently replacing history.
+
+This is a persistent conversation record and hand-off, not a claim that the platform automatically exports every message. Record the substance of each project-related exchange and all actionable details.
+
+## 2026-12-12 — Chat continuity arrangement
+
+- User identified this repository as the project repository: `bazzarn123-coder/doom-reborn`.
+- User explicitly requested that the README contain the exact sentence: "Check on the chat history".
+- User requested that everything discussed from this point onward be kept in a repository file named `CHAT_HISTORY.md`, so a new chat can resume without repeatedly asking them to explain prior work.
+- Assistant inspected the existing README. It already contained a substantial project description, asset rules, development history, current playtest plan, and hand-off notes. Existing content must be preserved.
+- The README's project log is the authoritative detailed record of development changes and technical status. This chat history complements it by recording conversation instructions, decisions, and future exchanges.
+- User's preference: consult the repository README and chat history at the beginning of a new project chat, then continue from the recorded state.
+- No gameplay code or assets were changed as part of this continuity request.
+
+## Current project hand-off
+
+Read README.md for the full current project state and extensive dated development log. Key points from its latest entries:
+- Browser-based DOOM: REBORN FPS in `index.html`, with five levels.
+- Regular demon spritesheet: `demon-spritesheet.png`.
+- Dedicated Armoured Demon spritesheet: `armored demon.png`; use this exact asset for Armoured Demons.
+- Warden boss artwork: `boss-sprite.png`.
+- Exit artwork: `exit.jpg`.
+- Shotgun and rifle are implemented; desktop weapon swap is Q and mobile uses SWAP.
+- The latest development entry records Armoured Demon spritesheet integration. Full browser playtesting, visual verification, level transitions, boss fight, desktop/mobile controls, and completion report remain to be tested.
+- Preserve working controls, combat, and progression. Make incremental changes and record exactly what was changed and tested.
+
+## Conversation log
+
+### 2026-12-12 — Establishing repository-backed chat history
+
+User explained that repeated new chats cause loss of context and require them to catch the assistant up. User proposed using the project's repository as the persistent record, specifically adding "Check on the chat history" to README and keeping future discussion in chat history. The selected repository is `bazzarn123-coder/doom-reborn`.
+
+Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat hand-off. Going forward, append concise but complete records of each meaningful project-related exchange and all implementation activity. Do not claim work or tests were completed unless they actually were.
