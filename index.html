@@ -706,6 +706,7 @@ function startLevelTest(level){
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';
  if(level===2)loadLevelTwo();else if(level===3)loadLevelThree();else if(level===4)loadLevelFour();else if(level===5)loadLevelFive();else return;
  player.cards={yellow:true,blue:true,red:true};
+ document.getElementById('health').textContent='100';document.getElementById('armor').textContent='100';document.getElementById('ammo').textContent='200';
  for(const sw of switches)sw.active=true;
  if(level!==5)doorOpen=true;
  document.getElementById('key').textContent='Y:YES R:YES B:YES';
