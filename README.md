@@ -353,3 +353,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Existing rifle and shotgun damage values/range rules are preserved. The new pistol and knife use separate damage and range rules.
 - Source commit: `b2b0467385301beb515cb297646ea66775b6566c`.
 - Verification: fetched the committed source and compiled its inline JavaScript with a syntax check (pass). No live browser playtest has been performed; verify weapon switching, melee range, ammo resupply and HUD placement on desktop and mobile.
+
+
+### 2026-12-12 — Handgun-only backup and floor pickup artwork
+
+- Removed the knife. The weapon cycle is now rifle, shotgun and unlimited-ammunition handgun only. Q / mobile SWAP cycles these three; desktop keys 1–3 select them directly.
+- Replaced the ammo pickup's upright cartridge-like display with a green military-style ammunition crate resting low on the floor, with a lid, front band and latch details.
+- Replaced the health pickup's upright cross icon with a low-profile medical pack resting on the floor, using an off-white case, red top strip and red-and-white medical cross.
+- Kept the existing pickup positions, proximity collection, ammunition amounts, health restoration and armour pickup behaviour unchanged.
+- Source commits: main pickup/weapon revision `4a7dbf1775a9d53f2b2f4e18c975953aa64c3418`; renderer closure correction `d491ead50b0fd1d249f0738971ce9cebc915af3b`.
+- Verification: committed inline JavaScript compiles successfully with a syntax check; confirmed knife selection/fire/render paths are absent and ammo/medipack floor artwork branches are present. No live browser visual test has been performed; pickup scale and floor placement still need in-game confirmation.
