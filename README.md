@@ -342,3 +342,14 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Rifle damage and range logic were not changed. Ammo count, shells, and fire cooldown were not changed.
 - Source commit: `bf0cbaa21ca171b5a0e6648f19f1475557ccbbf5`.
 - Source change verified in `index.html`. In-game balance still needs playtesting at point-blank, medium, and maximum range.
+
+
+### 2026-12-12 — Weapon fallback, level resupply and top HUD
+
+- Added a four-weapon cycle: rifle, shotgun, unlimited-ammunition handgun, and close-range knife. Desktop keys 1–4 select a weapon directly; Q cycles through all four. The existing mobile SWAP control cycles through the same list.
+- The handgun deals 20 damage per shot with no ammunition cost and a 14-map-unit range. The knife is an always-available melee attack (45 damage, 1.4-map-unit reach); it consumes no ammunition.
+- Rifle ammunition and shotgun shells remain in the player state across level transitions. Added an automatic resupply when moving from Levels 1–4 into the next level: +30 rifle rounds and +6 shells, capped at 120 rounds and 32 shells. Ammo pickups now provide +30 rounds and +6 shells, with the same caps.
+- Moved the HUD to the top of the screen and emphasized the active weapon in an “IN HAND” panel. Moved the help text and Warden health bar lower to avoid the top HUD; adjusted mobile and landscape layouts.
+- Existing rifle and shotgun damage values/range rules are preserved. The new pistol and knife use separate damage and range rules.
+- Source commit: `b2b0467385301beb515cb297646ea66775b6566c`.
+- Verification: fetched the committed source and compiled its inline JavaScript with a syntax check (pass). No live browser playtest has been performed; verify weapon switching, melee range, ammo resupply and HUD placement on desktop and mobile.
