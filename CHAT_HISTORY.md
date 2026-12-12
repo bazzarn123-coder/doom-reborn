@@ -132,3 +132,12 @@ User clarified that all five levels need an actual roof/enclosed ceiling and swi
 Source commit: `6a60947a3f70a5f51016cfe012403b8fb04ff471`.
 
 Verification: extracted inline JavaScript passed `new Function(...)` syntax compilation before commit. No live browser visual test has been performed. Remaining check: inspect roof perspective and each switch's wall attachment/visibility in all five levels, including tight maze corridors and corners.
+
+
+## 2026-12-12 — Fix wall-mounted switches and make HUD background more transparent
+
+User reported that switches still appeared to float rather than sit on walls, and requested a more transparent HUD background while retaining the words. Inspected the renderer and identified the cause: switches were still rendered as camera-facing sprites, even after their positions were shifted toward a wall. Removed that sprite path. Each switch is now mapped to an adjacent solid wall tile and rendered in the ray-cast wall pass, aligned to the wall texture coordinate and fixed to the wall face. The interaction coordinates, activation checks, keycard requirements and progression logic remain unchanged. Reduced the main HUD gradient opacity and the active-weapon panel background opacity; text and values remain present.
+
+Source commit: `eb10ad5ecebb299ea5fbf727566d681121af7277`.
+
+Verification: extracted inline JavaScript passed `new Function(...)` syntax compilation. Confirmed that the previous switch billboard insertion and billboard rendering branch are absent, wall-mounted switch drawing is present, HUD opacity values are updated, and switch activation logic remains present. No live browser visual/playability test has been performed. Check switch placement and visibility in every level, especially corridors/corners, and HUD text readability in-game.
