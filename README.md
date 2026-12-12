@@ -470,3 +470,10 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - User clarified the intended visual: a small retro/old-style TV screen above a switch, forming one compact ATM-like wall unit, with the switch visibly connected below the display.
 - Replaced the vice-like isolated lever presentation with a compact terminal face: monochrome green CRT with scanline/status details, colour-matched status strip, and a separate mechanical toggle in the lower section. Kept the unit fixed to its selected wall face and retained switch colour, interaction and progression data.
 - The casing height was increased modestly to fit both screen and switch while keeping the existing narrow width. Inline JavaScript syntax validation passed. No browser visual test has been performed.
+
+
+## 2026-12-12 — Amber-to-green CRT switch state
+- User reviewed a gameplay video and requested a predominantly yellow/amber CRT display before switch activation, changing to green after activation.
+- Changed the screen phosphor, scanline glow, and glass tint to amber/yellow while inactive and green while active. Retained the switch's own assigned yellow/red/blue status strip, fixed wall placement, and activation logic.
+- Video review: the terminal scales up strongly as the player approaches; this is consistent with close-range perspective in the current wall-ray renderer, but should be checked in gameplay to ensure it does not dominate the view unexpectedly. No perspective scaling change was made in this update.
+- JavaScript syntax validation passed. No new browser visual test has been performed.
