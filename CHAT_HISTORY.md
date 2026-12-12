@@ -279,3 +279,11 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - Found that every alerted demon rebuilt a breadth-first route through the level map on every update frame. This repeated map allocation and traversal for every pursuing enemy.
 - Added a short per-enemy route cache. A route is recalculated when its refresh interval expires or when the player or enemy enters a different map tile. Existing chase movement, speeds, collision, enemy stats, maps, combat and progression are unchanged.
 - Validation: the inline JavaScript parsed successfully with `new Function`. This is a source-level performance optimisation only. No browser, frame-rate, desktop, mobile or full-level playtest has been performed; confirm that demons still route correctly around corners and do not hesitate excessively.
+
+
+## 2026-12-12 — Solid black ceiling trial
+- User approved a trial of a single-colour black ceiling to remove ceiling texture and reduce rendering work.
+- Inspected current README, CHAT_HISTORY and index.html before editing.
+- Replaced only the perspective-sampled roof loop in draw() with one solid near-black (#050505) fill over the ceiling region. Removed repeated ceiling world-coordinate sampling, panel/seam calculations and per-sample shade calls.
+- Floor, walls, ambient overlay, sprites, lighting elsewhere, movement, enemies, combat, maps, switches, exits and progression were not changed.
+- Inline JavaScript syntax validation passed. Not browser-playtested; user will assess smoothness and appearance on the live game.
