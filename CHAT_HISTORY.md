@@ -49,3 +49,11 @@ Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat han
 - The procedural wall-mounted exit fallback remains in place if the exit image fails to load.
 - Browser testing has not been performed. User must refresh the game and verify that the exit is now visible at the red map marker and that unlocking/transition works.
 
+
+
+## 2026-12-12 — Armoured Demon sprite confirmed by user
+
+- After trying the game, the user reported: "Well, the sprite looked very well on it. So that worked perfectly".
+- The Armoured Demon sprite integration is therefore confirmed visually successful in the user's play session.
+- No further changes to the Armoured Demon sprite are needed unless the user later reports a specific issue.
+- This confirmation applies to the sprite's appearance/integration; it does not independently verify every animation state, combat balance, other levels, mobile performance, or deployment.
