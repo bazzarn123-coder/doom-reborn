@@ -459,11 +459,22 @@ if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>
 }
 function draw(){const now=performance.now();
 const horizon=H/2;
-// Keep the horizon fixed: the floor is a world surface, not a screen-space pattern.
-const ceiling=ctx.createLinearGradient(0,0,0,horizon);
-ceiling.addColorStop(0,levelNumber===5?'#080d12':levelNumber===4?'#070a0e':'#111b25');
-ceiling.addColorStop(1,levelNumber===5?'#25201e':levelNumber===4?'#171718':'#30302d');
-ctx.fillStyle=ceiling;ctx.fillRect(0,0,W,horizon);
+// Enclosed industrial roof: perspective-sampled ceiling panels stay fixed in world space.
+const roofBase=levelNumber===5?'#34302d':levelNumber===4?'#343b3d':'#41494b';
+ctx.fillStyle=roofBase;ctx.fillRect(0,0,W,horizon);
+for(let sy=0;sy<horizon;sy+=3){
+ const rowDist=(H*.41)/(horizon-sy+1),leftAngle=player.a-Math.PI/6,rightAngle=player.a+Math.PI/6;
+ const leftX=player.x+Math.cos(leftAngle)*rowDist,leftY=player.y+Math.sin(leftAngle)*rowDist;
+ const rightX=player.x+Math.cos(rightAngle)*rowDist,rightY=player.y+Math.sin(rightAngle)*rowDist;
+ for(let sx=0;sx<W;sx+=4){
+  const u=sx/W,wx=leftX+(rightX-leftX)*u,wy=leftY+(rightY-leftY)*u;
+  const panelX=Math.floor(wx/2),panelY=Math.floor(wy/2),seam=Math.min(wx%2,2-wx%2,wy%2,2-wy%2);
+  const grain=Math.sin(wx*5.7+wy*3.1)*.035,light=Math.max(.22,1-rowDist/24);
+  const tone=.78+grain-(seam<.045?.22:0);
+  ctx.fillStyle=shadeColor(roofBase,tone*light);ctx.fillRect(sx,sy,4,3);
+  if(((panelX+panelY*3)%5===0)&&seam<.07&&rowDist<12){ctx.fillStyle=shadeColor('#a0a6a2',light*.45);ctx.fillRect(sx,sy,4,1)}
+ }
+}
 // Perspective-cast floor samples are calculated from player position and view direction.
 // This locks every stone and metal panel to the map, so it cannot slide as the player moves.
 // One restrained stone surface across every level: no bricks, plates, seams or grids.
@@ -566,7 +577,7 @@ if(exitWall&&Math.floor(hit.x)===exitWall[0]&&Math.floor(hit.y)===exitWall[1]&&h
  ctx.restore();
 }
 }
-let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++)sprites.push({x:switches[i].x,y:switches[i].y,type:'switch',obj:switches[i],index:i});/* Exit is rendered directly onto its backing wall, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
+let sprites=[];for(const p of projectiles)sprites.push({x:p.x,y:p.y,type:'projectile',obj:p});for(const e of enemies)if(e.alive||e.death>0)sprites.push({x:e.x,y:e.y,type:'enemy',obj:e});for(const p of pickups)if(!p.taken&&!p.locked)sprites.push({x:p.x,y:p.y,type:p.type,obj:p});for(let i=0;i<switches.length;i++){const q=switches[i],mount=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>wall(q.x+dx,q.y+dy)).sort((u,v)=>Math.hypot(q.x+u[0]*.5-player.x,q.y+u[1]*.5-player.y)-Math.hypot(q.x+v[0]*.5-player.x,q.y+v[1]*.5-player.y))[0]||[1,0];sprites.push({x:q.x-mount[0]*.43,y:q.y-mount[1]*.43,type:'switch',obj:q,index:i})}/* Exit is rendered directly onto its backing wall, not as a billboard. */sprites.sort((a,b)=>Math.hypot(b.x-player.x,b.y-player.y)-Math.hypot(a.x-player.x,a.y-player.y));
 for(const s of sprites){let dx=s.x-player.x,dy=s.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;while(ang>Math.PI)ang-=Math.PI*2;while(ang< -Math.PI)ang+=Math.PI*2;if(Math.abs(ang)>Math.PI/3||dist<.2)continue;let sx=(.5+ang/(Math.PI/3))*W,sz=Math.min(H,H/(dist)*.62),sy=horizon-sz*.5;if(!s.obj?.boss&&zbuf[Math.max(0,Math.min(W-1,Math.floor(sx)))]<dist-.25)continue;
 if(s.type==='enemy'){
 ctx.save();ctx.imageSmoothingEnabled=false;
