@@ -277,3 +277,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Not yet tested:** live browser appearance, sprite-edge cleanup, animation timing, mobile performance, and GitHub Pages asset loading. These require an in-game playtest; source integration alone does not prove visual quality.
 
 **Next hand-off:** Play Levels One through Five. Confirm that only Armoured Demons use `armored demon.png`, that their idle/walk/attack/death poses crop cleanly, and that they still take six rifle hits at 25 damage each. Then check all level transitions, the Warden fight, desktop/mobile controls, and the final completion report. Record any visual or gameplay corrections here.
+
+### 2026-12-12 — Correct Level One exit position to match map marker
+
+- User clarified that the red square on the Level One map is the intended exit location.
+- Parsed the actual Level One map data: the red exit tile is at grid coordinate (12, 3), not (14, 3). The adjacent walkable approach tile is (11, 3).
+- Corrected the Level One exit interaction point from (14.25, 11.5) to (11.5, 3.5), so the wall-mounted exit panel is drawn onto the red marker tile and can be reached from the corridor.
+- Removed an obsolete special movement block at (14, 11), which was unrelated to the marked exit and unnecessarily blocked a walkable tile.
+- Kept the previously added procedural exit-panel fallback for cases where `exit.jpg` fails to load.
+- **Testing:** code and repository update only; browser playtest remains outstanding. Ask user to refresh and inspect the red-map-marker location; verify the exit appears there and the three-card/three-switch unlock sequence works.
