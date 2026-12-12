@@ -233,3 +233,9 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - User supplied a gameplay screenshot showing the previous switch still read as a small electrical panel with horizontal bars and a square button, not a DOOM switch.
 - Replaced the central button-like detail with a clear diagonal throw lever: visible pivot, metal shaft, chunky grip, deep travel slot, and opposite lever angle after activation. Retained the existing compact casing dimensions, colour indicator, fixed wall-face mounting, switch coordinates, interaction and progression.
 - Inline JavaScript syntax validation passed. No live browser visual test has been performed; compare the actual in-game silhouette with the supplied screenshot after deployment.
+
+
+## 2026-12-12 — Wall switch redesigned as a compact CRT control terminal
+- User clarified the intended visual: a small retro/old-style TV screen above a switch, forming one compact ATM-like wall unit, with the switch visibly connected below the display.
+- Replaced the vice-like isolated lever presentation with a compact terminal face: monochrome green CRT with scanline/status details, colour-matched status strip, and a separate mechanical toggle in the lower section. Kept the unit fixed to its selected wall face and retained switch colour, interaction and progression data.
+- The casing height was increased modestly to fit both screen and switch while keeping the existing narrow width. Inline JavaScript syntax validation passed. No browser visual test has been performed.
