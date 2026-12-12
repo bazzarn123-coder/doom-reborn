@@ -280,7 +280,7 @@ function loadLevelFive(){
  ];
  switches=[];exitDoor={x:24.5,y:18.5};revealMap();
  document.getElementById('key').textContent='BOSS';document.getElementById('switches').textContent='FINAL';
- document.getElementById('help').textContent='LEVEL 5 · THE BLOOD FORGE · USE THE FOUR PILLARS FOR COVER';
+ document.getElementById('help').textContent='THE BLOOD FORGE: FOUR DEMONS POWER THE WARDEN’S SHIELD. KILL ALL FOUR TO MAKE HIM VULNERABLE. USE THE PILLARS TO BLOCK HIS CANNON FIRE.';
  document.getElementById('bossBar').style.display='block';document.getElementById('bossFill').style.width='100%';
  document.getElementById('overlay').style.display='none';
 }
@@ -372,7 +372,7 @@ if(levelNumber===5){
  }
 }else projectiles=[];
 document.getElementById('health').textContent=Math.ceil(player.hp);document.getElementById('armor').textContent=Math.ceil(player.armor);document.getElementById('ammo').textContent=player.ammo;document.getElementById('key').textContent='Y:'+(player.cards.yellow?'YES':'NO')+' R:'+(player.cards.red?'YES':'NO')+' B:'+(player.cards.blue?'YES':'NO');document.getElementById('switches').textContent=levelNumber===5?'FINAL':switches.filter(q=>q.active).length+'/3';
-if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>!e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%';document.getElementById('help').textContent=guards.some(e=>e.alive)?'WARDEN SHIELDED · ELIMINATE ALL FOUR DEMONS':'WARDEN SHIELD DOWN · ATTACK THE WARDEN'}
+if(levelNumber===5){const boss=enemies.find(e=>e.boss),guards=enemies.filter(e=>!e.boss);if(boss)document.getElementById('bossFill').style.width=(Math.max(0,boss.hp/bossMaxHp)*100)+'%';document.getElementById('help').textContent=guards.some(e=>e.alive)?'OBJECTIVE: KILL ALL FOUR DEMONS TO BREAK THE WARDEN’S SHIELD · USE PILLARS AS COVER':'SHIELD DOWN: THE WARDEN IS VULNERABLE · KEEP MOVING AND USE COVER'}
 }
 function draw(){const now=performance.now();ctx.fillStyle=levelNumber===4?'#090c10':'#101722';ctx.fillRect(0,0,W,H/2);ctx.fillStyle=levelNumber===4?'#11100f':'#292321';ctx.fillRect(0,H/2,W,H/2);
 let horizon=H/2+Math.sin(now*.001)*1.2;
