@@ -75,3 +75,16 @@ Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat han
 - Level One's intended coordinate remains `{x:14.25,y:11.5}`. No coordinate change was made in this repair. Other level coordinates and unlock/transition logic were not intentionally changed.
 - Source commit: `18cfeeae3fe601b76b06861151f962e112507ecd`. README was updated to document the missing asset discovery and replacement.
 - **Not yet verified:** no browser automation or live visual playtest was available. The user needs to hard-refresh the supplied GitHub Pages URL and check that the sprite is visible at the bottom-right minimap marker and that it remains interactable after the three-card/three-switch unlock sequence.
+
+
+## 2026-12-12 — User asked whether the other four exits were out of position
+
+- User expressed concern that the Level One repair might have displaced the other four exits.
+- Audited the four remaining exit coordinates against each level's actual map dimensions and wall layout in `index.html`:
+  - Level 2 Lower Foundry: `{x:22.5,y:16.5}` is walkable and sits beside the east boundary wall in the 24 × 18 map.
+  - Level 3 Iron Maze: `{x:25.5,y:19.5}` is walkable and sits beside the east boundary wall in the 27 × 21 maze.
+  - Level 4 Blackout Ward: `{x:25.5,y:19.5}` is walkable and sits beside the east boundary wall in the 27 × 21 maze.
+  - Level 5 Blood Forge: `{x:24.5,y:18.5}` is walkable immediately west of the intentionally sealed east-boundary tile (25,18) in the 26 × 20 arena.
+- No Level 2–5 exit coordinates or map layouts were changed in the Level One sprite repair. The sprite rendering path is shared; Level Five retains its existing `doorOpen` visibility gate.
+- This is a source/map consistency audit, not a browser playtest. Actual in-game sprite visibility, approach, activation and transitions on Levels 2–5 remain unverified.
+- README updated with the same audit. No source-code changes were made for this audit.
