@@ -458,3 +458,9 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Kept the existing narrow dimensions, fixed wall-face placement, selected wall orientation, and interaction/progression logic unchanged.
 - Reworked only the switch face into a more legible industrial DOOM-style control: dark armoured bezel with bevels, larger colour-matched indicator lamp, deep vertical lever channel, prominent metal throw handle with a distinct activated position, and recessed mounting fasteners.
 - JavaScript syntax validation passed. This is not a browser visual test; confirm the lever reads clearly at normal gameplay distance and remains fixed to the wall.
+
+
+## 2026-12-12 — Make wall switch visibly mechanical
+- User supplied a gameplay screenshot showing the previous switch still read as a small electrical panel with horizontal bars and a square button, not a DOOM switch.
+- Replaced the central button-like detail with a clear diagonal throw lever: visible pivot, metal shaft, chunky grip, deep travel slot, and opposite lever angle after activation. Retained the existing compact casing dimensions, colour indicator, fixed wall-face mounting, switch coordinates, interaction and progression.
+- Inline JavaScript syntax validation passed. No live browser visual test has been performed; compare the actual in-game silhouette with the supplied screenshot after deployment.
