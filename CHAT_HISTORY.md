@@ -198,3 +198,14 @@ Verification: all inline JavaScript passed syntax compilation; source checks con
 - Normalised combined movement input to prevent diagonal movement from being faster than straight movement.
 - Reduced mobile aim-stick sensitivity and added a wider dead zone with a smoother response curve.
 - Validation: inline JavaScript syntax compilation passed. This is a source-level correction only; no live browser rendering or device playtest has been performed.
+
+
+## 2026-12-12 — Fixed wall-mounted switch requirement and implementation
+
+User clarified that the switch is not a design/appearance issue. It must occupy one fixed position on a wall and must not turn, follow the player, or float like a clipboard. A square box mounted directly to the wall is acceptable.
+
+Source inspection found the bug: the mounting wall was selected according to the player's current position on every render, and the switch was then drawn as a camera-facing sprite. Changed this so the mounting side is chosen once from static map geometry, and the switch box is drawn as part of the raycast wall face. Switches are no longer added to the billboard sprite list. The wall-face overlay is tied to the wall tile and face orientation, so it remains fixed in world space.
+
+Source commits: `af9035834ae88997ce836273b411580120bf7ff7` (wall-face rendering and removal from billboard list), followed by `c2aaab2b2c675f354348b9b5ca0939e331becc42` (initialize fixed wall mounts before the raycast pass).
+
+Validation: inline JavaScript syntax parsing passed. No browser playtest or visual verification has been performed. Next check: refresh the live game and view each switch from multiple angles to confirm it stays attached to the same wall and remains interactable.
