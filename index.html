@@ -252,11 +252,11 @@ function buildLevelFiveMap(){
  // Seal the approach and carve a dog-leg corridor with two hard sight-line breaks.
  for(let y=0;y<h;y++)for(let x=0;x<=9;x++)m[y][x]=1;
  const carve=(x1,y1,x2,y2)=>{for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)m[y][x]=0;};
- carve(0,8,4,11);
- carve(3,4,6,9);
- carve(4,4,8,7);
- carve(6,6,9,11);
- carve(7,8,9,11);
+ carve(0,9,3,10);
+ carve(2,4,3,10);
+ carve(2,4,7,5);
+ carve(6,4,7,10);
+ carve(6,9,9,10);
  // Four substantial, two-tile-square steel pillars provide real line-of-sight cover.
  for(const [px,py] of [[13,5],[19,5],[13,13],[19,13]]){
   for(let oy=0;oy<2;oy++)for(let ox=0;ox<2;ox++)m[py+oy][px+ox]=1;
