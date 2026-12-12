@@ -252,3 +252,10 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - User clarified the terminal should be mounted on a shallow shoebox-like box fitted to the wall, with the switch physically on the box; current terminal still stretched too much as the player approached.
 - Changed the wall-mounted unit's projected dimensions to a wider, shorter fixed wall-plane footprint (0.22 wall-tile width by 0.18 wall-height) instead of the previous narrow/tall 0.13 by 0.255 footprint. Kept the CRT-over-switch layout and fixed wall-face attachment. This preserves perspective scaling while correcting the unit's proportions; it is not a camera-facing sprite.
 - Syntax validation passed. No browser visual test performed.
+
+
+## 2026-12-12 — Restore freestanding switches; preserve wall exits
+- User explicitly requested switches return to freestanding placement because repeated wall-mount attempts caused regressions.
+- Removed the switch wall-face ray-rendering pass and its wall-mount selection. Re-added each switch at its original world coordinates to the existing sprite collection, which uses the existing freestanding post-mounted switch renderer. This restores the post-based placement without camera-following wall fixtures.
+- Inspected all level exit coordinates: Level 1 (14.25,11.5), Level 2 (22.5,16.5), Level 3 (25.5,19.5), Level 4 (25.5,19.5), Level 5 (24.5,18.5). Kept these unchanged. The same wall-mounted exit-art ray-rendering mechanism is shared across levels; Level 2 is not a separate implementation. The original exit artwork remains on the wall at the existing exit coordinate's adjacent backing wall tile.
+- No level maps, enemy data, pickups, progression, or exit coordinates changed. Inline JavaScript syntax validation passed. No browser playtest performed.
