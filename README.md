@@ -17,22 +17,24 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 ## Art assets
 
 - `demon-spritesheet.png` — uploaded demon artwork. **This file is already in the repository. Always use the copy at the repository root; do not ask the user to upload or send it again.** Fetch/read it directly from the repository whenever you need to inspect, edit, or integrate the demon sprites.
+- `armored demon.png` — the user's dedicated Armoured Demon spritesheet. **Use this exact asset for every Armoured Demon; do not substitute the regular demon, recolour it, or add procedural armour plates when this asset loads.** Verified dimensions are 1152 × 864 with a 5-column × 4-row layout: idle, walk, attack, and death rows. It has a narrow label gutter, visible cell rules, and a textured neutral background; crop the five art columns and remove connected background/borders before drawing.
 - **Verified spritesheet layout (2026-12-11):** PNG dimensions are 1152 × 864. The artwork is arranged as 5 columns × 4 rows (nominal cell size 230.4 × 216 pixels). The rows show idle poses, walking poses, attack poses, and death poses, respectively. The sheet includes visible cell borders and a textured background; do not draw the full rectangular cells directly into the game without first handling the background/borders.
 
-## Level One completion plan
+## Current playtest and polish plan
 
-1. Finish and test the Level One layout, combat, pickups, keycards, switches, and exit sequence.
-2. Test the integration of `demon-spritesheet.png` as the demon animation source.
-3. Add a proper Level One completion transition: walking through the unlocked exit should load Level Two (or a Level Complete interstitial that leads into Level Two), not end the game with the current generic cleared screen.
-4. After the layout is stable, improve wall materials. Recommended direction: aged stone or brick for the main walls, retaining ironwork for doors, gates, trim, and machinery.
-5. Test desktop and mobile controls and the GitHub Pages deployment.
+1. Play through all five levels and verify each exit animation, fade, and level transition, including the final Warden victory and completion report.
+2. Verify the regular demon, fast demon, and Armoured Demon visuals and combat balance. The Armoured Demon must use `armored demon.png`; its intended health remains 150 HP.
+3. Inspect sprite transparency/cropping, enemy walk/attack/death poses, wall fixtures, unified grey stone floor, exit artwork, and Blood Forge cover from normal play distances.
+4. Test desktop mouse/keyboard controls and mobile landscape twin-stick controls, weapon swapping, firing, and performance.
+5. Confirm the GitHub Pages deployment serves all repository-root image assets correctly.
 
 ## Important implementation notes
 
 - Main game code: `index.html`.
 - Map data is currently the `raw` grid near the start of the script.
 - The current exit logic calls `end('FACILITY CLEARED', ...)`; this is a Level One end screen, not a multi-level loader yet.
-- The demon frames are loaded from `demon-spritesheet.png` into `demonFrames`, with procedural frames from `makeDemonFrame()` retained as an image-load fallback.
+- Regular demon frames are loaded from `demon-spritesheet.png` into `demonFrames`, with procedural frames from `makeDemonFrame()` retained as an image-load fallback.
+- Armoured Demon frames are loaded separately from `armored demon.png` into `armouredFrames`; do not apply the old tint/plate overlay when these frames are available.
 - **Asset availability rule:** Before asking the user for any project asset, check the repository first. In particular, `demon-spritesheet.png` is already present at the repository root and must not be requested from the user again.
 - Avoid replacing working controls, combat, or progression while adding level transitions and art. Keep changes incremental and test after each change.
 
@@ -237,7 +239,7 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 
 ### 2026-12-12 — Fast and armoured demon variants
 
-- Added two regular enemy variants using the existing demon sprites, so no new artwork upload is required for this first pass.
+- Initially added two regular enemy variants using the existing demon sprites as a temporary first pass; the Armoured Demon artwork was subsequently uploaded and is now the required source.
 - Fast demons use an acid-green colour treatment, have 65 HP, and move 28% faster than standard demons.
 - Armoured demons use a darker steel-tinted treatment with visible chest/shoulder plates, have 150 HP, and move more slowly.
 - Standard demons now have 100 HP. With the existing 25-damage normal gun, this makes a standard demon take four confirmed hits rather than two. The Warden remains at 600 HP and its boss logic is unchanged.
@@ -258,3 +260,16 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - **Not yet tested:** actual browser firing/weapon switching, close-range shotgun damage and falloff, mobile control placement, atmosphere appearance/performance, and the final completion flow. No browser playthrough has been performed.
 
 **Next hand-off:** Playtest the shotgun against standard, fast and armoured demons at close and longer range; verify Q and mobile SWAP; then complete the Blood Forge and review the final report.
+
+
+### 2026-12-12 — Dedicated Armoured Demon spritesheet integration
+
+- Confirmed the repository-root asset `armored demon.png` is present and inspected it directly. Verified it is a 1152 × 864, five-column by four-row spritesheet with idle, walk, attack, and death poses.
+- Integrated the uploaded artwork as a separate Armoured Demon animation source. The loader crops the five art columns, excludes the label gutter and cell borders, and uses edge-connected neutral-background removal before rendering.
+- Armoured enemies now use the uploaded sheet for idle/walking/attack frames and the prone death frame. The previous generic demon tint and procedural armour-plate overlay are retained only as a fallback if the uploaded image fails to load.
+- Kept the Armoured Demon at 150 HP and preserved the existing deterministic variant distribution, movement, damage, and combat behaviour. Regular and fast demons continue using `demon-spritesheet.png`.
+- Updated the development hand-off and asset rules so future sessions know that `armored demon.png` is the authoritative Armoured Demon artwork and must not be requested again.
+- **Checks performed:** confirmed the asset exists in the default branch, visually inspected its 5 × 4 layout, and committed the loader/rendering integration to `index.html`.
+- **Not yet tested:** live browser appearance, sprite-edge cleanup, animation timing, mobile performance, and GitHub Pages asset loading. These require an in-game playtest; source integration alone does not prove visual quality.
+
+**Next hand-off:** Play Levels One through Five. Confirm that only Armoured Demons use `armored demon.png`, that their idle/walk/attack/death poses crop cleanly, and that they still take six rifle hits at 25 damage each. Then check all level transitions, the Warden fight, desktop/mobile controls, and the final completion report. Record any visual or gameplay corrections here.
