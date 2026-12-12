@@ -38,3 +38,14 @@ Read README.md for the full current project state and extensive dated developmen
 User explained that repeated new chats cause loss of context and require them to catch the assistant up. User proposed using the project's repository as the persistent record, specifically adding "Check on the chat history" to README and keeping future discussion in chat history. The selected repository is `bazzarn123-coder/doom-reborn`.
 
 Assistant committed to using README.md and CHAT_HISTORY.md as the cross-chat hand-off. Going forward, append concise but complete records of each meaningful project-related exchange and all implementation activity. Do not claim work or tests were completed unless they actually were.
+
+
+## 2026-12-12 — Corrected Level One exit location
+
+- User clarified that the red square on the Level One map is the intended exit location and that no exit was visible there.
+- Checked the actual raw map array: the red tile is grid coordinate (12, 3). The walkable tile immediately in front of it is (11, 3).
+- Found the cause: the Level One exit interaction coordinate was incorrectly set to (14.25, 11.5), far from the red map tile. This caused the exit renderer and interaction logic to target the wrong wall.
+- Corrected the exit interaction position to (11.5, 3.5), adjacent to the red tile, and removed an obsolete movement block at (14, 11).
+- The procedural wall-mounted exit fallback remains in place if the exit image fails to load.
+- Browser testing has not been performed. User must refresh the game and verify that the exit is now visible at the red map marker and that unlocking/transition works.
+
