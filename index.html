@@ -92,7 +92,7 @@ let doorOpen=false,doorOpenProgress=0,levelNumber=1,exitTransitionPhase='',exitT
 const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSprite.src='exit.jpg';
 ;
 const enemyState=()=>({hp:100,alive:true,hit:0,death:0,walk:0,attackAnim:0,attackWindup:0,attackCooldown:0,alerted:false,alertTimer:0,boss:false,variantReady:false,type:"normal"});
-let bossFrames=[],armouredFrames=[],bossMaxHp=900;
+let bossFrames=[],armouredFrames=[],bossMaxHp=600;
 function cleanBossCell(sheet,sx,sy,sw,sh){
  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
  c.width=Math.floor(sw);c.height=Math.floor(sh);g.drawImage(sheet,sx,sy,sw,sh,0,0,c.width,c.height);
@@ -333,7 +333,6 @@ function enemyChaseDirection(e){
  const tx=step.x+.5-e.x,ty=step.y+.5-e.y,len=Math.hypot(tx,ty)||1;return {x:tx/len,y:ty/len};
 }
 function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-player.y)>1.8}
-function findEnemySpawn(x,y){if(safeEnemySpawn(x,y))return{x,y};for(let radius=1;radius<=3;radius++)for(let a=0;a<16;a++){const ang=a*Math.PI/8,tx=Math.floor(x)+.5+Math.cos(ang)*radius,ty=Math.floor(y)+.5+Math.sin(ang)*radius;if(safeEnemySpawn(tx,ty))return{x:tx,y:ty}}return{x,y}}
 function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;if(!wall(nx,player.y))player.x=nx;if(!wall(player.x,ny))player.y=ny}
 function cast(a){let sin=Math.sin(a),cos=Math.cos(a),d=0;while(d<20){d+=.025;let x=player.x+cos*d,y=player.y+sin*d;if(wall(x,y)){let side=(Math.abs((x-Math.floor(x))-.5)>Math.abs((y-Math.floor(y))-.5))?0:1;return {d,side,x,y,cell:map[Math.floor(y)]?.[Math.floor(x)]||1}}}return{d:20,side:0,cell:1}}
 function shoot(){
