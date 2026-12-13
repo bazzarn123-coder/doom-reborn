@@ -1516,3 +1516,39 @@ requestAnimationFrame(frame);
   transform:none!important;
 }
 </style>
+
+<style id="hud-reserve-final-row-spacing">
+/* Final authoritative reserve readout rule: four equal rows with a real gap.
+   Keep the artwork-label inset, but prevent later legacy rules from collapsing rows. */
+#hud .reserveCell{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:repeat(4,minmax(0,1fr))!important;
+  row-gap:3px!important;
+  align-content:stretch!important;
+  align-items:center!important;
+  padding:30px 6px 12px!important;
+  overflow:hidden!important;
+}
+#hud .reserveCell::before,
+#hud .reserveCell::after{display:none!important;content:none!important}
+#hud .reserveCell div{
+  grid-row:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  min-height:0!important;
+  margin:0!important;
+  overflow:visible!important;
+}
+#hud .reserveCell div span{display:none!important}
+#hud .reserveCell div b{
+  display:block!important;
+  font-size:clamp(12px,1.35vw,16px)!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  transform:none!important;
+  position:static!important;
+  margin:0!important;
+}
+</style>
