@@ -606,3 +606,9 @@ User said the five-pixel top offset made the four reserve values disappear and s
 
 - Changed the leading spacer back from 6px to 4px and added a second 4px invisible grid row above it, creating an additional invisible line above the existing one.
 - Preserved the 4px gaps between all four reserve values and the existing number offset. No browser visual test or GitHub Pages deployment verification was performed.
+
+
+## 2026-12-13 — Preserve reserve value gaps with explicit tracks
+
+- Retained both invisible 4px leading lines and explicitly assigned the four reserve values to separate grid rows, with a 4px track between each value. Removed the general grid row gap to prevent it affecting the leading spacer rows.
+- No browser visual test or GitHub Pages deployment verification was performed.
