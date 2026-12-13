@@ -533,3 +533,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Canvas 2D has no configurable WebGL `REPEAT` or mipmap settings; this path uses `drawImage` rather than a GPU texture sampler.
 - Source commit: `d0672fb97a466d2f44f98abd834ccdd5a5b3dc7e`. Inline JavaScript syntax validation passed. Live visual verification remains outstanding; full-width raycasting performs approximately twice as many wall casts as the previous two-pixel stride, so performance should also be observed.
 - Conversation continuity: see `CHAT_HISTORY.md`.
+
+
+## 2026-12-13 — Exact grid traversal for wall rays
+
+- User described vertical wall joins appearing/disappearing during slow movement and identified approximate wall-hit / texture-coordinate sampling as a likely cause. User is separately investigating close-wall movement distortion; that behaviour is explicitly out of scope for this change.
+- Re-inspected the current source and found that `cast(a)` did not traverse grid boundaries. It advanced the ray in fixed 0.025-unit increments, then inferred the wall side from the sampled point's position within the tile. This produced approximate hit coordinates and could select the wrong face near a corner.
+- Replaced only `cast(a)` with grid-based DDA traversal. The ray now advances to the next exact X or Y grid boundary, identifies the entered wall cell and face, and calculates the hit point from the ray parameter. The existing wall renderer continues to derive its horizontal texture coordinate from that hit point. No player movement/collision, texture assignments, shading, sprites, or gameplay logic was changed.
+- Game-code commit: `7e5296d4440c938775b0fdb61096e4e03b7ec561` (`Use exact grid traversal for wall ray hits`). Only `index.html` changed.
+- Validation: inline JavaScript compiled successfully with `new Function`. No browser gameplay or live GitHub Pages deployment test has been performed. The user will inspect the deployed result when notified after deployment verification.
+- Next: verify deployment before asking the user to test. If seams persist, inspect UV orientation/continuity and the source texture's actual edge pixels. Keep the user's separate close-wall distortion investigation isolated.
