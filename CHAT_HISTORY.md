@@ -706,3 +706,13 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Kept the printed BULL/SHEL/ROKT/CELL artwork labels, existing values, other HUD panels, and gameplay logic unchanged.
 - Source commit: 45a344606ed5c4057be1e94e3d67cce871a1bbfc.
 - No browser/device visual test or deployment verification has been performed.
+
+
+## 2026-12-13 — Restore reserve-ammo values and enlarge them
+
+- User reported the underscore filler rows disrupted the reserve panel layout and asked to restore all four values, even if they touch, with larger text.
+- Removed the three underscore filler elements and both spacer/separator CSS blocks. Restored the simple four-row reserve markup so the existing four-row calibration controls the layout again.
+- Enlarged the four live reserve values (40, 8, 0, 0) to a responsive 25–40px red display. The printed BULL/SHEL/ROKT/CELL artwork labels remain the only labels; no duplicate HTML labels are shown.
+- No gameplay logic or other HUD panels were changed.
+- Source commit: 3273af0a7288c82f5b4e90c66c4ff7eebafe0404.
+- No browser/device visual test or deployment verification has been performed.
