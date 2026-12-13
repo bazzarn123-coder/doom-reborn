@@ -1059,12 +1059,12 @@ requestAnimationFrame(frame);
 
 
 <style id="hud-column-alignment">
-/* Match each readout to the six sections in the status-bar artwork. */
+/* Match the five visible artwork panels: ammo, health, arms/portrait, armor, reserve. */
 #hud{
   width:min(600px,62vw)!important;
   height:82px!important;
   min-height:82px!important;
-  grid-template-columns:.72fr 1fr .48fr 58px 1.1fr 1.1fr!important;
+  grid-template-columns:15.2fr 29.5fr 11fr 18fr 26.3fr!important;
   grid-template-rows:1fr!important;
   gap:4px!important;
   align-items:center!important;
@@ -1072,24 +1072,37 @@ requestAnimationFrame(frame);
 #hud .ammoCell{grid-column:1!important}
 #hud .healthCell{grid-column:2!important}
 #hud .armsCell{grid-column:3!important;left:0!important}
-#hud .faceFrame{grid-column:4!important}
-#hud .armorCell{grid-column:5!important}
+#hud .faceFrame{display:none!important}
+#hud .armorCell{grid-column:4!important}
 #hud .reserveCell{
-  grid-column:6!important;
+  grid-column:5!important;
   min-width:0!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:3px 5px!important;
-  font-size:clamp(8px,.85vw,11px)!important;
+  gap:3px 6px!important;
+  font-size:clamp(12px,1.15vw,17px)!important;
 }
-#hud .reserveCell div{min-width:0!important;gap:3px!important}
+#hud .doomCell{gap:3px!important}
+#hud .doomCell>span{
+  font-size:clamp(15px,1.55vw,23px)!important;
+  letter-spacing:1px!important;
+}
+#hud .doomCell>b{
+  font-size:clamp(36px,4vw,54px)!important;
+  line-height:1!important;
+  letter-spacing:-2px!important;
+}
+#hud .weaponSlots{gap:4px!important}
+#hud .weaponSlots b{font-size:clamp(25px,2.5vw,35px)!important}
+#hud #weaponName{font-size:clamp(10px,1.1vw,14px)!important}
+#hud .reserveCell div{min-width:0!important;gap:4px!important}
 #hud .reserveCell div span{font-size:inherit!important;letter-spacing:0!important}
-#hud .reserveCell div b{font-size:clamp(10px,1vw,13px)!important}
+#hud .reserveCell div b{font-size:clamp(15px,1.5vw,21px)!important}
 @media(pointer:coarse),(max-width:1000px){
   #hud{
     width:min(600px,62vw)!important;
     height:82px!important;
     min-height:82px!important;
-    grid-template-columns:.72fr 1fr .48fr 58px 1.1fr 1.1fr!important;
+    grid-template-columns:15.2fr 29.5fr 11fr 18fr 26.3fr!important;
   }
 }
 </style>
