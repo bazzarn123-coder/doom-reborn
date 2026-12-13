@@ -748,3 +748,10 @@ Reserve-ammo row spacing was restored to the earlier four-row layout, retaining 
 
 - Added a 4px grid row gap to the reserve-ammo stack so the four values have even spacing. Retained the 4px invisible leading spacer, existing value offset, and all other HUD styling.
 - No browser visual test or live deployment verification was performed; awaiting the user's visual check.
+
+
+### 2026-12-13 — Correct reserve grid row tracks
+
+- Corrected the reserve panel grid to explicitly define the 4px invisible leading spacer plus all four value rows. The prior four-row definition left the final value in an implicit row, causing inconsistent visible separation.
+- Kept the 4px row gap and existing number offset. No other HUD elements or gameplay code were changed.
+- No browser visual test or live deployment verification was performed; awaiting the user's visual check.
