@@ -61,11 +61,11 @@ html,body{height:100%;height:100dvh}
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight, zbuf=[],running=false,dead=false,won=false,last=0,flash=0,damage=0;let stickX=0,stickY=0,lookX=0,lookY=0,lookActive=false;
-let audioCtx=null,soundEnabled=true,weaponKick=0,walkPhase=0,hitMarker=0;
+let audioCtx=null,soundEnabled=true,weaponKick=0,walkPhase=0,hitMarker=0,groanCooldown=0;
 let activeWeapon='rifle',shells=8,shotsFired=0,shotgunFired=0,runStartedAt=0;const weaponOrder=['rifle','shotgun','pistol'];
 function audioReady(){if(!soundEnabled)return false;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();return true}catch(e){return false}}
 function sfx(freq=180,duration=.09,type='square',volume=.045,slide=0){if(!audioReady())return;const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.015)}
-function sound(name){if(!soundEnabled)return;if(name==='shotgun'){sfx(82,.22,'sawtooth',.12,-55);sfx(48,.18,'square',.07,-22)}else if(name==='pistol'){sfx(185,.075,'square',.065,-120)}else if(name==='shot'){sfx(125,.12,'sawtooth',.075,-85);sfx(62,.09,'square',.035,-25)}else if(name==='hit'){sfx(420,.055,'square',.025,-180)}else if(name==='kill'){sfx(190,.22,'sawtooth',.05,-145);sfx(78,.25,'triangle',.035,-35)}else if(name==='hurt'){sfx(105,.2,'sawtooth',.065,-55)}else if(name==='pickup'){sfx(520,.09,'triangle',.04,180);setTimeout(()=>sfx(760,.12,'triangle',.035,130),75)}else if(name==='switch'){sfx(240,.1,'square',.035,130);setTimeout(()=>sfx(480,.12,'triangle',.035,180),90)}else if(name==='unlock'){sfx(330,.16,'triangle',.04,190);setTimeout(()=>sfx(495,.18,'triangle',.04,220),130);setTimeout(()=>sfx(660,.24,'triangle',.04,260),270)}}
+function sound(name){if(!soundEnabled)return;if(name==='shotgun'){sfx(82,.22,'sawtooth',.12,-55);sfx(48,.18,'square',.07,-22)}else if(name==='pistol'){sfx(185,.075,'square',.065,-120)}else if(name==='shot'){sfx(125,.12,'sawtooth',.075,-85);sfx(62,.09,'square',.035,-25)}else if(name==='hit'){sfx(420,.055,'square',.025,-180)}else if(name==='kill'){sfx(190,.22,'sawtooth',.05,-145);sfx(78,.25,'triangle',.035,-35)}else if(name==='hurt'){sfx(105,.2,'sawtooth',.065,-55)}else if(name==='pickup'){sfx(520,.09,'triangle',.04,180);setTimeout(()=>sfx(760,.12,'triangle',.035,130),75)}else if(name==='switch'){sfx(240,.1,'square',.035,130);setTimeout(()=>sfx(480,.12,'triangle',.035,180),90)}else if(name==='unlock'){sfx(330,.16,'triangle',.04,190);setTimeout(()=>sfx(495,.18,'triangle',.04,220),130);setTimeout(()=>sfx(660,.24,'triangle',.04,260),270)}else if(name==='groan'){sfx(92,.62,'sawtooth',.025,-48);sfx(58,.58,'triangle',.018,-20)}}
 
 function resize(){W=canvas.width=Math.max(320,innerWidth);H=canvas.height=Math.max(240,innerHeight);zbuf=new Array(W)}
 addEventListener('resize',resize);resize();
@@ -423,7 +423,7 @@ if(exitTransitionPhase){
  }
  return;
 }
-weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);
+weaponKick=Math.max(0,weaponKick-dt*5.5);hitMarker=Math.max(0,hitMarker-dt);shotCooldown=Math.max(0,shotCooldown-dt);flash=Math.max(0,flash-dt);damage=Math.max(0,damage-dt);groanCooldown=Math.max(0,groanCooldown-dt);
 let speed=((keys.Shift||keys.run)?3.8:2.5)*dt,dx=0,dy=0;
 if(keys.w||keys.arrowup){dx+=Math.cos(player.a)*speed;dy+=Math.sin(player.a)*speed}
 if(keys.s||keys.arrowdown){dx-=Math.cos(player.a)*speed;dy-=Math.sin(player.a)*speed}
@@ -435,6 +435,7 @@ dy+=(Math.sin(player.a)*forward+Math.sin(player.a+Math.PI/2)*strafe)*speed;
 if(lookActive){const raw=Math.abs(lookX),dead=.10,amount=raw<=dead?0:Math.pow((raw-dead)/(1-dead),1.15);player.a+=Math.sign(lookX)*amount*dt*2.8;}
 if(keys.arrowleft)player.a-=dt*2.2;if(keys.arrowright)player.a+=dt*2.2;
 const moveLen=Math.hypot(dx,dy);if(moveLen>speed&&moveLen>0){dx=dx/moveLen*speed;dy=dy/moveLen*speed;}if(moveLen>.0001)walkPhase+=dt*11;move(dx,dy);revealMap();if(keys[' ']||mouseDown)shoot();
+let demonAudible=false;
 for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  const e=enemies[enemyIndex];
  if(!e.variantReady&&!e.boss){const rank=enemies.filter(q=>!q.boss).indexOf(e);e.type=rank%5===1?"fast":rank%5===3?"armoured":"normal";e.hp=e.type==="fast"?65:e.type==="armoured"?150:100;e.variantReady=true;}
@@ -448,6 +449,7 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
  const vx=player.x-e.x,vy=player.y-e.y,dist=Math.hypot(vx,vy);
  const angle=Math.atan2(-vy,-vx),visible=dist<(e.boss?14:7)&&cast(angle).d>dist-.08;
  let viewDelta=angle-player.a;while(viewDelta>Math.PI)viewDelta-=Math.PI*2;while(viewDelta< -Math.PI)viewDelta+=Math.PI*2;
+ if((visible&&Math.abs(viewDelta)<Math.PI/3)||dist<5.2)demonAudible=true;
  const inView=visible&&Math.abs(viewDelta)<Math.PI/6;
  if(e.boss){
   e.rangedCooldown=Math.max(0,(e.rangedCooldown||0)-dt);
@@ -505,6 +507,7 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
   }
  }
 }
+if(demonAudible&&groanCooldown<=0){sound('groan');groanCooldown=3.1;}
 for(const p of pickups){if(p.taken||p.locked||Math.hypot(player.x-p.x,player.y-p.y)>.82)continue;p.taken=true;sound('pickup');if(p.type==='ammo'){player.ammo=Math.min(120,player.ammo+30);shells=Math.min(32,shells+6);document.getElementById('ammo').textContent=player.ammo;document.getElementById('shells').textContent=shells;}if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key'&&levelNumber!==5){player.cards[p.color]=true;document.getElementById('help').textContent=p.color.toUpperCase()+' KEYCARD COLLECTED · FIND THE '+p.color.toUpperCase()+' SWITCH';}if(p.type==='wardenkey'){wardenKey=true;doorOpen=true;sound('unlock');document.getElementById('help').textContent='WARDEN KEY COLLECTED · THE FINAL EXIT IS UNLOCKED';}}
 if(levelNumber===5){
  for(let i=projectiles.length-1;i>=0;i--){
@@ -792,7 +795,7 @@ function reset(startLevel=1){
  enemies=levelOneEnemies.map(e=>({...e,...enemyState()}));pickups=levelOnePickups.map(p=>({...p,taken:false,locked:p.color==='blue'||p.color==='red'}));
  switches=levelOneSwitches.map(q=>({...q,active:false}));exitDoor={...levelOneExit};revealMap();
  document.getElementById('key').textContent='Y:NO R:NO B:NO';document.getElementById('switches').textContent='0/3';
- kills=0;shotsFired=0;shotgunFired=0;shells=8;activeWeapon='rifle';document.getElementById('weaponName').textContent='RIFLE';document.getElementById('shells').textContent='8';dead=false;won=false;runStartedAt=performance.now();document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';
+ kills=0;shotsFired=0;shotgunFired=0;shells=8;groanCooldown=0;activeWeapon='rifle';document.getElementById('weaponName').textContent='RIFLE';document.getElementById('shells').textContent='8';dead=false;won=false;runStartedAt=performance.now();document.getElementById('kills').textContent='0';document.getElementById('overlay').style.display='none';
  document.getElementById('help').textContent='LEVEL 1 · COLLECT ACCESS CARDS AND ACTIVATE THE COLOURED PANELS';setWeapon('rifle');document.getElementById('bossBar').style.display='none';
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';document.getElementById('shells').textContent='8';
  announceLevel('LEVEL 1 · THE FACILITY');requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
