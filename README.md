@@ -685,3 +685,10 @@ Moved the HEALTH value, ARMS selector numbers, and RESERVE ammo values down by a
 
 
 HUD note: The temporary 14px downward readout offset was removed, restoring the previous positioning.
+
+
+## 2026-12-13 — One-pixel reserve-ammo alignment trial
+
+- User confirmed the reserve-ammo values were visible again after removing the previous 14px adjustment, and requested a much smaller downward movement.
+- Applied a 1px downward offset to only the four live reserve-ammo numbers (BULL, SHEL, ROKT and CELL). The HEALTH value, ARMS selector, labels, artwork, panel geometry and gameplay logic are unchanged.
+- No browser visual test or live deployment verification has been performed; awaiting the user's visual check.
