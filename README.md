@@ -646,3 +646,12 @@ The bottom status bar uses a narrower centred layout on mobile landscape so the 
 - Preserved all five visible readout columns, their contents, stone styling, red numerals, and control positions.
 - Source commit: `b4f0a4158d92ecf6443ffd544cb808f9bdda122b`.
 - **Not yet verified:** source CSS was updated, but no live browser/device screenshot or gameplay test has been performed. Check the HUD against `Screenshot_gaps.jpg` on landscape mobile and desktop; confirm it does not overlap either joystick.
+
+
+## 2026-12-13 — Lower reserve-ammunition numbers slightly
+
+- User supplied `Screenshot_close.jpg` and confirmed the HUD was very close to the intended layout, with the four right-hand reserve values needing a small downward adjustment.
+- Moved only the reserve-panel numeric values down by 3px using a relative offset. The BULL/SHEL/ROKT/CELL labels, panel position, other HUD values, and controls are unchanged.
+- Game source commit: `ebf463446475b5b3f5a92c7839829ee03f82d189` (`Lower HUD reserve numbers slightly`).
+- Health investigation: inspected all `player.hp` assignments and the Level 1-to-2 transition. `loadLevelTwo()` does not assign or reset health; `player.hp` is carried forward. The only explicit health reset found is the new-game `reset()` setting it to 100. Combat damage and health pickups are the other health changes. No health adjustment was made without confirming when the reported drop occurs.
+- No browser/device test or live deployment verification has been performed.
