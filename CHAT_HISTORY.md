@@ -480,3 +480,11 @@ User identified the current HUD spacing in the repository screenshot and asked f
 - Game source commit: `5ac69108cf321d79968c4fd1175ecf8cc9fbd90f`.
 - README commit: `cb27fcd2cc3c9122f37ea8a046e8b677c6a55f20`.
 - No browser/device visual test or live deployment verification has been performed.
+
+
+## 2026-12-13 — Revert faulty HUD readout adjustment
+
+- User reported that the last HUD adjustment did not move the health value and clipped the reserve-ammunition numbers.
+- Inspected the current `index.html` and compared it with the immediately preceding version. The added `hud-readout-vertical-adjustment` CSS block was the only difference; its relative offsets were applied inside the HUD's `overflow:hidden` container, and the health selector did not match the live markup.
+- Removed the entire faulty CSS block by restoring `index.html` exactly to commit `ebf463446475b5b3f5a92c7839829ee03f82d189`. This restores the previous HUD layout, including the earlier 3px reserve-number adjustment, without changing gameplay or other styling.
+- No browser/device visual test or deployment verification has been performed.
