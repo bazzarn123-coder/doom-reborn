@@ -385,7 +385,7 @@ function shoot(){
  else if(pistol){shotCooldown=.24;flash=.08;weaponKick=.65;sound('pistol')}
  else{player.ammo--;shotsFired++;shotCooldown=.28;flash=.09;weaponKick=1;sound('shot')}
  let best=null,bestD=99;
- for(const e of enemies){if(!e.alive||(e.boss&&enemies.some(q=>!q.boss&&q.alive)))continue;const dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let a=ang;while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;const spread=shotgun?.30:.16;if(Math.abs(a)<spread&&dist<bestD){const ray=cast(player.a+a);if(ray.d>dist-.35){best=e;bestD=dist}}}
+ for(const e of enemies){if(!e.alive||(e.boss&&enemies.some(q=>!q.boss&&q.alive)))continue;const dx=e.x-player.x,dy=e.y-player.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-player.a;let a=ang;while(a>Math.PI)a-=Math.PI*2;while(a< -Math.PI)a+=Math.PI*2;const spread=shotgun?.30:.10;if(Math.abs(a)<spread&&dist<bestD){const ray=cast(player.a+a);if(ray.d>dist-.35){best=e;bestD=dist}}}
  if(best){const range=shotgun?5.5:14;if(bestD<=range){hitMarker=.13;const damage=shotgun?Math.round(150*Math.max(0,1-bestD/5.5)):pistol?20:25;best.hp-=damage;best.hit=.24;if(best.hp<=0){sound('kill');best.alive=false;best.death=.85;best.attackAnim=0;best.attackWindup=0;kills++;if(best.boss){document.getElementById('bossFill').style.width='0%';doorOpen=false;pickups.push({x:best.x,y:best.y,type:'wardenkey',taken:false,locked:false});sound('unlock');document.getElementById('help').textContent='THE WARDEN IS DOWN · HE DROPPED THE EXIT KEY · COLLECT IT';}}else sound('hit');if(best.hp<=0)document.getElementById('kills').textContent=kills;}}
  document.getElementById('ammo').textContent=player.ammo;document.getElementById('shells').textContent=shells;
 }
