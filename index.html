@@ -351,7 +351,12 @@ function enemyChaseDirection(e){
  const tx=step.x+.5-e.x,ty=step.y+.5-e.y,len=Math.hypot(tx,ty)||1;return {x:tx/len,y:ty/len};
 }
 function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-player.y)>1.8}
-function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;if(!wall(nx,player.y))player.x=nx;if(!wall(player.x,ny))player.y=ny}
+function playerBlocked(x,y){
+ const radius=.2,diag=radius*.70710678118;
+ const offsets=[[radius,0],[-radius,0],[0,radius],[0,-radius],[diag,diag],[diag,-diag],[-diag,diag],[-diag,-diag]];
+ return wall(x,y)||offsets.some(([ox,oy])=>wall(x+ox,y+oy));
+}
+function move(dx,dy){const nx=player.x+dx,ny=player.y+dy;if(!playerBlocked(nx,player.y))player.x=nx;if(!playerBlocked(player.x,ny))player.y=ny}
 function cast(a){
  const rayDirX=Math.cos(a),rayDirY=Math.sin(a);
  let mapX=Math.floor(player.x),mapY=Math.floor(player.y);
