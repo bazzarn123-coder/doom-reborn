@@ -352,7 +352,7 @@ function enemyChaseDirection(e){
 }
 function safeEnemySpawn(x,y){return !enemyWall(x,y)&&Math.hypot(x-player.x,y-player.y)>1.8}
 function playerBlocked(x,y){
- const radius=.2,diag=radius*.70710678118;
+ const radius=.3,diag=radius*.70710678118;
  const offsets=[[radius,0],[-radius,0],[0,radius],[0,-radius],[diag,diag],[diag,-diag],[-diag,diag],[-diag,-diag]];
  return wall(x,y)||offsets.some(([ox,oy])=>wall(x+ox,y+oy));
 }
