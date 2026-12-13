@@ -430,3 +430,11 @@ User reported hearing no demon sounds during playtesting. Inspection confirmed t
 - Game commit: `b655ef9396ae026dd51bf66a695efd18aa9b9dd4`.
 - Inline JavaScript syntax compilation passed. No browser audio test or deployment confirmation yet.
 - Next: after the Pages deployment, start a level and approach a demon; confirm the groan and other game sounds are audible. If sound remains absent, inspect browser/device audio restrictions separately.
+
+
+## HUD refinement — 2026-12-13
+- Reworked the bottom status bar into a narrower centred layout on mobile landscape, leaving room for the left and right joysticks at the sides.
+- Changed the numeric status readouts and selected weapon number to a deep blood-red palette.
+- Added explicit numbered weapon slots and retained the existing health, armour, ammo, shells, kills, keys, switches and marine portrait elements.
+- Left MAP and SOUND toggle positions unchanged; fire, swap and use controls remain grouped in the existing mobile action area.
+- JavaScript syntax check passed. Visual/device testing and GitHub Pages deployment have not yet been confirmed.
