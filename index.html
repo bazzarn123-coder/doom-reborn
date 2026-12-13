@@ -1291,3 +1291,40 @@ requestAnimationFrame(frame);
   #hud .reserveCell div b{font-size:clamp(14px,1.25vw,18px)!important}
 }
 </style>
+
+
+<style id="hud-reserve-artwork-alignment">
+/* The panel artwork already prints BULL/SHEL/ROKT/CELL; show only their live values. */
+#hud .reserveCell{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:repeat(4,1fr)!important;
+  align-content:stretch!important;
+  justify-content:stretch!important;
+  gap:0!important;
+  padding:10px 8px!important;
+  overflow:hidden!important;
+}
+#hud .reserveCell div{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1!important;
+}
+#hud .reserveCell div span{display:none!important}
+#hud .reserveCell div b{
+  display:block!important;
+  flex:0 0 auto!important;
+  min-width:1.5em!important;
+  margin:0!important;
+  text-align:right!important;
+  font-size:clamp(14px,1.25vw,18px)!important;
+  line-height:1!important;
+}
+@media(pointer:coarse),(max-width:1000px){
+  #hud .reserveCell{padding:10px 8px!important}
+}
+</style>
