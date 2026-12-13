@@ -1007,6 +1007,11 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 requestAnimationFrame(frame);
 })();
 </script>
+
+<style id="hud-reserve-two-pixel-row-gap-final">
+/* Final override: earlier artwork calibration resets row-gap to zero. */
+#hud .reserveCell{row-gap:2px!important}
+</style>
 </body></html>
 
 
