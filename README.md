@@ -675,3 +675,7 @@ The bottom status bar uses a narrower centred layout on mobile landscape so the 
 
 ### HUD readout alignment (small adjustment)
 Moved the HEALTH value, ARMS weapon numbers, and RESERVE ammo values down by 2px. No panel dimensions, grid positions, or artwork were changed. This is a small visual trial for the reference screenshot and awaits the user's check.
+
+
+### HUD readout vertical alignment trial — one-row drop
+Moved the HEALTH value, ARMS selector numbers, and RESERVE ammo values down by approximately one reserve-row spacing (14px). The reserve artwork labels and HUD panel geometry remain fixed. This is a visual trial for user inspection; no browser/device rendering test was performed.
