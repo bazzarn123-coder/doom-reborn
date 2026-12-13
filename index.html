@@ -1138,3 +1138,27 @@ requestAnimationFrame(frame);
 #hud .reserveCell{font-size:clamp(12px,1.15vw,17px)!important}
 #hud .reserveCell div b{font-size:clamp(15px,1.5vw,21px)!important}
 </style>
+
+
+<style id="hud-six-panel-alignment">
+/* Reserve the centre artwork panel for the marine face; keep all readouts in their own panels. */
+#hud{
+  grid-template-columns:15.2fr 29.5fr 11fr 11fr 18fr 26.3fr!important;
+  grid-template-rows:1fr!important;
+  align-items:center!important;
+}
+#hud .ammoCell{grid-column:1!important}
+#hud .healthCell{grid-column:2!important}
+#hud .armsCell{grid-column:3!important;left:0!important}
+#hud .faceFrame{display:none!important}
+#hud .armorCell{grid-column:5!important}
+#hud .reserveCell{grid-column:6!important}
+@media(pointer:coarse),(max-width:1000px){
+  #hud{
+    width:min(600px,62vw)!important;
+    height:82px!important;
+    min-height:82px!important;
+    grid-template-columns:15.2fr 29.5fr 11fr 11fr 18fr 26.3fr!important;
+  }
+}
+</style>
