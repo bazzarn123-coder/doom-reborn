@@ -978,6 +978,8 @@ requestAnimationFrame(frame);
 #hud .doomCell>span{font-size:clamp(11px,1.2vw,15px);font-weight:900;letter-spacing:1px;color:#f0e5d5}
 #hud .doomCell>b{font-family:monospace;font-size:clamp(29px,3.3vw,44px);font-weight:1000;line-height:1;color:#f20b13;text-shadow:2px 2px #380508,0 0 5px #c00000;letter-spacing:-2px}
 #hud .armsCell{border:0!important}
+/* Shift the weapon selector left so slot 3 sits where slot 1 previously appeared. */
+#hud .armsCell{position:relative!important;left:-42px!important}
 #hud .weaponSlots{display:flex!important;gap:4px!important;justify-content:center}
 #hud .weaponSlots b{font-size:clamp(15px,1.7vw,22px)!important;color:#f2dede!important;background:transparent!important;border:0!important}
 #hud .weaponSlots b.active{color:#ff151d!important;text-shadow:0 0 7px #ff0000!important}
