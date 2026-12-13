@@ -779,3 +779,9 @@ Reserve-ammo row spacing was restored to the earlier four-row layout, retaining 
 
 - Preserved the two leading 4px invisible lines that position 40 correctly. Removed the intermediate grid-gap tracks and added 4px of invisible separation below the 40, 8, and first zero, leaving the final zero as the last row.
 - No browser visual test or GitHub Pages deployment verification was performed.
+
+
+### 2026-12-13 — Place reserve invisible lines at requested rows
+
+- Set exactly one 4px invisible line above 40, one below 40, and one below 8. Removed the extra leading line and the separator previously placed between the two zeros. Kept the four reserve values in order.
+- No browser visual test or GitHub Pages deployment verification was performed.
