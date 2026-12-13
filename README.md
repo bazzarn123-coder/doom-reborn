@@ -581,3 +581,14 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Updated only the procedural floor palette in `draw()`: Level 1 Blood Brick uses muted reddish-brown; Levels 3–4 metal use cool neutral grey; Levels 2 and 5 Damp Rock use muted sandy brown. The existing world-space grain, mottling, flecks, perspective sampling, and lighting remain; fleck colour now follows the palette.
 - No image assets, floor geometry, texture loading, or rendering resolution changed. The same floor sample loops and operations remain, so this adds no texture fetches or additional sampling loops.
 - Game-code commit: `6ecd57394836a2cc825c547461a3638785992785` (`Give each level a matching floor colour`). Inline JavaScript syntax validation passed. No browser visual test or Pages deployment confirmation yet.
+
+
+### 2026-12-13 — Correct rifle and pistol hit detection
+
+- User reported that the pistol could still hit a demon when visibly aimed beside it, despite the earlier angular tolerance reduction.
+- Root cause: the previous code checked the enemy's own angle by casting a ray redirected toward that enemy. This validated line of sight to the demon, but did not require the shot to follow the player's actual aim direction.
+- Changed only the target-selection logic in `shoot()`: rifle and pistol now use one ray along `player.a`, test the enemy's perpendicular distance from that centreline against a narrow 0.18-map-unit hit radius (0.9 for the much wider Warden), and reject targets behind a wall. The shotgun's existing 0.30-radian spread logic is unchanged.
+- Game-code commit: `7665d30c79aa4aeeeee9dff146375574bc9d74e3` (`Use centreline hit detection for rifle and pistol`). The single inline JavaScript block compiled successfully with `new Function` before commit.
+- No browser playtest or GitHub Pages deployment verification has been performed. User should reassess pistol/rifle precision after deployment.
+
+**Next:** Implement the requested proximity/line-of-sight demon groan as a separate change, applying it to regular demons, the Armoured Demon, and the Warden. Keep audio synthesised with Web Audio; do not add audio assets unless the user requests them.
