@@ -696,3 +696,13 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Preserved the four values (40, 8, 0, 0), printed artwork labels, existing panel padding/alignment, number styling, and gameplay logic.
 - Source commit: f82a2fbea8eff8687590a14bc988b3172b427f9a.
 - No browser/device visual test or deployment verification has been performed; the user must check the HUD after refresh.
+
+
+## 2026-12-13 — Replace reserve spacers with underscore filler rows
+
+- User clarified that invisible text was not creating enough separation and suggested visible text or underscores as full-line fillers.
+- Replaced the three zero-width spacer elements with three actual `_____` filler rows between the four reserve values (40, 8, 0, 0).
+- Filler rows use a grey matched to the HUD panel background, no text shadow, and a full line-height track; the red ammo values remain in their own equal flexible rows.
+- Kept the printed BULL/SHEL/ROKT/CELL artwork labels, existing values, other HUD panels, and gameplay logic unchanged.
+- Source commit: 45a344606ed5c4057be1e94e3d67cce871a1bbfc.
+- No browser/device visual test or deployment verification has been performed.
