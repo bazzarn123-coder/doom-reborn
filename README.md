@@ -655,3 +655,11 @@ The bottom status bar uses a narrower centred layout on mobile landscape so the 
 - Game source commit: `ebf463446475b5b3f5a92c7839829ee03f82d189` (`Lower HUD reserve numbers slightly`).
 - Health investigation: inspected all `player.hp` assignments and the Level 1-to-2 transition. `loadLevelTwo()` does not assign or reset health; `player.hp` is carried forward. The only explicit health reset found is the new-game `reset()` setting it to 100. Combat damage and health pickups are the other health changes. No health adjustment was made without confirming when the reported drop occurs.
 - No browser/device test or live deployment verification has been performed.
+
+
+### 2026-12-13 — Lower marked HUD readouts from Screenshot_hopefully last attempt .jpg
+
+- Inspected the annotated screenshot stored in the repository root.
+- Lowered the HEALTH value, the numbered weapon selector, and the four reserve-ammunition values by 5px within their existing status-bar panels. The status bar, panel artwork, joystick positions, and action buttons were not moved.
+- Source commit: `5ac69108cf321d79968c4fd1175ecf8cc9fbd90f`.
+- No browser/device screenshot comparison or live deployment verification has been performed.
