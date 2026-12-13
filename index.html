@@ -1106,3 +1106,22 @@ requestAnimationFrame(frame);
   }
 }
 </style>
+
+
+<style id="hud-readable-size">
+/* Slightly enlarge HUD text without changing the tested layout or panel positions. */
+#hud .doomCell>span{font-size:clamp(17px,1.7vw,25px)!important}
+#hud .doomCell>b{font-size:clamp(40px,4.4vw,60px)!important}
+#hud .weaponSlots b{font-size:clamp(28px,2.8vw,39px)!important}
+#hud #weaponName{font-size:clamp(11px,1.2vw,16px)!important}
+#hud .reserveCell{font-size:clamp(13px,1.25vw,19px)!important}
+#hud .reserveCell div b{font-size:clamp(17px,1.7vw,24px)!important}
+@media(pointer:coarse),(max-width:1000px){
+  #hud .doomCell>span{font-size:clamp(17px,1.7vw,25px)!important}
+  #hud .doomCell>b{font-size:clamp(40px,4.4vw,60px)!important}
+  #hud .weaponSlots b{font-size:clamp(28px,2.8vw,39px)!important}
+  #hud #weaponName{font-size:clamp(11px,1.2vw,16px)!important}
+  #hud .reserveCell{font-size:clamp(13px,1.25vw,19px)!important}
+  #hud .reserveCell div b{font-size:clamp(17px,1.7vw,24px)!important}
+}
+</style>
