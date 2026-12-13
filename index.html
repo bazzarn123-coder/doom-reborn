@@ -95,7 +95,7 @@ function loadWallTexture(file,group,index){
  const img=new Image();
  img.onload=()=>{wallTextures[group][index]=img};
  img.onerror=()=>console.warn('Wall texture unavailable: '+file);
- img.src=file;
+ img.src=encodeURI(file)+'?v=20261213-wallfix';
 }
 [['blood brick 1.jpg','brick',0],['blood brick 2.jpg','bloodBrick',0],['blood brick 2.jpg','brick',1],['blood brick 1.jpg','bloodBrick',1],['damp rock 1.jpg','stone',0],['damp rock 2.jpg','stone',1],['light metal 1.jpg','lightMetal',0],['light metal 2.jpg','lightMetal',1],['dark metal 1.jpg','darkMetal',0],['dark metal 2.jpg','darkMetal',1]].forEach(([file,group,index])=>loadWallTexture(file,group,index));
 
@@ -292,8 +292,9 @@ function buildLevelFiveMap(){
 }
 function loadLevelFive(){
   document.getElementById('cardStat').style.display='none';
+  player.cards={yellow:false,blue:false,red:false};
 
- levelNumber=5;wardenKey=false;map=buildLevelFiveMap();seen=map.map(r=>r.map(()=>false));
+ levelNumber=5;wardenKey=false;projectiles=[];map=buildLevelFiveMap();seen=map.map(r=>r.map(()=>false));
  player.x=2.5;player.y=9.5;player.a=0;player.cards={yellow:false,blue:false,red:false};doorOpen=false;doorOpenProgress=0;won=false;
  // 600 HP at 25 damage per shot means 24 confirmed hits to defeat the boss.
  projectiles=[];
@@ -458,7 +459,7 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
   }
  }
 }
-for(const p of pickups){if(p.taken||p.locked||Math.hypot(player.x-p.x,player.y-p.y)>.82)continue;p.taken=true;sound('pickup');if(p.type==='ammo'){player.ammo=Math.min(120,player.ammo+30);shells=Math.min(32,shells+6);document.getElementById('ammo').textContent=player.ammo;document.getElementById('shells').textContent=shells;}if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key'){player.cards[p.color]=true;document.getElementById('help').textContent=p.color.toUpperCase()+' KEYCARD COLLECTED · FIND THE '+p.color.toUpperCase()+' SWITCH';}if(p.type==='wardenkey'){wardenKey=true;doorOpen=true;sound('unlock');document.getElementById('help').textContent='WARDEN KEY COLLECTED · THE FINAL EXIT IS UNLOCKED';}}
+for(const p of pickups){if(p.taken||p.locked||Math.hypot(player.x-p.x,player.y-p.y)>.82)continue;p.taken=true;sound('pickup');if(p.type==='ammo'){player.ammo=Math.min(120,player.ammo+30);shells=Math.min(32,shells+6);document.getElementById('ammo').textContent=player.ammo;document.getElementById('shells').textContent=shells;}if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key'&&levelNumber!==5){player.cards[p.color]=true;document.getElementById('help').textContent=p.color.toUpperCase()+' KEYCARD COLLECTED · FIND THE '+p.color.toUpperCase()+' SWITCH';}if(p.type==='wardenkey'){wardenKey=true;doorOpen=true;sound('unlock');document.getElementById('help').textContent='WARDEN KEY COLLECTED · THE FINAL EXIT IS UNLOCKED';}}
 if(levelNumber===5){
  for(let i=projectiles.length-1;i>=0;i--){
   const p=projectiles[i];p.life-=dt;
@@ -521,7 +522,8 @@ for(let x=0;x<W;x+=2){
  zbuf[x]=dist;zbuf[x+1]=dist;
  const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y);
  const variant=((tileX*17+tileY*31+levelNumber*7)&1);
- const textureSet=levelNumber===1?wallTextures.brick:levelNumber===2?wallTextures.stone:levelNumber===3?wallTextures.lightMetal:levelNumber===4?wallTextures.darkMetal:wallTextures.stone;
+ const textureSets={1:wallTextures.brick,2:wallTextures.stone,3:wallTextures.lightMetal,4:wallTextures.darkMetal,5:wallTextures.stone};
+ const textureSet=textureSets[levelNumber]||wallTextures.brick;
  const texture=textureSet[variant]||textureSet[0];
  const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;
  if(texture&&texture.complete&&texture.naturalWidth){
