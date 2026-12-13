@@ -641,3 +641,11 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Kept all four values, including ROKT, and left labels, ammo logic, other HUD panels, and controls unchanged.
 - Game source commit: `839083d14b0eae33916fd1756682bb1253930734`.
 - This is a screenshot-based CSS calibration only. No browser/device visual test or deployment verification has been performed; the user should compare the next deployed screenshot before any further adjustment.
+
+
+## 2026-12-13 — Repository screenshot retrieval instruction
+
+- User explicitly reiterated that screenshots they identify by filename are expected to be retrieved from the project repository, not requested as new chat uploads.
+- At the start of each screenshot comparison, inspect the repository root and relevant folders for the named image (for example, `Screenshot_2027.jpg`), retrieve it from GitHub, and compare it directly with prior screenshots as needed.
+- Do not ask the user to re-upload an image that is already present in the repository. If a named file genuinely cannot be found or accessed, explain the specific limitation only after checking the repository.
+- For this comparison, retrieved `Screenshot_2027.jpg` from the repository root. The four reserve values appear substantially better aligned with BULL, SHEL, ROKT and CELL; ROKT remains in place.
