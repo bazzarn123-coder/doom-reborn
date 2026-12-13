@@ -12,7 +12,7 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
 - HUD, sound toggle, automap, and mobile landscape prompt.
-- Walls use repeating procedural grey concrete blocks with staggered joints. Doors, switches and machinery retain a weathered rust-brown metal finish. Level Four uses darker concrete, weak flickering wall bulbs and a heavy vignette.
+- Walls use the repository's uploaded repeating textures: Blood Brick (Level 1), Damp Rock (Levels 2 and 5), Light Metal (Level 3), and Dark Metal (Level 4). A mirrored-tile seam-reduction trial is currently awaiting the user's Level 2 playtest. Doors, switches and machinery retain their existing metal finishes. Level Four retains its darker lighting and heavy vignette.
 
 ## Art assets
 
@@ -508,3 +508,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Texture variation is selected by fixed world-tile coordinates so the same wall tile retains its artwork as the player moves. The renderer samples the image horizontally from the ray's wall-hit coordinate and scales it to the wall slice. Distance/side shading remains; the old procedural brick courses, wall seams, random conduit/grille/placard details and decorative wall marks were removed.
 - Kept the existing ceiling, floor, ray casting, exit artwork/animation overlay, sprites, switches, maps, enemies, weapons, controls, combat and progression unchanged. No new image assets were added; all ten texture references point to the eight existing repository files (the two brick files are reused for Level 5).
 - Inline JavaScript syntax validation passed. No browser visual test or performance test has been performed. User should inspect all five levels for texture appearance, scale, orientation and visible repetition before further changes.
+
+
+### 2026-12-13 — Wall texture seam mirrored-tile trial
+
+- User reported that visible wall texture seams persisted after multiple refreshes, incognito testing, and two prior renderer sampling adjustments.
+- User proposed alternating each original wall image with a horizontally mirrored copy to make neighbouring tiles meet edge-to-edge. Implemented this as an in-memory canvas copy and alternate tile selection in the shared wall renderer.
+- The user is testing Level 2, which uses the Damp Rock texture set. The change applies to all levels, not just Level 1 or Level 2.
+- Commit: `0bdd9fe9d699aaa26d5cfc0239ecd0b8f578cf15`; only `index.html` changed in that commit. No uploaded image files were modified.
+- No live browser verification yet. Await the user's Level 2 result after GitHub Pages deployment. Keep the experiment isolated and revert only this commit if it causes a regression.
