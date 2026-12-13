@@ -725,3 +725,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Kept the four values, printed artwork labels, positioning, and gameplay logic unchanged.
 - No browser/device visual test or deployment verification has been performed.
 - Source commit: c051766b8df30367cca41c03ed9acaa5e8f9a4aa.
+
+
+## 2026-12-13 — Reduce reserve-ammo number size
+
+- User reported the doubled reserve values overlapped vertically.
+- Changed the final responsive number size from `clamp(50px,6.4vw,80px)` to `clamp(27px,3.2vw,54px)`, using the requested 27px minimum and 54px maximum.
+- Kept the four rows, their positioning, artwork labels, and gameplay logic unchanged. This changes number size only; it does not add spacing between rows.
+- No browser/device visual test or deployment verification has been performed.
+- Source commit: 093e322b851be2e87d3c0d0a8ab50f780b7b0ba4.
