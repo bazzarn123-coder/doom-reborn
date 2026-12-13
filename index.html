@@ -1353,3 +1353,15 @@ requestAnimationFrame(frame);
   padding-bottom:12px!important;
 }
 </style>
+
+
+<style id="hud-readout-vertical-adjustment">
+/* Follow Screenshot_hopefully last attempt .jpg: lower the three marked
+   readout groups within their existing artwork panels without moving the bar. */
+#hud .healthCell>b,
+#hud .armsCell .weaponSlots b,
+#hud .reserveCell div b{
+  position:relative!important;
+  top:5px!important;
+}
+</style>
