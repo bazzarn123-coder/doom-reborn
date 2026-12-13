@@ -537,3 +537,8 @@ User clarified that the reserve value visually beside BULL should sit at the SHE
 - User reported that the previous 1px downward movement was insufficient and requested a 5px adjustment.
 - Changed the reserve-number offset from 1px to 5px total (not an additional 5px), affecting only the four live BULL, SHEL, ROKT and CELL values. All other HUD elements and gameplay logic remain unchanged.
 - No browser visual test or live deployment verification has been performed; awaiting the user's visual check.
+
+
+### 2026-12-13 — User redirected reserve-number alignment approach
+
+User said the five-pixel top offset made the four reserve values disappear and suggested reducing the padding underneath them instead. Reverted the number offset to the prior 1px position and reduced only the reserve panel's bottom padding from 12px to 8px. This is a small layout-space trial intended to move the values down without translating the glyphs beyond their clipped row. Do not change other HUD elements. Await user inspection; no browser or live deployment test was performed.
