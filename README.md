@@ -543,3 +543,14 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Game-code commit: `7e5296d4440c938775b0fdb61096e4e03b7ec561` (`Use exact grid traversal for wall ray hits`). Only `index.html` changed.
 - Validation: inline JavaScript compiled successfully with `new Function`. No browser gameplay or live GitHub Pages deployment test has been performed. The user will inspect the deployed result when notified after deployment verification.
 - Next: verify deployment before asking the user to test. If seams persist, inspect UV orientation/continuity and the source texture's actual edge pixels. Keep the user's separate close-wall distortion investigation isolated.
+
+
+### 2026-12-13 — Player wall approach clearance
+
+- After the user confirmed that exact grid DDA had eliminated the visible wall-texture joins, began a separate investigation of close-wall visual disorientation.
+- Added a 0.2-map-unit player collision radius to movement. The candidate X and Y positions are checked at the centre and eight points around the player, preventing the player from approaching wall faces as closely as before.
+- Game-code commit: `62a5eecfa1b947976c50c0d802858d2e4a1c8c1e` (`Add player wall clearance margin`). Only `index.html` was changed.
+- Inline JavaScript syntax validation passed. No browser playtest or live deployment verification has yet been performed.
+- The DDA ray traversal, wall texture sampling, wall shading, maps, enemies, weapons and progression were not changed. The minimum ray-distance/render-height clamp remains untouched.
+
+**Next:** Verify the Pages deployment, then assess the close-wall approach in-game. If the player clearance improves movement but the visual distortion remains, consider a separate minimum ray-distance clamp as the next isolated experiment.
