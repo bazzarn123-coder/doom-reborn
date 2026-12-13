@@ -708,3 +708,11 @@ HUD note: The temporary 14px downward readout offset was removed, restoring the 
 - Changed only the reserve panel's bottom padding from the existing 12px to 8px. The intent is to move the four stacked values slightly lower by changing the available row space, without translating the glyphs farther down.
 - Scope is limited to the four reserve-ammo values and their containing reserve panel. Health, weapon selector, other HUD readouts, and gameplay are unchanged.
 - No browser visual test or live deployment verification was performed. Await the user's visual feedback before making another adjustment.
+
+
+### 2026-12-13 — Reserve-ammo invisible spacer trial
+
+- User suggested adding an invisible line above the first reserve value (40) as a clearer way to adjust the vertical placement.
+- Replaced the bottom-padding trial with a 4px invisible grid spacer at the top of the reserve panel. The four reserve rows remain in their existing order and share the remaining panel height.
+- Restored the reserve panel bottom padding to 12px and kept the reserve-number offset at 1px. No other HUD elements or gameplay code were changed.
+- No browser visual test or live deployment verification was performed. Await the user's visual feedback before further adjustment.
