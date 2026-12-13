@@ -636,3 +636,13 @@ The bottom status bar uses a narrower centred layout on mobile landscape so the 
 - Preserved existing gameplay state IDs for health, armour, ammo, shells, kills, keys, switches and weapon selection. Bullet reserve display is synchronised with the current bullet ammunition value; unavailable rocket and cell reserves display zero.
 - Game commits: `104f86486ad41bcbed996f1bb8c4b472e44f92d6` (HUD rebuild) and `e12006153be78d39f65ce0c5100e3355f651466d` (bullet reserve synchronisation).
 - The inline JavaScript passed syntax compilation before the HUD rebuild commit. No browser screenshot comparison, device test or GitHub Pages deployment has yet been confirmed.
+
+
+### 2026-12-13 — Refine HUD spacing from Screenshot_gaps.jpg
+
+- Inspected the repository's `Screenshot_gaps.jpg` and the final five-column HUD CSS in `index.html`.
+- Widened the HUD cap from 760px to 800px (with a 90vw viewport limit) to reduce excessive outside gaps beside the mobile controls.
+- Reduced horizontal edge padding from 9px to 5px on larger layouts and from 5px to 3px on coarse/mobile layouts, while increasing the internal column gap from 7px to 9px on larger layouts and from 3px to 5px on coarse/mobile layouts. This tightens the outer edges while giving the HUD sections more separation.
+- Preserved all five visible readout columns, their contents, stone styling, red numerals, and control positions.
+- Source commit: `b4f0a4158d92ecf6443ffd544cb808f9bdda122b`.
+- **Not yet verified:** source CSS was updated, but no live browser/device screenshot or gameplay test has been performed. Check the HUD against `Screenshot_gaps.jpg` on landscape mobile and desktop; confirm it does not overlap either joystick.
