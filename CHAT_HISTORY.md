@@ -600,3 +600,9 @@ User said the five-pixel top offset made the four reserve values disappear and s
 
 - Increased only the invisible leading spacer above the first reserve value from 4px to 6px.
 - Preserved the 4px gaps between reserve values, the existing 1px value offset, and all other HUD styling. No browser visual test or GitHub Pages deployment verification was performed.
+
+
+## 2026-12-13 — Add a second invisible reserve spacer
+
+- Changed the leading spacer back from 6px to 4px and added a second 4px invisible grid row above it, creating an additional invisible line above the existing one.
+- Preserved the 4px gaps between all four reserve values and the existing number offset. No browser visual test or GitHub Pages deployment verification was performed.
