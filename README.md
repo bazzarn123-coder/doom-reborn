@@ -671,3 +671,7 @@ The bottom status bar uses a narrower centred layout on mobile landscape so the 
 - Inspected the current `index.html` and compared it with the immediately preceding version. The added `hud-readout-vertical-adjustment` CSS block was the only difference; its relative offsets were applied inside the HUD's `overflow:hidden` container, and the health selector did not match the live markup.
 - Removed the entire faulty CSS block by restoring `index.html` exactly to commit `ebf463446475b5b3f5a92c7839829ee03f82d189`. This restores the previous HUD layout, including the earlier 3px reserve-number adjustment, without changing gameplay or other styling.
 - No browser/device visual test or deployment verification has been performed.
+
+
+### HUD readout alignment (small adjustment)
+Moved the HEALTH value, ARMS weapon numbers, and RESERVE ammo values down by 2px. No panel dimensions, grid positions, or artwork were changed. This is a small visual trial for the reference screenshot and awaits the user's check.
