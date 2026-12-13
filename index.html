@@ -124,7 +124,7 @@ html,body{height:100%;height:100dvh}
 #hud .weaponSlots{display:grid!important;grid-template-columns:repeat(3,1fr);gap:2px!important;width:100%;max-width:88px}
 #hud .weaponSlots b{display:block;text-align:center;font-size:clamp(16px,1.8vw,23px)!important;line-height:1.1;padding:2px!important;color:#d7cdb7;border:1px solid #1c1b19!important;background:#292a29!important;text-shadow:1px 2px #000}
 #hud .weaponSlots b.active{color:#f20b13!important;background:#51080b!important;border:1px solid #d12629!important;box-shadow:inset 0 0 0 1px #180507!important}
-#hud #weaponName{font-size:8px;color:#c8bda6;letter-spacing:1px}
+#hud #weaponName{font-size:10px;color:#c8bda6;letter-spacing:1px}
 #hud .faceFrame{position:relative;z-index:1;width:70px!important;height:78px!important;display:grid;place-items:center;background:linear-gradient(135deg,#858174,#343638 45%,#17191b)!important;border:3px solid #a49a83!important;box-shadow:inset 0 0 0 2px #17191b,0 2px 6px #000!important}
 #hud #marineFace{display:block;width:64px!important;height:64px!important;image-rendering:pixelated}
 #hud .armorCell{border:0}
@@ -134,13 +134,13 @@ html,body{height:100%;height:100dvh}
 #hud .hudHidden{display:none}
 @media(pointer:coarse),(max-width:1000px){
  #hud{width:min(760px,68vw)!important;height:92px!important;min-height:92px!important;grid-template-columns:1fr 1fr 1fr 58px 1fr 1.05fr!important;gap:3px!important;padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important}
- #hud .doomCell>span{font-size:clamp(8px,1.05vw,11px)}
- #hud .doomCell>b{font-size:clamp(22px,3vw,32px)}
+ #hud .doomCell>span{font-size:clamp(10px,1.25vw,14px)}
+ #hud .doomCell>b{font-size:clamp(27px,3.6vw,40px)}
  #hud .faceFrame{width:56px!important;height:64px!important}
  #hud #marineFace{width:50px!important;height:50px!important}
- #hud .reserveCell{font-size:clamp(7px,.9vw,9px);gap:2px 5px}
+ #hud .reserveCell{font-size:clamp(9px,1.05vw,12px);gap:3px 7px}
  #hud .weaponSlots{max-width:68px}
- #hud .weaponSlots b{font-size:17px!important}
+ #hud .weaponSlots b{font-size:21px!important}
  #stickBase,#lookBase{bottom:max(10px,env(safe-area-inset-bottom))!important}
  #mobile .actions{bottom:calc(max(10px,env(safe-area-inset-bottom)) + clamp(100px,17vh,138px))!important}
 }
@@ -962,7 +962,7 @@ requestAnimationFrame(frame);
 #hud{
  position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
  bottom:0!important;transform:translateX(-50%)!important;
- width:min(1100px,82vw)!important;height:104px!important;min-height:104px!important;
+ width:min(1500px,90vw)!important;height:112px!important;min-height:112px!important;
  padding:7px 9px calc(7px + env(safe-area-inset-bottom))!important;
  display:grid!important;grid-template-columns:1fr 1fr 1fr 72px 1fr 1fr!important;
  grid-template-rows:1fr!important;gap:5px!important;align-items:center!important;
@@ -975,19 +975,19 @@ requestAnimationFrame(frame);
 #hud:before{display:none!important}
 #hud .faceFrame{display:none!important}
 #hud .doomCell{position:relative;z-index:1;display:flex;min-width:0;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0!important;background:none!important;box-shadow:none!important;text-shadow:2px 2px #130b09}
-#hud .doomCell>span{font-size:clamp(9px,1vw,13px);font-weight:900;letter-spacing:1px;color:#f0e5d5}
-#hud .doomCell>b{font-family:monospace;font-size:clamp(23px,2.8vw,37px);font-weight:1000;line-height:1;color:#f20b13;text-shadow:2px 2px #380508,0 0 5px #c00000;letter-spacing:-2px}
+#hud .doomCell>span{font-size:clamp(11px,1.2vw,15px);font-weight:900;letter-spacing:1px;color:#f0e5d5}
+#hud .doomCell>b{font-family:monospace;font-size:clamp(29px,3.3vw,44px);font-weight:1000;line-height:1;color:#f20b13;text-shadow:2px 2px #380508,0 0 5px #c00000;letter-spacing:-2px}
 #hud .armsCell{border:0!important}
 #hud .weaponSlots{display:flex!important;gap:4px!important;justify-content:center}
 #hud .weaponSlots b{font-size:clamp(15px,1.7vw,22px)!important;color:#f2dede!important;background:transparent!important;border:0!important}
 #hud .weaponSlots b.active{color:#ff151d!important;text-shadow:0 0 7px #ff0000!important}
 #hud #weaponName{font-size:8px;color:#f2dede}
-#hud .reserveCell{position:relative;z-index:1;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;gap:3px 7px;font-size:clamp(8px,.85vw,11px);font-weight:bold;text-shadow:1px 2px #000}
+#hud .reserveCell{position:relative;z-index:1;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;gap:4px 9px;font-size:clamp(10px,1vw,13px);font-weight:bold;text-shadow:1px 2px #000}
 #hud .reserveCell div{display:flex;justify-content:space-between;gap:5px;color:#f0e5d5}
 #hud .reserveCell b{color:#ff171f;font-size:1.2em}
 #hud .hudHidden{display:none!important}
 @media(pointer:coarse),(max-width:1000px){
- #hud{width:min(1100px,78vw)!important;height:88px!important;min-height:88px!important;
+ #hud{width:min(1500px,92vw)!important;height:100px!important;min-height:100px!important;
   padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important;
   grid-template-columns:1fr 1fr 1fr 58px 1fr 1fr!important;gap:2px!important}
  #hud .armsCell{grid-column:3!important}
