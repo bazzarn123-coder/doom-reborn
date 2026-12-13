@@ -528,9 +528,14 @@ for(let x=0;x<W;x+=2){
  const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;
  if(texture&&texture.complete&&texture.naturalWidth){
   const sourceWidth=Math.min(texture.naturalWidth,Math.max(1,texture.naturalWidth*2/W));
-  const sourceX=Math.min(tex*texture.naturalWidth,texture.naturalWidth-sourceWidth);
+  const sourceX=tex*texture.naturalWidth;
+  const firstWidth=Math.min(sourceWidth,texture.naturalWidth-sourceX);
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(texture,sourceX,0,sourceWidth,texture.naturalHeight,x,top,3,height);
+  ctx.drawImage(texture,sourceX,0,firstWidth,texture.naturalHeight,x,top,3*firstWidth/sourceWidth,height);
+  if(firstWidth<sourceWidth){
+   const remainingWidth=sourceWidth-firstWidth;
+   ctx.drawImage(texture,0,0,remainingWidth,texture.naturalHeight,x+3*firstWidth/sourceWidth,top,3*remainingWidth/sourceWidth,height);
+  }
  }else{
   ctx.fillStyle=levelNumber===5?'#51201f':levelNumber===2?'#51483e':'#44494b';
   ctx.fillRect(x,top,3,height);
