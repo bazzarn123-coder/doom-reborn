@@ -200,82 +200,23 @@ html,body{height:100%;height:100dvh}
 #hud .reserveCell{row-gap:2px!important}
 </style>
 
-<style id="hud-reserve-invisible-text-separators">
-/* Real, invisible grid items between the four live reserve values.
-   Each separator occupies a fixed 2px track; the four number rows retain equal sizing. */
-#hud .reserveCell{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:minmax(0,1fr) 2px minmax(0,1fr) 2px minmax(0,1fr) 2px minmax(0,1fr)!important;
-  row-gap:0!important;
-}
-#hud .reserveCell .reserveSpacer{
-  display:block!important;
-  visibility:hidden!important;
-  width:1px!important;
-  height:2px!important;
-  min-height:2px!important;
-  padding:0!important;
-  margin:0!important;
-  overflow:hidden!important;
-  line-height:2px!important;
-  font-size:0!important;
-  pointer-events:none!important;
-}
+
+
+
+
+
+<style id="hud-reserve-value-size">
+/* Restore four uninterrupted reserve rows and enlarge their live values. */
+#hud .reserveCell div{display:flex!important;align-items:center!important;justify-content:flex-end!important;min-height:0!important;margin:0!important}
+#hud .reserveCell div span{display:none!important}
+#hud .reserveCell div b{font-size:clamp(25px,3.2vw,40px)!important;line-height:1!important;color:#c9000b!important;letter-spacing:-1px!important;text-shadow:2px 2px #380508,0 0 4px #a00000!important;transform:none!important;top:0!important}
 </style>
-
-
-<style id="hud-reserve-underscore-separators">
-/* Full-height underscore filler rows create definite space between reserve values. */
-#hud .reserveCell{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:minmax(0,1fr) 1.15em minmax(0,1fr) 1.15em minmax(0,1fr) 1.15em minmax(0,1fr)!important;
-  row-gap:0!important;
-  align-content:stretch!important;
-}
-#hud .reserveCell .reserveValueRow{
-  grid-column:1!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  width:100%!important;
-  min-height:0!important;
-  margin:0!important;
-}
-#hud .reserveCell .reserveSpacer{
-  grid-column:1!important;
-  display:flex!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  width:100%!important;
-  min-height:0!important;
-  height:1.15em!important;
-  overflow:hidden!important;
-  white-space:nowrap!important;
-  color:#55534e!important;
-  font-size:clamp(14px,1.25vw,18px)!important;
-  font-weight:normal!important;
-  line-height:1!important;
-  letter-spacing:0!important;
-  text-shadow:none!important;
-  pointer-events:none!important;
-}
-#hud .reserveCell .reserveValueRow span{display:none!important}
-#hud .reserveCell .reserveValueRow b{
-  display:block!important;
-  flex:0 0 auto!important;
-  margin:0!important;
-  text-align:right!important;
-}
-</style>
-
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="exitFade" aria-hidden="true"></div><div id="levelBanner" aria-live="polite"></div>
 <div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E ACTIVATE / EXIT · ESC PAUSE</div>
-<div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud" aria-label="Classic status bar"><div class="doomCell ammoCell"><span>AMMO</span><b id="ammo">40</b></div><div class="doomCell healthCell"><span>HEALTH</span><b id="health">100</b></div><div class="doomCell armsCell"><span>ARMS</span><div class="weaponSlots"><b id="weaponSlot1" class="active">1</b><b id="weaponSlot2">2</b><b id="weaponSlot3">3</b></div><small id="weaponName">RIFLE</small></div><div class="faceFrame"><canvas id="marineFace" width="64" height="64" aria-label="Marine status portrait"></canvas></div><div class="doomCell armorCell"><span>ARMOR</span><b><i id="armor">25</i>%</b></div><div class="reserveCell"><div class="reserveValueRow"><span>BULL</span><b id="reserveBullets">40</b></div><div class="reserveSpacer" aria-hidden="true">_____</div><div class="reserveValueRow"><span>SHEL</span><b id="shells">8</b></div><div class="reserveSpacer" aria-hidden="true">_____</div><div class="reserveValueRow"><span>ROKT</span><b>0</b></div><div class="reserveSpacer" aria-hidden="true">_____</div><div class="reserveValueRow"><span>CELL</span><b>0</b></div></div><div class="hudHidden" aria-hidden="true"><b id="kills">0</b><span id="cardStat">KEYS <b id="key">Y:NO R:NO B:NO</b></span><b id="switches">0/3</b></div></div>
+<div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud" aria-label="Classic status bar"><div class="doomCell ammoCell"><span>AMMO</span><b id="ammo">40</b></div><div class="doomCell healthCell"><span>HEALTH</span><b id="health">100</b></div><div class="doomCell armsCell"><span>ARMS</span><div class="weaponSlots"><b id="weaponSlot1" class="active">1</b><b id="weaponSlot2">2</b><b id="weaponSlot3">3</b></div><small id="weaponName">RIFLE</small></div><div class="faceFrame"><canvas id="marineFace" width="64" height="64" aria-label="Marine status portrait"></canvas></div><div class="doomCell armorCell"><span>ARMOR</span><b><i id="armor">25</i>%</b></div><div class="reserveCell"><div><span>BULL</span><b id="reserveBullets">40</b></div><div><span>SHEL</span><b id="shells">8</b></div><div><span>ROKT</span><b>0</b></div><div><span>CELL</span><b>0</b></div></div><div class="hudHidden" aria-hidden="true"><b id="kills">0</b><span id="cardStat">KEYS <b id="key">Y:NO R:NO B:NO</b></span><b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="swap">SWAP</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
 <div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Four stages lead to the Blackout Ward. Level Five is the final boss arena.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
