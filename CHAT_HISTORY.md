@@ -394,3 +394,14 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - No browser playtest or GitHub Pages deployment verification has been performed. User should reassess pistol/rifle precision after deployment.
 
 **Next:** Implement the requested proximity/line-of-sight demon groan as a separate change, applying it to regular demons, the Armoured Demon, and the Warden. Keep audio synthesised with Web Audio; do not add audio assets unless the user requests them.
+
+
+### 2026-12-13 — Demon proximity and line-of-sight groan cue
+
+- User requested a low groaning warning when a demon is visible or the player is approaching one, applying to every demon type including the Armoured Demon and Level Five Warden.
+- Added one shared audio cue: it triggers when any living enemy is in the player's view with a clear line of sight, or within 5.2 map units as a proximity warning (including around corners). Multiple nearby enemies do not stack separate groans; the shared cue has a 3.1-second cooldown.
+- The groan is synthesised with the existing Web Audio oscillator system (a low descending sawtooth layered with a quieter triangle tone). No audio files, images, textures, or external assets were added. The existing sound toggle controls it.
+- Game-code commit: `356f19aa0670b738cbadd3fe183fa6c71cbf7a3e` (`Add proximity-triggered demon groans`). The single inline JavaScript block compiled successfully with `new Function` before commit.
+- No browser audio test or GitHub Pages deployment verification has been performed. The perceived sound quality, audibility, and trigger distance still need user playtesting.
+
+**Next:** Playtest the groan cue and the new rifle/pistol centreline hit detection after deployment. Adjust either independently if needed.
