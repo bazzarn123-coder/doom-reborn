@@ -744,3 +744,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - No gameplay logic or other HUD panels were changed.
 - No browser/device visual test or deployment verification has been performed.
 - Source commit: 4ca2efb92428eff5afeeb61a0a6a62c4b49f7473.
+
+
+## 2026-12-13 — Reduce reserve-ammo numbers after user reports they remain too large
+
+- User reported the 27–54px reserve values still looked too large after the prior line-height adjustment.
+- Reduced the responsive size to `clamp(24px,2.8vw,46px)` and relaxed line-height from `.65` to `.85` to avoid the overly compressed glyph layout.
+- Kept all four reserve rows, their grid positions, printed artwork labels, values, and gameplay logic unchanged.
+- Source commit: 5094cf8c045756245e583ed6c0872dd81ee23adb.
+- No browser/device visual test or deployment verification has been performed.
