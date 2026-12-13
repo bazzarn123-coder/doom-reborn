@@ -632,3 +632,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - No labels, ammo values, gameplay logic, other HUD panels, or mobile controls were changed.
 - Game source commit: `7b0c1c1fa04778b47655cfbb8a2164078ab9d69e`.
 - No browser/device visual test or GitHub Pages deployment verification has been performed. User should inspect the updated HUD in-game and report whether the numbers now line up with the printed rows.
+
+
+## 2026-12-13 — Recalibrate reserve values from Screenshot_2026.jpg
+
+- Compared the new `Screenshot_2026.jpg` directly with the earlier `Screenshot_11111.jpg`. The prior change did not align the values: the first value sat too high, and the remaining values did not centre on the printed BULL/SHEL/ROKT/CELL rows.
+- Replaced the spacer-track approach with four equal value rows and a 30px top inset plus 12px bottom inset, calibrated against the visible label block in the new screenshot. Disabled the old invisible pseudo-element spacers and explicit row placements.
+- Kept all four values, including ROKT, and left labels, ammo logic, other HUD panels, and controls unchanged.
+- Game source commit: `839083d14b0eae33916fd1756682bb1253930734`.
+- This is a screenshot-based CSS calibration only. No browser/device visual test or deployment verification has been performed; the user should compare the next deployed screenshot before any further adjustment.
