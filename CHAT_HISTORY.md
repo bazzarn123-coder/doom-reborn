@@ -734,3 +734,13 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Kept the four rows, their positioning, artwork labels, and gameplay logic unchanged. This changes number size only; it does not add spacing between rows.
 - No browser/device visual test or deployment verification has been performed.
 - Source commit: 093e322b851be2e87d3c0d0a8ab50f780b7b0ba4.
+
+
+## 2026-12-13 — Improve vertical gaps between reserve-ammo numbers
+
+- Inspected the repository's `Screenshot_latest.jpg`; the four live values were crowding/overlapping vertically in the reserve panel.
+- Kept the requested responsive font size `clamp(27px,3.2vw,54px)`.
+- Changed the final reserve-number line-height to `.65` so the glyphs take up less vertical line space while remaining centred in the existing four calibrated rows. This targets the visible gap without shifting the row positions or changing the artwork-label alignment.
+- No gameplay logic or other HUD panels were changed.
+- No browser/device visual test or deployment verification has been performed.
+- Source commit: 4ca2efb92428eff5afeeb61a0a6a62c4b49f7473.
