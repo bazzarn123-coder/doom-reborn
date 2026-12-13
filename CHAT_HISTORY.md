@@ -324,3 +324,13 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - The seam issue remains unresolved. User confirmed the seams are still visible; no new seam-fixing technique has been attempted in this change.
 - User playtested the previous mirrored version in Level 2 and confirmed deployment. The new restriction is committed but has not yet been confirmed in the live game.
 - Continue with one isolated change per commit. Investigate the actual texture edges and sampling before proposing another renderer adjustment.
+
+
+## 2026-12-13 — Align wall texture sampling to exact screen pixels
+
+- User identified the wall seam as a sub-pixel rendering artifact and requested continuous/aligned wall sampling, with filtering and wrapping checked.
+- Inspected the shared Canvas 2D raycaster. It cast one ray every two screen pixels but drew each slice three pixels wide, creating overlapping destination regions. It also used fractional source widths and source positions, with a split draw at the texture's right edge.
+- Changed only the shared wall ray/slice loop in `index.html`: cast one ray per screen column, write the matching z-buffer column, choose a nearest-neighbour source texel with `Math.floor(tex * textureWidth)`, disable image smoothing, and draw exactly one destination pixel wide. This removes fractional horizontal destination coverage, overlapping slices and fractional source crops. Existing wall texture assignments, Level One mirror selection, wall shading, exit overlay and game logic are unchanged.
+- Canvas 2D does not expose WebGL-style `REPEAT` or mipmap controls; this renderer uses `drawImage`, so explicit wrap/mipmap settings are not applicable. The horizontal sampling is now clamped to a valid source pixel and smoothing is disabled.
+- Source commit: `d0672fb97a466d2f44f98abd834ccdd5a5b3dc7e`. Only `index.html` was changed in the game-code commit.
+- Validation: all inline JavaScript compiled successfully with `new Function`. No live browser or gameplay test has yet confirmed the visible seam is gone. The per-column raycast increases wall-ray work from roughly half the screen width to the full width; monitor performance during gameplay.
