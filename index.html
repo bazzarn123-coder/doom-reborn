@@ -1381,9 +1381,23 @@ requestAnimationFrame(frame);
 
 
 <style id="hud-reserve-four-pixel-row-gap">
-/* Define the 6px invisible spacer and all four value rows explicitly; retain 4px separation between values. */
+/* Trial: restore the original 4px spacer and add a second 4px invisible spacer above it. */
 #hud .reserveCell{
-  grid-template-rows:6px repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:4px 4px repeat(4,minmax(0,1fr))!important;
   row-gap:4px!important;
+}
+#hud .reserveCell::before{
+  grid-column:1;
+  grid-row:2;
+  height:4px;
+  visibility:hidden;
+}
+#hud .reserveCell::after{
+  content:"";
+  display:block;
+  grid-column:1;
+  grid-row:1;
+  height:4px;
+  visibility:hidden;
 }
 </style>
