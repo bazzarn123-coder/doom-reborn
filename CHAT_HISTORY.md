@@ -686,3 +686,13 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Re-applied `row-gap:2px!important` in a final style block after all existing HUD calibration rules, so it takes precedence. No values, labels, artwork, or other HUD elements were changed.
 - Game source commit: e60c7496ef15c6897c1db5fc887a0dbb23fabd71.
 - No browser/device visual test or deployment verification has been performed.
+
+
+## 2026-12-13 — Insert invisible text separators between reserve-ammo values
+
+- User proposed inserting invisible text between the four red reserve values so that each separator occupies real layout space instead of relying on CSS row-gap.
+- Added three zero-width-space separator elements (aria-hidden and visibility:hidden) directly between the four reserve-value rows in the HUD markup.
+- Added a final grid rule with fixed 2px tracks for those separator elements and equal flexible tracks for the four values. This makes the separators actual grid items and avoids dependence on row-gap.
+- Preserved the four values (40, 8, 0, 0), printed artwork labels, existing panel padding/alignment, number styling, and gameplay logic.
+- Source commit: f82a2fbea8eff8687590a14bc988b3172b427f9a.
+- No browser/device visual test or deployment verification has been performed; the user must check the HUD after refresh.
