@@ -716,3 +716,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - No gameplay logic or other HUD panels were changed.
 - Source commit: 3273af0a7288c82f5b4e90c66c4ff7eebafe0404.
 - No browser/device visual test or deployment verification has been performed.
+
+
+## 2026-12-13 — Double reserve-ammo number size
+
+- Doubled the responsive reserve-ammo number size from `clamp(25px,3.2vw,40px)` to `clamp(50px,6.4vw,80px)`.
+- Added the override after the existing HUD calibration styles so later legacy rules do not reduce the new size.
+- Kept the four values, printed artwork labels, positioning, and gameplay logic unchanged.
+- No browser/device visual test or deployment verification has been performed.
+- Source commit: c051766b8df30367cca41c03ed9acaa5e8f9a4aa.
