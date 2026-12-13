@@ -419,3 +419,14 @@ User approved proceeding with the assistant's recommended design and left the vi
 - Game source commit: `ac3e7a02a66ad86ea87c2033b309e3b38f95059d`.
 - Inline JavaScript syntax compilation passed. No live browser visual/playability check has been performed, and GitHub Pages deployment is not yet confirmed.
 - Next: user should inspect the bottom HUD on desktop and landscape mobile, including the damage expressions and control/weapon clearance. Fix only any specific visual/layout issue reported.
+
+
+## 2026-12-13 — Fix Web Audio activation on game start
+
+User reported hearing no demon sounds during playtesting. Inspection confirmed that the shared demon-groan trigger and synthesised groan sound were present, but the browser audio context was not explicitly resumed from the Start interaction. It was only initialised/resumed later when sound was requested from the animation/update loop; browser autoplay policies can block that.
+
+- Updated the Start, level-select and Resume click handlers to call the existing `audioReady()` directly from the user interaction before resetting/resuming gameplay.
+- Left groan trigger logic, 5.2-unit proximity threshold, line-of-sight condition, 3.1-second cooldown, sound synthesis and volumes unchanged.
+- Game commit: `b655ef9396ae026dd51bf66a695efd18aa9b9dd4`.
+- Inline JavaScript syntax compilation passed. No browser audio test or deployment confirmation yet.
+- Next: after the Pages deployment, start a level and approach a demon; confirm the groan and other game sounds are audible. If sound remains absent, inspect browser/device audio restrictions separately.
