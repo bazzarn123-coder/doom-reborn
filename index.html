@@ -745,7 +745,7 @@ function reset(startLevel=1){
  document.getElementById('help').textContent='LEVEL 1 · COLLECT ACCESS CARDS AND ACTIVATE THE COLOURED PANELS';setWeapon('rifle');document.getElementById('bossBar').style.display='none';
  document.getElementById('health').textContent='100';document.getElementById('armor').textContent='25';document.getElementById('ammo').textContent='40';document.getElementById('shells').textContent='8';
  announceLevel('LEVEL 1 · THE FACILITY');requestLandscape();running=true;last=performance.now();canvas.requestPointerLock?.();
- if(startLevel>1){const loaders=[null,loadLevelTwo,loadLevelThree,loadLevelFour,loadLevelFive];loaders[startLevel]?.();}
+ if(startLevel>1){const loaders=[null,null,loadLevelTwo,loadLevelThree,loadLevelFour,loadLevelFive];loaders[startLevel]?.();}
 }
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
 document.getElementById('start').onclick=()=>reset();
