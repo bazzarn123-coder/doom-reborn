@@ -93,7 +93,15 @@ const exitFade=document.getElementById('exitFade'),exitSprite=new Image();exitSp
 const wallTextures={brick:[],bloodBrick:[],stone:[],lightMetal:[],darkMetal:[]};
 function loadWallTexture(file,group,index){
  const img=new Image();
- img.onload=()=>{wallTextures[group][index]=img};
+ img.onload=()=>{
+  const mirror=document.createElement('canvas');
+  mirror.width=img.naturalWidth;mirror.height=img.naturalHeight;
+  const mirrorCtx=mirror.getContext('2d');
+  mirrorCtx.translate(mirror.width,0);mirrorCtx.scale(-1,1);
+  mirrorCtx.drawImage(img,0,0);
+  img._mirrorCanvas=mirror;
+  wallTextures[group][index]=img;
+ };
  img.onerror=()=>console.warn('Wall texture unavailable: '+file);
  img.src=encodeURI(file)+'?v=20261213-wallfix';
 }
@@ -521,20 +529,22 @@ for(let x=0;x<W;x+=2){
  let a=player.a+(x/W-.5)*Math.PI/3,hit=cast(a),dist=hit.d*Math.cos(a-player.a),height=Math.min(H*1.5,H/(dist+.0001)*.82),top=horizon-height/2;
  zbuf[x]=dist;zbuf[x+1]=dist;
  const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y);
- const variant=0; // Keep one seamless wall tile across adjacent wall cells.
  const textureSets={1:wallTextures.brick,2:wallTextures.stone,3:wallTextures.lightMetal,4:wallTextures.darkMetal,5:wallTextures.stone};
  const textureSet=textureSets[levelNumber]||wallTextures.brick;
- const texture=textureSet[variant]||textureSet[0];
+ const baseTexture=textureSet[0];
+ const texture=((tileX+tileY)&1)&&baseTexture?baseTexture._mirrorCanvas:baseTexture;
+ const textureWidth=texture&&(texture.naturalWidth||texture.width);
+ const textureHeight=texture&&(texture.naturalHeight||texture.height);
  const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;
- if(texture&&texture.complete&&texture.naturalWidth){
-  const sourceWidth=Math.min(texture.naturalWidth,Math.max(1,texture.naturalWidth*2/W));
-  const sourceX=tex*texture.naturalWidth;
-  const firstWidth=Math.min(sourceWidth,texture.naturalWidth-sourceX);
+ if(texture&&textureWidth&&textureHeight){
+  const sourceWidth=Math.min(textureWidth,Math.max(1,textureWidth*2/W));
+  const sourceX=tex*textureWidth;
+  const firstWidth=Math.min(sourceWidth,textureWidth-sourceX);
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(texture,sourceX,0,firstWidth,texture.naturalHeight,x,top,3*firstWidth/sourceWidth,height);
+  ctx.drawImage(texture,sourceX,0,firstWidth,textureHeight,x,top,3*firstWidth/sourceWidth,height);
   if(firstWidth<sourceWidth){
    const remainingWidth=sourceWidth-firstWidth;
-   ctx.drawImage(texture,0,0,remainingWidth,texture.naturalHeight,x+3*firstWidth/sourceWidth,top,3*remainingWidth/sourceWidth,height);
+   ctx.drawImage(texture,0,0,remainingWidth,textureHeight,x+3*firstWidth/sourceWidth,top,3*remainingWidth/sourceWidth,height);
   }
  }else{
   ctx.fillStyle=levelNumber===5?'#51201f':levelNumber===2?'#51483e':'#44494b';
