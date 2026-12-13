@@ -525,3 +525,11 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Restricted mirrored-tile selection in the shared renderer to Level 1 (Blood Brick). Levels 2–5 now use their original unmirrored wall images. The in-memory mirrored canvases remain available for the Level 1 brick experiment.
 - Game-code commit: `638199e67dbae7ba5bb51dc8330a71cf4b767633`. Only the texture-selection condition in `index.html` changed.
 - Status: the Level 2 distortion is addressed in source; live deployment/playtest of this follow-up commit is pending. The wall seam problem remains open and unresolved. Next investigation should inspect source image edge pixels and renderer sampling rather than apply another speculative visual tweak.
+
+
+## 2026-12-13 — Exact-pixel wall ray sampling
+- Removed the shared wall renderer's two-pixel ray stride / three-pixel overlapping draw and fractional horizontal source crops.
+- The renderer now casts per screen column and draws a one-pixel-wide slice using a nearest-neighbour source texel with smoothing disabled. Wall assignments, Level One mirror selection, shading and exit rendering remain unchanged.
+- Canvas 2D has no configurable WebGL `REPEAT` or mipmap settings; this path uses `drawImage` rather than a GPU texture sampler.
+- Source commit: `d0672fb97a466d2f44f98abd834ccdd5a5b3dc7e`. Inline JavaScript syntax validation passed. Live visual verification remains outstanding; full-width raycasting performs approximately twice as many wall casts as the previous two-pixel stride, so performance should also be observed.
+- Conversation continuity: see `CHAT_HISTORY.md`.
