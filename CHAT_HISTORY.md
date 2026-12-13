@@ -507,3 +507,11 @@ User clarified that the reserve value visually beside BULL should sit at the SHE
 - Game source commit: d90c12712c8b046b1cf2fbb4d635b2c1b95b4e12.
 - README commit: 9f3e26585804e48241997b22de334b72cc889f19.
 - No browser visual test or live deployment verification has been performed.
+
+
+## 2026-12-13 — Restore splash-screen start button wording
+
+- Changed the single splash-screen button label from **START GAME** back to **ENTER THE FACILITY**, as requested. The temporary five-button level selector remains removed.
+- No gameplay or layout changes.
+- Game source commit: d4b9ca74c8d79b43de797efd67cb98defe3d885a.
+- No browser visual test or live deployment verification has been performed.
