@@ -11,7 +11,7 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 - Shooting, ammunition, health, armour, pickups, and kill counter.
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
-- HUD, sound toggle, automap, and mobile landscape prompt.
+- Classic bottom status-bar HUD with a central pixel-art marine portrait that changes expression on damage and at low health; health, armour, kills, ammunition, weapon, keycards and switches remain displayed. Sound toggle, automap, and mobile landscape prompt.
 - Walls use the repository's uploaded repeating textures: Blood Brick (Level 1), Damp Rock (Levels 2 and 5), Light Metal (Level 3), and Dark Metal (Level 4). A mirrored-tile seam-reduction trial is currently awaiting the user's Level 2 playtest. Doors, switches and machinery retain their existing metal finishes. Level Four retains its darker lighting and heavy vignette.
 
 ## Art assets
@@ -603,3 +603,14 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - No browser audio test or GitHub Pages deployment verification has been performed. The perceived sound quality, audibility, and trigger distance still need user playtesting.
 
 **Next:** Playtest the groan cue and the new rifle/pistol centreline hit detection after deployment. Adjust either independently if needed.
+
+
+### 2026-12-13 — Classic bottom marine status HUD
+
+- Replaced the top-of-screen status strip with a DOOM-inspired industrial status bar fixed to the bottom of the gameplay view.
+- Reorganised the existing health, armour, kill count, ammunition, shell count, weapon, keycard and switch values around a central marine portrait. Existing DOM IDs and gameplay stat updates were retained.
+- Added a small original pixel-art marine portrait drawn to a dedicated 64 × 64 canvas. The expression changes during a damage flash and becomes more strained as health falls; no external sprite asset is required.
+- Moved the first-person weapon upward to sit above the new status panel. On landscape mobile layouts, the panel is narrower and the movement/look joysticks and action buttons are raised to keep clear of it. The portrait and bottom HUD are hidden in the existing portrait-orientation rotate prompt.
+- Source commit: `ac3e7a02a66ad86ea87c2033b309e3b38f95059d`.
+- **Checks performed:** the complete inline JavaScript passed `new Function(...)` syntax compilation. The existing stat element IDs were preserved. No browser visual test, gameplay test, mobile layout test or GitHub Pages deployment confirmation has yet been completed.
+- **Next check:** inspect the bottom bar and portrait at desktop and landscape-mobile sizes; confirm the face reacts when the player takes damage and that the raised weapon and touch controls remain unobstructed.
