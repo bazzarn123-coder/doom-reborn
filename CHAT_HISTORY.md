@@ -470,3 +470,13 @@ User identified the current HUD spacing in the repository screenshot and asked f
 - Investigated the reported Level 1-to-Level 2 health drop. The transition calls `resupplyForNextLevel()` (ammo and shells only), then `loadLevelTwo()`; that loader does not set `player.hp`. Health persists between levels. `reset()` only sets health to 100 for a new game. Health otherwise changes through combat damage or health pickups.
 - No gameplay health change was made because the inspected transition contains no health reset to correct. Need a check of the displayed health immediately before entering the exit and immediately after Level 2 becomes playable to distinguish damage immediately before the exit from a display/timing issue.
 - No browser/device test or deployment confirmation performed.
+
+
+## 2026-12-13 — Lower the marked HUD readouts
+
+- Located and inspected `Screenshot_hopefully last attempt .jpg` in the repository root, including its yellow annotations.
+- The annotations identify the HEALTH number, weapon selector digits, and reserve-ammunition values for a downward adjustment.
+- Added a final CSS override moving those three readout groups down by 5px inside their existing panels. No gameplay logic, panel dimensions, or mobile controls were changed.
+- Game source commit: `5ac69108cf321d79968c4fd1175ecf8cc9fbd90f`.
+- README commit: `cb27fcd2cc3c9122f37ea8a046e8b677c6a55f20`.
+- No browser/device visual test or live deployment verification has been performed.
