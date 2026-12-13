@@ -740,3 +740,5 @@ HUD note: The temporary 14px downward readout offset was removed, restoring the 
 - Added a final, narrowly scoped reserve-panel override after the later HUD styles: a 3px row gap with the existing 1px invisible leading spacer retained. This is intended to preserve the current downward position while making the requested gaps effective.
 - No other HUD elements or gameplay code were changed.
 - No browser visual test or live deployment verification was performed; awaiting the user's visual check.
+
+Reserve-ammo row spacing was restored to the earlier four-row layout, retaining the 4px invisible leading spacer and existing 1px value offset.
