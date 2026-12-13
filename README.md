@@ -742,3 +742,9 @@ HUD note: The temporary 14px downward readout offset was removed, restoring the 
 - No browser visual test or live deployment verification was performed; awaiting the user's visual check.
 
 Reserve-ammo row spacing was restored to the earlier four-row layout, retaining the 4px invisible leading spacer and existing 1px value offset.
+
+
+### 2026-12-13 — Four-pixel reserve-ammo row spacing trial
+
+- Added a 4px grid row gap to the reserve-ammo stack so the four values have even spacing. Retained the 4px invisible leading spacer, existing value offset, and all other HUD styling.
+- No browser visual test or live deployment verification was performed; awaiting the user's visual check.
