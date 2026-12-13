@@ -496,3 +496,14 @@ Applied a 2px downward offset to the HEALTH value, ARMS weapon selector numbers,
 
 ## HUD one-row readout drop
 User clarified that the reserve value visually beside BULL should sit at the SHEL row, using one reserve-row spacing as the vertical reference. Applied a 14px downward offset to HEALTH, ARMS selector numbers, and all RESERVE values, leaving artwork and panel geometry unchanged. Awaiting user inspection; not visually browser-tested.
+
+
+
+## 2026-12-13 — Remove temporary level-jump controls from splash screen
+
+- User requested a simplified opening screen with only a start-game action.
+- Removed the temporary heading and five level-jump buttons from the splash screen, and removed their click-handler registration. Renamed the remaining start button to **START GAME**.
+- Normal progression between levels through the in-game exits is unchanged. No HUD, level content, or gameplay systems were modified.
+- Game source commit: d90c12712c8b046b1cf2fbb4d635b2c1b95b4e12.
+- README commit: 9f3e26585804e48241997b22de334b72cc889f19.
+- No browser visual test or live deployment verification has been performed.
