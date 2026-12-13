@@ -682,3 +682,6 @@ Moved the HEALTH value, ARMS selector numbers, and RESERVE ammo values down by a
 
 
 - Removed the temporary five-button level-jump selector from the opening splash screen. The start screen now presents a single **START GAME** button; normal level progression through gameplay exits remains unchanged.
+
+
+HUD note: The temporary 14px downward readout offset was removed, restoring the previous positioning.
