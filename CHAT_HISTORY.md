@@ -492,3 +492,7 @@ User identified the current HUD spacing in the repository screenshot and asked f
 
 ## HUD readout alignment trial
 Applied a 2px downward offset to the HEALTH value, ARMS weapon selector numbers, and RESERVE ammo values only. No HUD panel sizing or layout changes. User will inspect the result; no visual browser/device verification was performed.
+
+
+## HUD one-row readout drop
+User clarified that the reserve value visually beside BULL should sit at the SHEL row, using one reserve-row spacing as the vertical reference. Applied a 14px downward offset to HEALTH, ARMS selector numbers, and all RESERVE values, leaving artwork and panel geometry unchanged. Awaiting user inspection; not visually browser-tested.
