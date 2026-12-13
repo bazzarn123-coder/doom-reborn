@@ -523,3 +523,10 @@ User clarified that the reserve value visually beside BULL should sit at the SHE
 - Left other HUD styling, layout, and game logic unchanged.
 - Game source commit: 6edda9a7436131f697826aa03c007f152f21b881.
 - No browser visual test or live deployment verification has been performed.
+
+
+## 2026-12-13 — One-pixel reserve-ammo alignment trial
+
+- User confirmed the reserve-ammo values were visible again after removing the previous 14px adjustment, and requested a much smaller downward movement.
+- Applied a 1px downward offset to only the four live reserve-ammo numbers (BULL, SHEL, ROKT and CELL). The HEALTH value, ARMS selector, labels, artwork, panel geometry and gameplay logic are unchanged.
+- No browser visual test or live deployment verification has been performed; awaiting the user's visual check.
