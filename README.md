@@ -614,3 +614,11 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Source commit: `ac3e7a02a66ad86ea87c2033b309e3b38f95059d`.
 - **Checks performed:** the complete inline JavaScript passed `new Function(...)` syntax compilation. The existing stat element IDs were preserved. No browser visual test, gameplay test, mobile layout test or GitHub Pages deployment confirmation has yet been completed.
 - **Next check:** inspect the bottom bar and portrait at desktop and landscape-mobile sizes; confirm the face reacts when the player takes damage and that the raised weapon and touch controls remain unobstructed.
+
+
+### 2026-12-13 — Unlock Web Audio from the game-start gesture
+
+- Investigated the report that no demon groans were audible. The groan cue was present in the shared enemy update loop, but audio initialisation/resume was only attempted when sounds were played from the animation loop. Browsers can keep Web Audio suspended until it is resumed directly in a user-activation handler.
+- Updated the Start button, level-select buttons and Resume button handlers to call the existing `audioReady()` before entering/resuming gameplay. No enemy trigger distances, cooldowns, sound synthesis, volume levels, or gameplay behaviour were changed.
+- Game-code commit: `b655ef9396ae026dd51bf66a695efd18aa9b9dd4`.
+- The complete inline JavaScript passed syntax compilation. Actual browser audio playback and Pages deployment are not yet confirmed.
