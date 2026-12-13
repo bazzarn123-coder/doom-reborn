@@ -1213,3 +1213,30 @@ requestAnimationFrame(frame);
   #hud .weaponSlots b{font-size:clamp(12px,1.35vw,17px)!important}
 }
 </style>
+
+
+<style id="hud-panel-gap-correction">
+/* Align each readout with the artwork panel beneath it; reserve column four for the face. */
+#hud{
+  grid-template-columns:15.2fr 18fr 11fr 9fr 18fr 26.3fr!important;
+  column-gap:0!important;
+  row-gap:0!important;
+}
+#hud .ammoCell{grid-column:1!important}
+#hud .healthCell{grid-column:2!important}
+#hud .armsCell{grid-column:3!important;min-width:0!important;overflow:hidden!important}
+#hud .armorCell{grid-column:5!important}
+#hud .reserveCell{grid-column:6!important}
+#hud .weaponSlots{gap:0!important;margin:0!important}
+#hud .doomCell{margin:0!important}
+@media(pointer:coarse),(max-width:1000px){
+  #hud{
+    width:min(600px,62vw)!important;
+    height:82px!important;
+    min-height:82px!important;
+    grid-template-columns:15.2fr 18fr 11fr 9fr 18fr 26.3fr!important;
+    column-gap:0!important;
+    row-gap:0!important;
+  }
+}
+</style>
