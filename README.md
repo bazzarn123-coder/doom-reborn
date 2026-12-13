@@ -699,3 +699,12 @@ HUD note: The temporary 14px downward readout offset was removed, restoring the 
 - User reported that the previous 1px downward movement was insufficient and requested a 5px adjustment.
 - Changed the reserve-number offset from 1px to 5px total (not an additional 5px), affecting only the four live BULL, SHEL, ROKT and CELL values. All other HUD elements and gameplay logic remain unchanged.
 - No browser visual test or live deployment verification has been performed; awaiting the user's visual check.
+
+
+### 2026-12-13 — Reserve-ammo vertical alignment: padding trial
+
+- User reported that the five-pixel downward position offset made the reserve values disappear and asked to approach the alignment by reducing the padding beneath them instead.
+- Reverted the reserve-number offset from 5px to the preceding 1px trial position.
+- Changed only the reserve panel's bottom padding from the existing 12px to 8px. The intent is to move the four stacked values slightly lower by changing the available row space, without translating the glyphs farther down.
+- Scope is limited to the four reserve-ammo values and their containing reserve panel. Health, weapon selector, other HUD readouts, and gameplay are unchanged.
+- No browser visual test or live deployment verification was performed. Await the user's visual feedback before making another adjustment.
