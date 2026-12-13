@@ -448,3 +448,15 @@ User reported hearing no demon sounds during playtesting. Inspection confirmed t
 - Preserved existing gameplay state IDs for health, armour, ammo, shells, kills, keys, switches and weapon selection. Bullet reserve display is synchronised with the current bullet ammunition value; unavailable rocket and cell reserves display zero.
 - Game commits: `104f86486ad41bcbed996f1bb8c4b472e44f92d6` (HUD rebuild) and `e12006153be78d39f65ce0c5100e3355f651466d` (bullet reserve synchronisation).
 - The inline JavaScript passed syntax compilation before the HUD rebuild commit. No browser screenshot comparison, device test or GitHub Pages deployment has yet been confirmed.
+
+
+## 2026-12-13 — HUD gap adjustments from Screenshot_gaps.jpg
+
+User identified the current HUD spacing in the repository screenshot and asked for unnecessary gaps to be reduced while increasing spacing where the HUD sections need clearer separation.
+
+- Confirmed the correct project is `bazzarn123-coder/doom-reborn` and inspected `Screenshot_gaps.jpg`, `README.md`, `CHAT_HISTORY.md`, and the final HUD CSS in `index.html`.
+- Widened the HUD cap from 760px to 800px (still limited to 90vw) to reduce the outside gaps beside the mobile controls.
+- Reduced horizontal edge padding to 5px on larger layouts and 3px on coarse/mobile layouts; increased internal column spacing to 9px on larger layouts and 5px on coarse/mobile layouts.
+- Preserved the HUD's existing five readout columns, stone appearance, red numbers, contents, portrait treatment, and joystick/action-control positions.
+- Game source commit: `b4f0a4158d92ecf6443ffd544cb808f9bdda122b`.
+- No browser or device visual test has been performed. The user should inspect the deployed landscape-mobile HUD and confirm the outside gaps and internal section spacing, especially clearance from both joysticks.
