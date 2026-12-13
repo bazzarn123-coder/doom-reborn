@@ -438,3 +438,13 @@ User reported hearing no demon sounds during playtesting. Inspection confirmed t
 - Added explicit numbered weapon slots and retained the existing health, armour, ammo, shells, kills, keys, switches and marine portrait elements.
 - Left MAP and SOUND toggle positions unchanged; fire, swap and use controls remain grouped in the existing mobile action area.
 - JavaScript syntax check passed. Visual/device testing and GitHub Pages deployment have not yet been confirmed.
+
+
+### 2026-12-13 — Rebuild the classic stone DOOM status bar
+
+- Used the new repository screenshot as the visual reference and replaced the previous modern three-section HUD with a six-part classic status bar: AMMO, HEALTH, numbered ARMS, central marine portrait, ARMOR percentage, and a four-type ammunition reserve panel.
+- Replaced the helmeted procedural portrait with a bare-headed pixel-art marine face. Damage and low-health expressions remain dynamic.
+- Added a layered, mottled grey stone-like panel treatment and larger chunky blood-red numeric readouts. The bar remains centred and narrower on mobile landscape to preserve space at the sides for the joysticks; portrait mode keeps the existing rotate prompt behaviour.
+- Preserved existing gameplay state IDs for health, armour, ammo, shells, kills, keys, switches and weapon selection. Bullet reserve display is synchronised with the current bullet ammunition value; unavailable rocket and cell reserves display zero.
+- Game commits: `104f86486ad41bcbed996f1bb8c4b472e44f92d6` (HUD rebuild) and `e12006153be78d39f65ce0c5100e3355f651466d` (bullet reserve synchronisation).
+- The inline JavaScript passed syntax compilation before the HUD rebuild commit. No browser screenshot comparison, device test or GitHub Pages deployment has yet been confirmed.
