@@ -724,3 +724,11 @@ HUD note: The temporary 14px downward readout offset was removed, restoring the 
 - Added a 1px grid row gap between reserve rows and reduced the invisible spacer from 4px to 3px to compensate, preserving the first value's starting position as closely as the grid layout allows.
 - Kept the 12px bottom padding and existing 1px number offset. No other HUD elements or gameplay code were changed.
 - No browser visual test or live deployment verification was performed; awaiting the user's visual check.
+
+
+### 2026-12-13 — Reserve-ammo 3px row-gap trial
+
+- User reported the 1px gap produced little visible change and requested a 3px gap between reserve values.
+- Increased the reserve grid row gap from 1px to 3px. Reduced the invisible leading spacer from 3px to 1px so the combined spacer-plus-first-gap remains 4px, keeping the first value's starting position as close as possible.
+- Kept the 12px bottom padding and existing 1px number offset. No other HUD elements or gameplay code were changed.
+- No browser visual test or live deployment verification was performed; awaiting the user's visual check.
