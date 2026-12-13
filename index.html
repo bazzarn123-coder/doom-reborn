@@ -1381,16 +1381,10 @@ requestAnimationFrame(frame);
 
 
 <style id="hud-reserve-four-pixel-row-gap">
-/* Trial: restore the original 4px spacer and add a second 4px invisible spacer above it. */
+/* Keep two invisible 4px leading lines and create explicit 4px tracks between value rows. */
 #hud .reserveCell{
-  grid-template-rows:4px 4px repeat(4,minmax(0,1fr))!important;
-  row-gap:4px!important;
-}
-#hud .reserveCell::before{
-  grid-column:1;
-  grid-row:2;
-  height:4px;
-  visibility:hidden;
+  grid-template-rows:4px 4px minmax(0,1fr) 4px minmax(0,1fr) 4px minmax(0,1fr) 4px minmax(0,1fr)!important;
+  row-gap:0!important;
 }
 #hud .reserveCell::after{
   content:"";
@@ -1400,4 +1394,13 @@ requestAnimationFrame(frame);
   height:4px;
   visibility:hidden;
 }
+#hud .reserveCell::before{
+  grid-column:1;
+  grid-row:2;
+  height:4px;
+}
+#hud .reserveCell div:nth-of-type(1){grid-row:3!important}
+#hud .reserveCell div:nth-of-type(2){grid-row:5!important}
+#hud .reserveCell div:nth-of-type(3){grid-row:7!important}
+#hud .reserveCell div:nth-of-type(4){grid-row:9!important}
 </style>
