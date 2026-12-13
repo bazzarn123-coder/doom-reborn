@@ -111,13 +111,48 @@ html,body{height:100%;height:100dvh}
  #stickBase{left:max(10px,env(safe-area-inset-left))!important}
  #lookBase{right:max(10px,env(safe-area-inset-right))!important}
 }
+
+/* Rebuilt stone-and-pixel status bar, based on the reference screenshot. */
+#hud{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;transform:translateX(-50%)!important;width:min(760px,68vw)!important;height:104px!important;min-height:104px!important;padding:7px 9px calc(7px + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:1fr 1fr 1.05fr 72px 1fr 1.05fr!important;grid-template-rows:1fr!important;gap:7px!important;align-items:center!important;overflow:hidden;background-color:#55534e!important;background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 5px),repeating-linear-gradient(90deg,rgba(220,213,194,.08) 0 1px,transparent 1px 4px),linear-gradient(180deg,#77766e 0%,#555650 12%,#36383a 18%,#5c5b55 52%,#343638 100%)!important;border:3px solid #858176!important;border-bottom:0!important;box-shadow:0 -4px 18px #000c,inset 0 2px 0 #c8c0ae66,inset 0 -5px 0 #17191b!important;z-index:7!important;pointer-events:none!important;color:#ddd5c3!important;font-family:monospace!important}
+#hud:before{content:"";position:absolute;inset:5px;pointer-events:none;border:1px solid #b7b09c55;box-shadow:inset 0 0 14px #0008}
+#hud .doomCell{position:relative;z-index:1;display:flex;min-width:0;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:2px solid #17191b55;text-shadow:2px 2px #130b09}
+#hud .doomCell>span{font-size:clamp(10px,1.1vw,14px);font-weight:900;letter-spacing:1px;color:#d7d0bd}
+#hud .doomCell>b{font-family:monospace;font-size:clamp(27px,3vw,39px);font-weight:1000;line-height:1;color:#c9000b;text-shadow:2px 2px #380508,0 0 4px #a00000;letter-spacing:-2px}
+#hud .doomCell>b i{font-style:normal}
+#hud .armsCell{border:0}
+#hud .armsCell>span{font-size:clamp(10px,1vw,13px)}
+#hud .weaponSlots{display:grid!important;grid-template-columns:repeat(3,1fr);gap:2px!important;width:100%;max-width:88px}
+#hud .weaponSlots b{display:block;text-align:center;font-size:clamp(16px,1.8vw,23px)!important;line-height:1.1;padding:2px!important;color:#d7cdb7;border:1px solid #1c1b19!important;background:#292a29!important;text-shadow:1px 2px #000}
+#hud .weaponSlots b.active{color:#f20b13!important;background:#51080b!important;border:1px solid #d12629!important;box-shadow:inset 0 0 0 1px #180507!important}
+#hud #weaponName{font-size:8px;color:#c8bda6;letter-spacing:1px}
+#hud .faceFrame{position:relative;z-index:1;width:70px!important;height:78px!important;display:grid;place-items:center;background:linear-gradient(135deg,#858174,#343638 45%,#17191b)!important;border:3px solid #a49a83!important;box-shadow:inset 0 0 0 2px #17191b,0 2px 6px #000!important}
+#hud #marineFace{display:block;width:64px!important;height:64px!important;image-rendering:pixelated}
+#hud .armorCell{border:0}
+#hud .reserveCell{position:relative;z-index:1;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;gap:3px 8px;font-size:clamp(8px,.85vw,11px);font-weight:bold;text-shadow:1px 2px #000}
+#hud .reserveCell div{display:flex;justify-content:space-between;gap:5px;color:#d4cbb7}
+#hud .reserveCell b{color:#f0d65b;font-size:1.15em}
+#hud .hudHidden{display:none}
+@media(pointer:coarse),(max-width:1000px){
+ #hud{width:min(760px,68vw)!important;height:92px!important;min-height:92px!important;grid-template-columns:1fr 1fr 1fr 58px 1fr 1.05fr!important;gap:3px!important;padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important}
+ #hud .doomCell>span{font-size:clamp(8px,1.05vw,11px)}
+ #hud .doomCell>b{font-size:clamp(22px,3vw,32px)}
+ #hud .faceFrame{width:56px!important;height:64px!important}
+ #hud #marineFace{width:50px!important;height:50px!important}
+ #hud .reserveCell{font-size:clamp(7px,.9vw,9px);gap:2px 5px}
+ #hud .weaponSlots{max-width:68px}
+ #hud .weaponSlots b{font-size:17px!important}
+ #stickBase,#lookBase{bottom:max(10px,env(safe-area-inset-bottom))!important}
+ #mobile .actions{bottom:calc(max(10px,env(safe-area-inset-bottom)) + clamp(100px,17vh,138px))!important}
+}
+@media(orientation:portrait) and (max-width:1000px){#hud{visibility:hidden!important}}
+
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="exitFade" aria-hidden="true"></div><div id="levelBanner" aria-live="polite"></div>
 <div id="help">WASD MOVE · MOUSE LOOK · CLICK / SPACE FIRE · SHIFT RUN · E ACTIVATE / EXIT · ESC PAUSE</div>
-<div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud"><div class="hudGroup hudLeft"><div class="doomStat"><span>HEALTH</span><b id="health">100</b></div><div class="doomStat"><span>ARMOR</span><b><i id="armor">25</i>%</b></div><div class="doomStat"><span>KILLS</span><b id="kills">0</b></div></div><div class="faceFrame"><canvas id="marineFace" width="64" height="64" aria-label="Marine status portrait"></canvas></div><div class="hudGroup hudRight"><div class="doomStat ammoStat"><span>AMMO</span><b id="ammo">40</b><small>SHELLS <i id="shells">8</i></small></div><div class="doomStat weaponStat"><span>ARMS</span><div class="weaponSlots"><b id="weaponSlot1" class="active">1</b><b id="weaponSlot2">2</b><b id="weaponSlot3">3</b></div><small id="weaponName">RIFLE</small></div><div class="doomExtra"><span id="cardStat">KEYS <b id="key">Y:NO R:NO B:NO</b></span><span>SWITCHES <b id="switches">0/3</b></span></div></div></div>
+<div id="bossBar">THE WARDEN<div id="bossTrack"><div id="bossFill"></div></div></div><button id="soundToggle" type="button" aria-label="Toggle sound">SOUND: ON</button><button id="mapToggle" type="button" aria-label="Toggle automap">MAP: ON</button><div id="hud" aria-label="Classic status bar"><div class="doomCell ammoCell"><span>AMMO</span><b id="ammo">40</b></div><div class="doomCell healthCell"><span>HEALTH</span><b id="health">100</b></div><div class="doomCell armsCell"><span>ARMS</span><div class="weaponSlots"><b id="weaponSlot1" class="active">1</b><b id="weaponSlot2">2</b><b id="weaponSlot3">3</b></div><small id="weaponName">RIFLE</small></div><div class="faceFrame"><canvas id="marineFace" width="64" height="64" aria-label="Marine status portrait"></canvas></div><div class="doomCell armorCell"><span>ARMOR</span><b><i id="armor">25</i>%</b></div><div class="reserveCell"><div><span>BULL</span><b id="reserveBullets">40</b></div><div><span>SHEL</span><b id="shells">8</b></div><div><span>ROKT</span><b>0</b></div><div><span>CELL</span><b>0</b></div></div><div class="hudHidden" aria-hidden="true"><b id="kills">0</b><span id="cardStat">KEYS <b id="key">Y:NO R:NO B:NO</b></span><b id="switches">0/3</b></div></div>
 <div id="mobile"><div id="stickBase"><div id="stickKnob"></div></div><div id="lookBase" aria-label="Right joystick to turn and aim"><div id="lookKnob"></div></div><div class="actions"><button id="run">RUN</button><button id="use">USE</button><button id="swap">SWAP</button><button id="fire">FIRE</button></div></div>
 <div id="rotatePrompt"><div class="rotateCard"><span class="phone">↻</span><h2>LANDSCAPE REQUIRED</h2><p>Turn your phone sideways to play DOOM: REBORN.</p></div></div>
 <div id="overlay"><div id="panel"><h1>DOOM: REBORN</h1><p>Four stages lead to the Blackout Ward. Level Five is the final boss arena.</p><p class="small">WASD to move · Mouse to aim · Click or SPACE to fire<br>SHIFT to sprint · E to activate coloured switches and the exit · ESC to pause</p><button id="start">ENTER THE FACILITY</button><div id="levelSelect"><p class="small">TEMPORARY WALL-CHECK · JUMP TO LEVEL</p><div class="levelButtons"><button type="button" data-level="1">LEVEL 1</button><button type="button" data-level="2">LEVEL 2</button><button type="button" data-level="3">LEVEL 3</button><button type="button" data-level="4">LEVEL 4</button><button type="button" data-level="5">LEVEL 5</button></div></div><p class="small">A browser-based retro FPS prototype. Headphones recommended.</p></div></div>
@@ -840,32 +875,26 @@ function drawMarineFace(){
  const g=faceCtx,hp=player.hp,low=hp<=35,critical=hp<=15,hurt=damage>.025;
  g.clearRect(0,0,64,64);g.imageSmoothingEnabled=false;
  const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
- // Dark portrait backing and the marine's olive combat helmet.
- r(0,0,64,64,'#101619');r(4,4,56,56,'#222a2a');
- r(10,7,44,12,'#17251f');r(13,4,38,10,'#405b43');r(17,2,30,7,'#62774d');
- r(9,12,46,8,'#344b37');r(7,16,10,9,'#253a30');r(47,16,10,9,'#253a30');
- r(13,17,38,35,'#b8754e');r(16,19,32,30,'#d99a69');
- // Hairline, ears and jaw shadow.
- r(13,18,5,9,'#7b4433');r(46,18,5,9,'#7b4433');r(17,17,30,5,'#563528');
- r(18,46,28,5,'#a96849');r(21,50,22,4,'#6f4034');
- // Helmet brow and cheek shadows.
- r(11,14,42,5,'#26362c');r(14,17,36,3,'#8c9b69');
- r(16,28,5,12,'#b97754');r(43,28,5,12,'#b97754');
- // Expression shifts with remaining health and the fresh damage flash.
- const brow=critical?'#4b2924':'#56372c',eye=critical?'#2b1718':'#261a18';
- if(hurt||low){r(18,25,11,3,brow);r(35,25,11,3,brow);r(19,28,10,4,eye);r(35,28,10,4,eye);r(21,29,4,2,'#f1d4b1');r(37,29,4,2,'#f1d4b1');}
- else{r(18,26,11,2,brow);r(35,26,11,2,brow);r(19,29,10,3,eye);r(35,29,10,3,eye);r(21,29,4,2,'#f2dfc0');r(37,29,4,2,'#f2dfc0');}
- r(29,31,6,9,'#b97855');r(27,39,10,2,'#96533f');
- if(hp<=0){r(19,29,10,3,'#201719');r(35,29,10,3,'#201719');r(21,30,5,2,'#8e2523');r(37,30,5,2,'#8e2523');r(25,43,15,4,'#281718');}
- else if(hurt||critical){r(23,44,18,6,'#32191a');r(26,44,12,2,'#f0d4b1');r(28,48,8,2,'#8d3d35');}
- else if(low){r(25,44,14,3,'#492321');r(28,45,8,1,'#d5b18c');}
- else{r(25,44,14,2,'#713b31');r(27,44,10,1,'#e3b08b');}
- // Small helmet rivets and cheek highlights.
- r(11,20,2,3,'#9b9c75');r(51,20,2,3,'#9b9c75');r(17,39,2,5,'#e6b183');r(45,39,2,5,'#e6b183');
- if(hurt){r(15,35,3,7,'#a72f2b');r(17,39,2,5,'#d64b3c');}
- if(critical){r(8,54,48,2,'#a32f29');}
-}
-function drawCrosshair(){const cx=W/2,cy=H/2,size=hitMarker>0?9:6;ctx.save();ctx.strokeStyle=hitMarker>0?'#ff5544':'#e8e2cf';ctx.globalAlpha=hitMarker>0?1:.72;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-size-3,cy);ctx.lineTo(cx-size,cy);ctx.moveTo(cx+size,cy);ctx.lineTo(cx+size+3,cy);ctx.moveTo(cx,cy-size-3);ctx.lineTo(cx,cy-size);ctx.moveTo(cx,cy+size);ctx.lineTo(cx,cy+size+3);ctx.stroke();if(hitMarker>0){ctx.beginPath();ctx.moveTo(cx-13,cy-13);ctx.lineTo(cx-7,cy-7);ctx.moveTo(cx+13,cy-13);ctx.lineTo(cx+7,cy-7);ctx.moveTo(cx-13,cy+13);ctx.lineTo(cx-7,cy+7);ctx.moveTo(cx+13,cy+13);ctx.lineTo(cx+7,cy+7);ctx.stroke()}ctx.restore()}
+ // Bare-headed marine portrait: dark hair, broad brow, square jaw and no helmet.
+ r(0,0,64,64,'#111719');r(4,3,56,58,'#242729');
+ r(12,7,40,11,'#33251f');r(15,4,34,8,'#59402d');r(18,3,28,5,'#765239');
+ r(10,13,8,13,'#5c3c2b');r(46,13,8,13,'#5c3c2b');
+ r(13,15,38,37,'#a96e4d');r(17,18,30,31,'#c58a61');
+ r(16,17,32,7,'#67442f');r(19,14,26,5,'#4b3327');
+ r(13,24,6,15,'#89553d');r(45,24,6,15,'#89553d');
+ const brow=critical?'#281c1a':'#3d2922',eye='#211b19';
+ r(17,25,13,4,brow);r(34,25,13,4,brow);
+ r(19,29,10,4,eye);r(35,29,10,4,eye);
+ r(21,29,4,2,'#e5d0ad');r(37,29,4,2,'#e5d0ad');
+ r(29,31,6,10,'#945d43');r(27,39,10,3,'#794833');
+ r(18,40,7,6,'#b77c59');r(39,40,7,6,'#b77c59');
+ if(hp<=0){r(19,29,10,4,'#171516');r(35,29,10,4,'#171516');r(23,44,18,5,'#251617');r(26,45,12,2,'#9b2924')}
+ else if(hurt||critical){r(23,44,18,6,'#321719');r(26,44,12,2,'#f0d4b1')}
+ else if(low){r(25,44,14,4,'#482321');r(28,45,8,1,'#d5b18c')}
+ else{r(24,44,16,3,'#65382e');r(27,44,10,1,'#e0aa82')}
+ r(15,35,3,7,hurt?'#c43b30':'#a66e50');r(46,35,3,7,'#a66e50');
+ if(critical){r(8,55,48,2,'#a32f29')}
+}function drawCrosshair(){const cx=W/2,cy=H/2,size=hitMarker>0?9:6;ctx.save();ctx.strokeStyle=hitMarker>0?'#ff5544':'#e8e2cf';ctx.globalAlpha=hitMarker>0?1:.72;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-size-3,cy);ctx.lineTo(cx-size,cy);ctx.moveTo(cx+size,cy);ctx.lineTo(cx+size+3,cy);ctx.moveTo(cx,cy-size-3);ctx.lineTo(cx,cy-size);ctx.moveTo(cx,cy+size);ctx.lineTo(cx,cy+size+3);ctx.stroke();if(hitMarker>0){ctx.beginPath();ctx.moveTo(cx-13,cy-13);ctx.lineTo(cx-7,cy-7);ctx.moveTo(cx+13,cy-13);ctx.lineTo(cx+7,cy-7);ctx.moveTo(cx-13,cy+13);ctx.lineTo(cx-7,cy+7);ctx.moveTo(cx+13,cy+13);ctx.lineTo(cx+7,cy+7);ctx.stroke()}ctx.restore()}
 function drawWeapon(){const scale=Math.min(W,H)/700,x=W/2+Math.sin(walkPhase)*2,y=H-(innerWidth<=1000?82:104)+8+Math.abs(Math.sin(walkPhase*2))*3+weaponKick*13;ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
 if(activeWeapon==='pistol'){ctx.fillStyle='#191d20';ctx.fillRect(-35,-45,70,60);ctx.fillStyle='#555e61';ctx.fillRect(-26,-104,52,65);ctx.fillStyle='#9aa19e';ctx.fillRect(-23,-112,46,9);ctx.fillStyle='#171b1d';ctx.fillRect(-18,-126,36,18);ctx.fillStyle='#6d3928';ctx.beginPath();ctx.moveTo(-22,-38);ctx.lineTo(22,-38);ctx.lineTo(30,26);ctx.lineTo(-30,26);ctx.closePath();ctx.fill();ctx.fillStyle='#b6b9ad';ctx.fillRect(-21,-89,42,4);if(flash>0){ctx.fillStyle='#fff0a2';ctx.beginPath();ctx.moveTo(-10,-119);ctx.lineTo(-22,-157);ctx.lineTo(0,-143);ctx.lineTo(22,-157);ctx.lineTo(10,-119);ctx.closePath();ctx.fill();}ctx.restore();return;}
 if(activeWeapon==='shotgun'){ctx.fillStyle='#17191c';ctx.beginPath();ctx.moveTo(-78,12);ctx.lineTo(-60,-70);ctx.lineTo(-42,-108);ctx.lineTo(42,-108);ctx.lineTo(60,-70);ctx.lineTo(78,12);ctx.closePath();ctx.fill();ctx.fillStyle='#6b4932';ctx.fillRect(-35,-106,70,55);ctx.fillStyle='#22292d';ctx.fillRect(-28,-150,56,70);ctx.fillStyle='#89918e';ctx.fillRect(-24,-157,48,13);ctx.fillStyle='#111719';ctx.fillRect(-22,-170,44,16);ctx.fillStyle='#a7aaa1';ctx.fillRect(-19,-166,38,5);ctx.fillStyle='#3b2b20';ctx.fillRect(-48,-70,96,17);ctx.fillStyle='#a56c42';ctx.fillRect(-48,-67,96,7);if(flash>0){ctx.fillStyle='#fff0a2';ctx.beginPath();ctx.moveTo(-25,-160);ctx.lineTo(-48,-205);ctx.lineTo(0,-185);ctx.lineTo(48,-205);ctx.lineTo(25,-160);ctx.closePath();ctx.fill()}ctx.restore();return;}
