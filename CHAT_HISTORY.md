@@ -294,3 +294,21 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - Texture variation is selected by fixed world-tile coordinates so the same wall tile retains its artwork as the player moves. The renderer samples the image horizontally from the ray's wall-hit coordinate and scales it to the wall slice. Distance/side shading remains; the old procedural brick courses, wall seams, random conduit/grille/placard details and decorative wall marks were removed.
 - Kept the existing ceiling, floor, ray casting, exit artwork/animation overlay, sprites, switches, maps, enemies, weapons, controls, combat and progression unchanged. No new image assets were added; all ten texture references point to the eight existing repository files (the two brick files are reused for Level 5).
 - Inline JavaScript syntax validation passed. No browser visual test or performance test has been performed. User should inspect all five levels for texture appearance, scale, orientation and visible repetition before further changes.
+
+
+## 2026-12-13 — Wall texture seam investigation and mirrored-tile trial
+
+- User reported visible seams between wall textures during Level 2 play. They confirmed repeated refreshes and an incognito session did not change the result; subsequent renderer adjustments also did not resolve it.
+- User proposed alternating the original wall image with a horizontally mirrored copy so neighbouring tiles meet edge-to-edge. This is the selected next approach.
+- Implemented a runtime mirrored canvas for each loaded wall texture and alternate original/mirrored images by world tile parity in the shared wall renderer. No uploaded texture files were edited.
+- The implementation is shared across all five levels; the user is specifically testing Level 2 (Damp Rock), where the seam is visible. This is not a Level 1-only change.
+- Commit: `0bdd9fe9d699aaa26d5cfc0239ecd0b8f578cf15` (short SHA `0bdd9fe`). Only `index.html` was changed in that commit.
+- **Not verified:** no browser or live deployment test has been performed. User is to test Level 2 after GitHub Pages deploys.
+- Workflow remains: one targeted change per commit; preserve prior working fixes; do not bundle unrelated edits. Use commit history for independent rollback.
+
+## 2026-12-13 — Level selection and previous wall seam attempts
+
+- Level-select button destinations were corrected in commit `b92f27261bdb5efc8358203c64da0def22852c17`; user tested and confirmed the buttons now select the intended levels.
+- First wall seam attempt committed as `d192172bc39f4ed5a5414b2d37aa85b14038b5bb`: stopped alternating between two different texture files and adjusted source cropping. User later confirmed visible seams remained.
+- Second wall sampling attempt committed as `9cb55e7` (full SHA not recorded in this chat); it changed sampling to wrap at the texture's right edge. User reported no apparent improvement.
+- The current mirrored-tile trial supersedes those unsuccessful seam attempts as the active experiment; do not assume it has worked until the user confirms.
