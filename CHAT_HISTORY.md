@@ -542,3 +542,11 @@ User clarified that the reserve value visually beside BULL should sit at the SHE
 ### 2026-12-13 — User redirected reserve-number alignment approach
 
 User said the five-pixel top offset made the four reserve values disappear and suggested reducing the padding underneath them instead. Reverted the number offset to the prior 1px position and reduced only the reserve panel's bottom padding from 12px to 8px. This is a small layout-space trial intended to move the values down without translating the glyphs beyond their clipped row. Do not change other HUD elements. Await user inspection; no browser or live deployment test was performed.
+
+
+### 2026-12-13 — Reserve-ammo invisible spacer trial
+
+- User suggested adding an invisible line above the first reserve value (40) as a clearer way to adjust the vertical placement.
+- Replaced the bottom-padding trial with a 4px invisible grid spacer at the top of the reserve panel. The four reserve rows remain in their existing order and share the remaining panel height.
+- Restored the reserve panel bottom padding to 12px and kept the reserve-number offset at 1px. No other HUD elements or gameplay code were changed.
+- No browser visual test or live deployment verification was performed. Await the user's visual feedback before further adjustment.
