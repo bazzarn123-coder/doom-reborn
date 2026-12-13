@@ -514,8 +514,12 @@ const horizon=H/2;
 // Solid near-black ceiling: removes per-pixel world-space roof sampling.
 ctx.fillStyle='#050505';ctx.fillRect(0,0,W,horizon);
 // Perspective-cast floor samples are calculated from player position and view direction.
-// This locks every stone and metal panel to the map, so it cannot slide as the player moves.
-// One restrained stone surface across every level: no bricks, plates, seams or grids.
+// The floor remains procedural and texture-free; only its restrained colour palette follows the level.
+const floorPalette=levelNumber===1
+ ?{base:'#68413f',fleck:'#a66a5c'}
+ :levelNumber===3||levelNumber===4
+ ?{base:'#555b60',fleck:'#92999e'}
+ :{base:'#75634b',fleck:'#b09a73'};
 const leftAngle=player.a-Math.PI/6,rightAngle=player.a+Math.PI/6;
 for(let sy=horizon+2;sy<H;sy+=3){
  const rowDist=(H*.41)/(sy-horizon);
@@ -529,10 +533,10 @@ for(let sy=horizon+2;sy<H;sy+=3){
   const fleck=Math.sin(wx*19.7+wy*13.1)*Math.sin(wy*17.3-wx*11.9);
   const tone=0.76+grain*.045+mottling*.035+fleck*.018;
   const light=Math.max(.24,1-rowDist/22);
-  ctx.fillStyle=shadeColor('#55595b',tone*light);
+  ctx.fillStyle=shadeColor(floorPalette.base,tone*light);
   ctx.fillRect(sx,sy,4,3);
   if(fleck>.94&&rowDist<9){
-   ctx.fillStyle=shadeColor('#85898a',light*.42);
+   ctx.fillStyle=shadeColor(floorPalette.fleck,light*.42);
    ctx.fillRect(sx+1,sy,1,1);
   }
  }
