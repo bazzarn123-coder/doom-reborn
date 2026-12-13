@@ -179,8 +179,8 @@ html,body{height:100%;height:100dvh}
 <style id="hud-reserve-invisible-spacer">
 /* Add a small invisible spacer above the first reserve value to move the four-row stack down. */
 #hud .reserveCell{
-  grid-template-rows:3px repeat(4,minmax(0,1fr))!important;
-  row-gap:1px!important;
+  grid-template-rows:1px repeat(4,minmax(0,1fr))!important;
+  row-gap:3px!important;
   padding-bottom:12px!important;
 }
 #hud .reserveCell::before{
@@ -188,7 +188,7 @@ html,body{height:100%;height:100dvh}
   display:block;
   grid-column:1;
   grid-row:1;
-  height:3px;
+  height:1px;
   visibility:hidden;
 }
 #hud .reserveCell div b{position:relative;top:1px!important}
