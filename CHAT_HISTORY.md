@@ -375,3 +375,11 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - Game-code commit: `00b89b73a03f8befa952e1efe4a1b3122cc2264f` (`Tighten rifle and pistol aiming tolerance`).
 - All inline JavaScript script blocks compiled successfully before commit. No browser gameplay test or deployment verification has yet been performed.
 - Next: verify the Pages deployment, then assess whether rifle/pistol shots now require more accurate aim. If the adjustment is too strict or still too broad, tune only this spread value in a separate commit.
+
+
+## 2026-12-13 — Level-specific procedural floor colours
+
+- User approved subtle floor colour variations without adding floor textures.
+- Updated only the procedural floor palette in `draw()`: Level 1 Blood Brick uses muted reddish-brown; Levels 3–4 metal use cool neutral grey; Levels 2 and 5 Damp Rock use muted sandy brown. The existing world-space grain, mottling, flecks, perspective sampling, and lighting remain; fleck colour now follows the palette.
+- No image assets, floor geometry, texture loading, or rendering resolution changed. The same floor sample loops and operations remain, so this adds no texture fetches or additional sampling loops.
+- Game-code commit: `6ecd57394836a2cc825c547461a3638785992785` (`Give each level a matching floor colour`). Inline JavaScript syntax validation passed. No browser visual test or Pages deployment confirmation yet.
