@@ -580,3 +580,10 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Restored the earlier reserve-panel layout: four equal value rows with no added row gap, plus the 4px invisible leading spacer that moves the stack down.
 - Kept the existing 1px value offset and 12px bottom padding. Removed only the later 3px row-gap override; no other HUD elements or gameplay code changed.
 - No browser visual test or GitHub Pages deployment verification was performed.
+
+
+## 2026-12-13 — Four-pixel reserve-ammo row spacing trial
+
+- Added a 4px grid row gap between the reserve-ammo rows to make spacing even across BULL, SHEL, ROKT and CELL.
+- Retained the existing 4px invisible leading spacer and 1px value offset. No other HUD elements or gameplay logic changed.
+- No browser visual test or GitHub Pages deployment verification was performed.
