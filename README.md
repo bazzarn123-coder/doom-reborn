@@ -767,3 +767,9 @@ Reserve-ammo row spacing was restored to the earlier four-row layout, retaining 
 
 - Restored the original 4px invisible spacer above the first reserve value and added a separate 4px invisible spacer above it. Preserved the 4px gaps between values and existing number offset.
 - No browser visual test or GitHub Pages deployment verification was performed.
+
+
+### 2026-12-13 — Preserve reserve value gaps with explicit tracks
+
+- Kept the two invisible 4px leading lines that place the reserve values at the desired vertical position. Replaced the general row gap with explicit 4px spacer tracks between the four value rows so the values remain separated without changing the leading offset.
+- No browser visual test or GitHub Pages deployment verification was performed.
