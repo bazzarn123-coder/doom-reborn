@@ -176,9 +176,10 @@ html,body{height:100%;height:100dvh}
 </style>
 
 
-<style id="hud-reserve-values-five-pixel">
-/* Trial: move only the four live reserve-ammo numbers down by five pixels. */
-#hud .reserveCell div b{position:relative;top:5px!important}
+<style id="hud-reserve-values-padding-trial">
+/* Restore the previous 1px number offset; lower the reserve values by reducing space beneath the rows. */
+#hud .reserveCell div b{position:relative;top:1px!important}
+#hud .reserveCell{padding-bottom:8px!important}
 </style>
 </head>
 <body>
