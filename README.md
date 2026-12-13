@@ -554,3 +554,13 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - The DDA ray traversal, wall texture sampling, wall shading, maps, enemies, weapons and progression were not changed. The minimum ray-distance/render-height clamp remains untouched.
 
 **Next:** Verify the Pages deployment, then assess the close-wall approach in-game. If the player clearance improves movement but the visual distortion remains, consider a separate minimum ray-distance clamp as the next isolated experiment.
+
+
+### 2026-12-13 — Increase player wall clearance
+
+- User reported that the first 0.2-map-unit clearance trial improved close-wall appearance substantially, but wall bricks still appeared roughly twice as wide at closest approach.
+- Increased only the player collision radius from 0.2 to 0.3 map units. The eight-point clearance sampling and movement logic are otherwise unchanged.
+- Game-code commit: `e3cebe3c4ab0133b220db7b83a9fcfdf2bb9174e` (`Increase player wall clearance to 0.3`).
+- Inline JavaScript syntax validation passed. No browser playtest or deployment verification has yet been performed for this increment.
+
+**Next:** Deploy and let the user assess whether the increased stand-off distance removes the remaining close-wall brick-width distortion. Continue with small isolated increments if needed.
