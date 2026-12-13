@@ -334,3 +334,13 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - Canvas 2D does not expose WebGL-style `REPEAT` or mipmap controls; this renderer uses `drawImage`, so explicit wrap/mipmap settings are not applicable. The horizontal sampling is now clamped to a valid source pixel and smoothing is disabled.
 - Source commit: `d0672fb97a466d2f44f98abd834ccdd5a5b3dc7e`. Only `index.html` was changed in the game-code commit.
 - Validation: all inline JavaScript compiled successfully with `new Function`. No live browser or gameplay test has yet confirmed the visible seam is gone. The per-column raycast increases wall-ray work from roughly half the screen width to the full width; monitor performance during gameplay.
+
+
+## 2026-12-13 — Exact grid traversal for wall rays
+
+- User described vertical wall joins appearing/disappearing during slow movement and identified approximate wall-hit / texture-coordinate sampling as a likely cause. User is separately investigating close-wall movement distortion; that behaviour is explicitly out of scope for this change.
+- Re-inspected the current source and found that `cast(a)` did not traverse grid boundaries. It advanced the ray in fixed 0.025-unit increments, then inferred the wall side from the sampled point's position within the tile. This produced approximate hit coordinates and could select the wrong face near a corner.
+- Replaced only `cast(a)` with grid-based DDA traversal. The ray now advances to the next exact X or Y grid boundary, identifies the entered wall cell and face, and calculates the hit point from the ray parameter. The existing wall renderer continues to derive its horizontal texture coordinate from that hit point. No player movement/collision, texture assignments, shading, sprites, or gameplay logic was changed.
+- Game-code commit: `7e5296d4440c938775b0fdb61096e4e03b7ec561` (`Use exact grid traversal for wall ray hits`). Only `index.html` changed.
+- Validation: inline JavaScript compiled successfully with `new Function`. No browser gameplay or live GitHub Pages deployment test has been performed. The user will inspect the deployed result when notified after deployment verification.
+- Next: verify deployment before asking the user to test. If seams persist, inspect UV orientation/continuity and the source texture's actual edge pixels. Keep the user's separate close-wall distortion investigation isolated.
