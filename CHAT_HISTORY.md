@@ -515,3 +515,11 @@ User clarified that the reserve value visually beside BULL should sit at the SHE
 - No gameplay or layout changes.
 - Game source commit: d4b9ca74c8d79b43de797efd67cb98defe3d885a.
 - No browser visual test or live deployment verification has been performed.
+
+
+## 2026-12-13 — Undo HUD reserve number displacement
+
+- Removed the `hud-one-row-readout-drop` CSS trial, which applied a 14px downward offset and vertical scaling to the health, weapon-slot, and reserve-ammo figures. This restores their earlier positioning instead of attempting another adjustment.
+- Left other HUD styling, layout, and game logic unchanged.
+- Game source commit: 6edda9a7436131f697826aa03c007f152f21b881.
+- No browser visual test or live deployment verification has been performed.
