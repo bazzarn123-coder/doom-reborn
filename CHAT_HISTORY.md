@@ -356,3 +356,13 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - README update commit: `21b02b78b8249a3630691c4fb99bbe7fc9e8c342`.
 
 **Next:** Verify GitHub Pages deployment, then let the user assess wall approach distance. If close-up visual distortion remains after the clearance change, evaluate a minimum ray-distance clamp as a separate commit.
+
+
+## 2026-12-13 — Increase player wall clearance after first trial
+
+- User confirmed the 0.2-map-unit collision clearance improved close-wall appearance substantially, but bricks still appeared about twice their normal width when approaching walls closely.
+- Increased only the collision radius constant from 0.2 to 0.3 map units. The same eight surrounding sample points remain in use; no raycasting or rendering changes were made.
+- Game-code commit: `e3cebe3c4ab0133b220db7b83a9fcfdf2bb9174e` (`Increase player wall clearance to 0.3`).
+- Inline JavaScript syntax validation passed. No browser playtest or deployment verification yet.
+- Continue the user's requested trial-and-error process in small increments, preserving the confirmed seamless wall joins.
+- README documentation commit: `dc857a3109e4ce935f32fa9b8bf3bb86c10b6515`.
