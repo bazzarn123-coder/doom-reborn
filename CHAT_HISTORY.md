@@ -762,3 +762,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Before asking the user to test a change, verify the relevant commit's deployment status and confirm that the deployment completed successfully. Do not repeatedly ask the user to refresh or test while deployment or the underlying issue remains unverified.
 - Avoid asking the user to perform work that can be done directly through the connected GitHub repository tools. Check the project history and current source first.
 - This is a standing workflow requirement for future DOOM: REBORN work.
+
+
+## 2026-12-13 — Fix reserve-ammo values using repository screenshot
+
+- Retrieved and inspected the newly uploaded `Screenshot_2027.jpg` directly from the repository. It showed the four live reserve values (40, 8, 0, 0) crowded vertically in the far-right HUD column.
+- Confirmed the prior `clamp(24px,2.8vw,46px)` rule was still present in `index.html`; the earlier attempted smaller-size update had not been committed.
+- Replaced that rule with `clamp(12px,1.5vw,18px)`, line-height 1, zero letter-spacing, and no transform. The four reserve rows, their order, the printed BULL/SHEL/ROKT/CELL artwork labels, and gameplay logic remain unchanged.
+- Source commit: a318286c01a45c14e7d46559191a69a983aa0223.
+- Deployment and live rendering have not yet been verified. Do not ask the user to test until deployment completion has been checked.
