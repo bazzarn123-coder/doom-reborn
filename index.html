@@ -1400,3 +1400,36 @@ requestAnimationFrame(frame);
 #hud .reserveCell div:nth-of-type(3){grid-row:6!important;margin:0!important}
 #hud .reserveCell div:nth-of-type(4){grid-row:7!important;margin:0!important}
 </style>
+
+<style id="hud-reserve-final-fit">
+/* Keep the three requested 4px separators, while giving each red value enough vertical room. */
+#hud .reserveCell{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:4px minmax(0,1fr) 4px minmax(0,1fr) 4px minmax(0,1fr) minmax(0,1fr)!important;
+  align-content:stretch!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  row-gap:0!important;
+  padding:4px 8px!important;
+  overflow:hidden!important;
+}
+#hud .reserveCell::before{display:none!important}
+#hud .reserveCell::after{
+  content:""!important;
+  display:block!important;
+  grid-column:1!important;
+  grid-row:1!important;
+  height:4px!important;
+  visibility:hidden!important;
+}
+#hud .reserveCell div:nth-of-type(1){grid-row:2!important}
+#hud .reserveCell div:nth-of-type(2){grid-row:4!important}
+#hud .reserveCell div:nth-of-type(3){grid-row:6!important}
+#hud .reserveCell div:nth-of-type(4){grid-row:7!important}
+#hud .reserveCell div{min-height:0!important;overflow:visible!important}
+#hud .reserveCell div b{position:relative!important;top:1px!important;line-height:.82!important;transform:scaleY(.88)!important}
+@media(pointer:coarse),(max-width:1000px){
+  #hud .reserveCell{padding:4px 6px!important}
+}
+</style>
