@@ -612,3 +612,8 @@ User said the five-pixel top offset made the four reserve values disappear and s
 
 - Retained both invisible 4px leading lines and explicitly assigned the four reserve values to separate grid rows, with a 4px track between each value. Removed the general grid row gap to prevent it affecting the leading spacer rows.
 - No browser visual test or GitHub Pages deployment verification was performed.
+
+
+## 2026-12-13 — Add invisible separators below reserve values
+
+- Kept both leading invisible 4px lines and added a 4px invisible margin below each of the first three reserve values (40, 8, and the first zero). The final zero remains the last row. No browser visual test or GitHub Pages deployment verification was performed.
