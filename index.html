@@ -1328,3 +1328,25 @@ requestAnimationFrame(frame);
   #hud .reserveCell{padding:10px 8px!important}
 }
 </style>
+
+
+<style id="hud-vertical-text-fit">
+/* Keep the existing type size, but reduce the rendered text height so it sits
+   fully inside the status-bar panels instead of touching or crossing edges. */
+#hud .doomCell>b,
+#hud .weaponSlots b,
+#hud .reserveCell div b{
+  line-height:.82!important;
+  transform:scaleY(.88);
+  transform-origin:center center;
+}
+#hud .doomCell,
+#hud .armsCell,
+#hud .reserveCell div{
+  overflow:hidden!important;
+}
+#hud .reserveCell{
+  padding-top:12px!important;
+  padding-bottom:12px!important;
+}
+</style>
