@@ -405,3 +405,17 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - No browser audio test or GitHub Pages deployment verification has been performed. The perceived sound quality, audibility, and trigger distance still need user playtesting.
 
 **Next:** Playtest the groan cue and the new rifle/pistol centreline hit detection after deployment. Adjust either independently if needed.
+
+
+## 2026-12-13 — User approved and implemented the classic DOOM-style bottom HUD
+
+User approved proceeding with the assistant's recommended design and left the visual implementation to the assistant, saying the original-style appearance would be excellent.
+
+- Inspected the current `README.md`, `CHAT_HISTORY.md` and `index.html` before changing the project.
+- Replaced the top HUD with a bottom industrial status panel and arranged the existing status values around a central marine portrait.
+- Added an original procedural pixel-art face on a dedicated 64 × 64 canvas. Its expression changes during damage flashes and becomes more strained at low health. This avoids needing the user to provide or upload a sprite file.
+- Raised the first-person weapon above the panel. Adjusted landscape-mobile joystick/action-control positions to make room for the bottom HUD; portrait mode retains the existing rotate prompt and hides the HUD.
+- Preserved existing stat element IDs and gameplay update logic.
+- Game source commit: `ac3e7a02a66ad86ea87c2033b309e3b38f95059d`.
+- Inline JavaScript syntax compilation passed. No live browser visual/playability check has been performed, and GitHub Pages deployment is not yet confirmed.
+- Next: user should inspect the bottom HUD on desktop and landscape mobile, including the damage expressions and control/weapon clearance. Fix only any specific visual/layout issue reported.
