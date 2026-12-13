@@ -517,3 +517,11 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - The user is testing Level 2, which uses the Damp Rock texture set. The change applies to all levels, not just Level 1 or Level 2.
 - Commit: `0bdd9fe9d699aaa26d5cfc0239ecd0b8f578cf15`; only `index.html` changed in that commit. No uploaded image files were modified.
 - No live browser verification yet. Await the user's Level 2 result after GitHub Pages deployment. Keep the experiment isolated and revert only this commit if it causes a regression.
+
+
+## 2026-12-13 — Restrict mirrored wall tiles to Blood Brick
+
+- User playtested the mirrored-tile experiment in Level 2 and confirmed it had deployed. Alternating original/mirrored Damp Rock tiles made some rock formations look unnaturally skinny and upright; the visible joins/seams remained.
+- Restricted mirrored-tile selection in the shared renderer to Level 1 (Blood Brick). Levels 2–5 now use their original unmirrored wall images. The in-memory mirrored canvases remain available for the Level 1 brick experiment.
+- Game-code commit: `638199e67dbae7ba5bb51dc8330a71cf4b767633`. Only the texture-selection condition in `index.html` changed.
+- Status: the Level 2 distortion is addressed in source; live deployment/playtest of this follow-up commit is pending. The wall seam problem remains open and unresolved. Next investigation should inspect source image edge pixels and renderer sampling rather than apply another speculative visual tweak.
