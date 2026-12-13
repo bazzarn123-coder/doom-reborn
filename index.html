@@ -169,7 +169,10 @@ html,body{height:100%;height:100dvh}
  #hud .armorCell{grid-column:4!important}
  #hud .reserveCell{grid-column:5!important}
 }
-#hud .reserveCell b{position:relative;top:3px!important}
+/* Tiny downward nudge for the three readout groups marked in the reference screenshot. */
+#hud .healthCell>b,
+#hud .armsCell .weaponSlots b,
+#hud .reserveCell div b{position:relative;top:2px!important}
 </style>
 </head>
 <body>
