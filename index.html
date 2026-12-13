@@ -1401,6 +1401,27 @@ requestAnimationFrame(frame);
 #hud .reserveCell div:nth-of-type(4){grid-row:7!important;margin:0!important}
 </style>
 
+<style id="hud-reserve-number-row-alignment">
+/* Align each live reserve value to the centre of its matching printed artwork row. */
+#hud .reserveCell{
+  grid-template-rows:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  padding:0 8px!important;
+}
+#hud .reserveCell::after{display:none!important}
+#hud .reserveCell div:nth-of-type(1),
+#hud .reserveCell div:nth-of-type(2),
+#hud .reserveCell div:nth-of-type(3),
+#hud .reserveCell div:nth-of-type(4){
+  grid-row:auto!important;
+  align-self:center!important;
+  margin:0!important;
+}
+@media(pointer:coarse),(max-width:1000px){
+  #hud .reserveCell{padding:0 6px!important}
+}
+</style>
+
 <style id="hud-reserve-final-fit">
 /* Keep the three requested 4px separators, while giving each red value enough vertical room. */
 #hud .reserveCell{
