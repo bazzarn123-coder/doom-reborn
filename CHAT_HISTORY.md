@@ -460,3 +460,13 @@ User identified the current HUD spacing in the repository screenshot and asked f
 - Preserved the HUD's existing five readout columns, stone appearance, red numbers, contents, portrait treatment, and joystick/action-control positions.
 - Game source commit: `b4f0a4158d92ecf6443ffd544cb808f9bdda122b`.
 - No browser or device visual test has been performed. The user should inspect the deployed landscape-mobile HUD and confirm the outside gaps and internal section spacing, especially clearance from both joysticks.
+
+
+## 2026-12-13 — Final HUD reserve-number alignment and health check
+
+- Inspected `Screenshot_close.jpg`: overall HUD spacing is close; the four reserve-ammunition numbers on the far right need a slight downward shift.
+- Added a 3px downward relative offset to those numeric values only. Labels and all other HUD elements remain unchanged.
+- Game source commit: `ebf463446475b5b3f5a92c7839829ee03f82d189`.
+- Investigated the reported Level 1-to-Level 2 health drop. The transition calls `resupplyForNextLevel()` (ammo and shells only), then `loadLevelTwo()`; that loader does not set `player.hp`. Health persists between levels. `reset()` only sets health to 100 for a new game. Health otherwise changes through combat damage or health pickups.
+- No gameplay health change was made because the inspected transition contains no health reset to correct. Need a check of the displayed health immediately before entering the exit and immediately after Level 2 becomes playable to distinguish damage immediately before the exit from a display/timing issue.
+- No browser/device test or deployment confirmation performed.
