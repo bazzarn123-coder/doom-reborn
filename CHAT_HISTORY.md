@@ -753,3 +753,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Kept all four reserve rows, their grid positions, printed artwork labels, values, and gameplay logic unchanged.
 - Source commit: 5094cf8c045756245e583ed6c0872dd81ee23adb.
 - No browser/device visual test or deployment verification has been performed.
+
+
+## 2026-12-13 — Repository-first check requirement (important workflow rule)
+
+- Before asking the user to upload, re-send, describe, or identify any screenshot or project asset, inspect the repository contents and search for the exact filename they provided. Screenshots and assets may already be committed; retrieve and inspect them directly from the repository.
+- Do not claim a screenshot is missing or unavailable until the repository has been checked. If a file exists, fetch it and inspect it rather than asking the user to provide it again.
+- Before asking the user to test a change, verify the relevant commit's deployment status and confirm that the deployment completed successfully. Do not repeatedly ask the user to refresh or test while deployment or the underlying issue remains unverified.
+- Avoid asking the user to perform work that can be done directly through the connected GitHub repository tools. Check the project history and current source first.
+- This is a standing workflow requirement for future DOOM: REBORN work.
