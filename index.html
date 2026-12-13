@@ -1487,34 +1487,3 @@ requestAnimationFrame(frame);
 </style>
 
 
-<style id="hud-reserve-label-legibility">
-/* Enlarge the live reserve labels slightly over the matching printed artwork.
-   The value grid, row centres, panel size, and red-number positions stay fixed. */
-#hud .reserveCell div{
-  justify-content:space-between!important;
-  align-items:center!important;
-}
-#hud .reserveCell div span{
-  display:block!important;
-  flex:0 1 48%!important;
-  min-width:0!important;
-  overflow:visible!important;
-  text-align:left!important;
-  white-space:nowrap!important;
-  font-family:monospace!important;
-  font-size:clamp(12px,1.15vw,15px)!important;
-  font-weight:900!important;
-  letter-spacing:.35px!important;
-  line-height:1!important;
-  color:#e0dfd8!important;
-  -webkit-text-stroke:.45px #aeb0ad;
-  paint-order:stroke fill;
-  text-shadow:0 0 3px #747777,1px 1px 1px #222!important;
-}
-@media(pointer:coarse),(max-width:1000px){
-  #hud .reserveCell div span{
-    font-size:clamp(12px,1.2vw,15px)!important;
-    letter-spacing:.25px!important;
-  }
-}
-</style>
