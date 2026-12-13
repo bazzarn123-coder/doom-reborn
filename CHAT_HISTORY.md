@@ -771,3 +771,10 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Replaced that rule with `clamp(12px,1.5vw,18px)`, line-height 1, zero letter-spacing, and no transform. The four reserve rows, their order, the printed BULL/SHEL/ROKT/CELL artwork labels, and gameplay logic remain unchanged.
 - Source commit: a318286c01a45c14e7d46559191a69a983aa0223.
 - Deployment and live rendering have not yet been verified. Do not ask the user to test until deployment completion has been checked.
+
+## 2026-12-13 — Correct reserve-ammo row spacing
+- Identified why the previous size-only fix was insufficient: multiple appended HUD calibration styles conflicted, and the final artwork alignment rule left reserve rows with zero row gap.
+- Added one final authoritative reserve-readout rule after the legacy overrides: four equal rows, a 3px row gap, compact 12–16px red values, and preserved hidden duplicate labels so the printed artwork labels remain the only labels.
+- Preserved gameplay values and logic; this is a CSS-only HUD change.
+- Source commit: 7835f0d5201328b9d9ace57c42a619b893f2f870.
+- Deployment must be verified before asking the user to test. No browser visual test has been performed.
