@@ -1023,3 +1023,9 @@ requestAnimationFrame(frame);
 }
 @media(orientation:portrait) and (max-width:1000px){#hud{visibility:hidden!important}}
 </style>
+<style id="hud-final-fixes">
+/* These rules intentionally follow the legacy sprite stylesheet. */
+#hud{width:min(760px,86vw)!important;grid-template-columns:1fr 1fr 1fr 1fr 1.1fr!important;background-position:center var(--face-frame-position,0%)!important}
+#hud .ammoCell{grid-column:1!important}#hud .healthCell{grid-column:2!important}#hud .armsCell{grid-column:3!important}#hud .armorCell{grid-column:4!important}#hud .reserveCell{grid-column:5!important}
+@media(pointer:coarse),(max-width:1000px){#hud{width:min(760px,86vw)!important;grid-template-columns:1fr 1fr 1fr 1fr 1.1fr!important}}
+</style>
