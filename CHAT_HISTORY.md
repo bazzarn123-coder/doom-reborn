@@ -574,3 +574,9 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Added a final, narrowly scoped reserve-panel override after the later HUD styles: a 3px row gap with the existing 1px invisible leading spacer retained. This is intended to preserve the current downward position while making the requested gaps effective.
 - No other HUD elements or gameplay code were changed.
 - No browser visual test or live deployment verification was performed; awaiting the user's visual check.
+
+## 2026-12-13 — Restore reserve-ammo row spacing
+
+- Restored the earlier reserve-panel layout: four equal value rows with no added row gap, plus the 4px invisible leading spacer that moves the stack down.
+- Kept the existing 1px value offset and 12px bottom padding. Removed only the later 3px row-gap override; no other HUD elements or gameplay code changed.
+- No browser visual test or GitHub Pages deployment verification was performed.
