@@ -860,8 +860,8 @@ function reset(startLevel=1){
  if(startLevel>1){const loaders=[null,null,loadLevelTwo,loadLevelThree,loadLevelFour,loadLevelFive];loaders[startLevel]?.();}
 }
 function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
-document.getElementById('start').onclick=()=>reset();
-document.querySelectorAll('.levelButtons button').forEach(button=>button.addEventListener('click',()=>reset(Number(button.dataset.level))));
+document.getElementById('start').onclick=()=>{audioReady();reset()};
+document.querySelectorAll('.levelButtons button').forEach(button=>button.addEventListener('click',()=>{audioReady();reset(Number(button.dataset.level))}));
 const mapToggle=document.getElementById('mapToggle');mapToggle.addEventListener('click',()=>{mapVisible=!mapVisible;mapToggle.textContent='MAP: '+(mapVisible?'ON':'OFF')});
 const soundToggle=document.getElementById('soundToggle');
 soundToggle.addEventListener('click',()=>{soundEnabled=!soundEnabled;soundToggle.textContent='SOUND: '+(soundEnabled?'ON':'OFF');if(soundEnabled){audioReady();sfx(620,.1,'triangle',.03,100)}});
@@ -902,7 +902,7 @@ if(exitD<1.6){if(levelNumber===5&&!wardenKey){document.getElementById('help').te
 document.getElementById('help').textContent='NO SWITCH IN REACH · WALK OVER KEYCARDS TO COLLECT THEM';
 }
 
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&running){running=false;document.getElementById('panel').innerHTML='<h1>PAUSED</h1><p>Click below to return to the facility.</p><button id="resume">RESUME</button>';document.getElementById('overlay').style.display='grid';document.getElementById('resume').onclick=()=>{document.getElementById('overlay').style.display='none';running=true;last=performance.now();canvas.requestPointerLock?.()}}});
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&running){running=false;document.getElementById('panel').innerHTML='<h1>PAUSED</h1><p>Click below to return to the facility.</p><button id="resume">RESUME</button>';document.getElementById('overlay').style.display='grid';document.getElementById('resume').onclick=()=>{audioReady();document.getElementById('overlay').style.display='none';running=true;last=performance.now();canvas.requestPointerLock?.()}}});
 requestAnimationFrame(frame);
 })();
 </script></body></html>
