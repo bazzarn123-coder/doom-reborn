@@ -564,3 +564,12 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Inline JavaScript syntax validation passed. No browser playtest or deployment verification has yet been performed for this increment.
 
 **Next:** Deploy and let the user assess whether the increased stand-off distance removes the remaining close-wall brick-width distortion. Continue with small isolated increments if needed.
+
+
+## 2026-12-13 — Tighten firearm aiming tolerance
+
+- User reported that rifle/pistol shots could hit demons when the aim was visibly beside them, and requested a modest tightening of the hit tolerance.
+- Changed only the non-shotgun angular spread in `shoot()` from 0.16 radians to 0.10 radians (about 9.2° to 5.7°). Shotgun spread remains 0.30 radians; damage, range, ray obstruction checks, enemy size, and all other combat logic are unchanged.
+- Game-code commit: `00b89b73a03f8befa952e1efe4a1b3122cc2264f` (`Tighten rifle and pistol aiming tolerance`).
+- All inline JavaScript script blocks compiled successfully before commit. No browser gameplay test or deployment verification has yet been performed.
+- Next: verify the Pages deployment, then assess whether rifle/pistol shots now require more accurate aim. If the adjustment is too strict or still too broad, tune only this spread value in a separate commit.
