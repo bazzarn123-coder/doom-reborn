@@ -1033,3 +1033,26 @@ requestAnimationFrame(frame);
 #hud .reserveCell{grid-column:5!important}
 @media(pointer:coarse),(max-width:1000px){#hud{width:min(760px,86vw)!important;grid-template-columns:1fr 1fr 1fr 1fr 1.1fr!important}}
 </style>
+
+
+<style id="hud-joystick-clearance">
+/* Compact the bottom status bar so it clears both mobile joystick zones. */
+#hud{
+  width:min(600px,62vw)!important;
+  height:88px!important;
+  min-height:88px!important;
+  padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;
+  gap:4px!important;
+}
+#hud .doomCell>span{font-size:clamp(9px,1vw,12px)!important}
+#hud .doomCell>b{font-size:clamp(23px,2.6vw,34px)!important}
+#hud .weaponSlots{max-width:64px!important;gap:2px!important}
+#hud .weaponSlots b{font-size:clamp(14px,1.5vw,19px)!important;padding:1px!important}
+#hud #weaponName{font-size:8px!important}
+@media(pointer:coarse),(max-width:1000px){
+  #hud{width:min(600px,62vw)!important;height:82px!important;min-height:82px!important}
+}
+@media(orientation:landscape) and (max-width:1000px){
+  #hud{width:min(600px,62vw)!important;height:82px!important;min-height:82px!important}
+}
+</style>
