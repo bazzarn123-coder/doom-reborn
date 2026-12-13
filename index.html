@@ -982,22 +982,6 @@ document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockEleme
 requestAnimationFrame(frame);
 })();
 </script>
-<style id="hud-one-row-readout-drop">
-/* One-row vertical alignment trial: move the live readout figures down by roughly one reserve row. */
-/* The reserve row spacing is about 14px at the current compact HUD height. */
-#hud .healthCell>b,
-#hud .armsCell .weaponSlots b,
-#hud .reserveCell div b{
-  position:relative!important;
-  top:14px!important;
-  transform:scaleY(.88)!important;
-}
-#hud .healthCell,
-#hud .armsCell,
-#hud .reserveCell,
-#hud .reserveCell div{overflow:visible!important}
-</style>
-
 </body></html>
 
 
