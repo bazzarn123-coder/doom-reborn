@@ -622,3 +622,7 @@ The GitHub Pages workflow is in `.github/workflows/pages.yml`. Pushes to the con
 - Updated the Start button, level-select buttons and Resume button handlers to call the existing `audioReady()` before entering/resuming gameplay. No enemy trigger distances, cooldowns, sound synthesis, volume levels, or gameplay behaviour were changed.
 - Game-code commit: `b655ef9396ae026dd51bf66a695efd18aa9b9dd4`.
 - The complete inline JavaScript passed syntax compilation. Actual browser audio playback and Pages deployment are not yet confirmed.
+
+
+### HUD refinement
+The bottom status bar uses a narrower centred layout on mobile landscape so the movement and aiming joysticks can sit to either side. Status values use a deep blood-red palette, with health, armour percentage, ammunition, shell count, numbered weapon slots and a compact central marine portrait. The MAP and SOUND toggles remain in their existing positions.
