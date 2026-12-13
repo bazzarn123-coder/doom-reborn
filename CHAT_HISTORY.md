@@ -617,3 +617,8 @@ User said the five-pixel top offset made the four reserve values disappear and s
 ## 2026-12-13 — Add invisible separators below reserve values
 
 - Kept both leading invisible 4px lines and added a 4px invisible margin below each of the first three reserve values (40, 8, and the first zero). The final zero remains the last row. No browser visual test or GitHub Pages deployment verification was performed.
+
+
+## 2026-12-13 — Place reserve invisible lines at requested rows
+
+- Configured exactly three 4px invisible lines: above 40, below 40, and below 8. Removed the second leading line and the line between the two zeros. No browser visual test or GitHub Pages deployment verification was performed.
