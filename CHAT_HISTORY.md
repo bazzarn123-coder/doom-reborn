@@ -594,3 +594,9 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Explicitly defined five reserve grid tracks: the invisible leading spacer and all four ammo-value rows. This prevents the final value from falling into an implicit row and makes the 4px row gap apply consistently.
 - Kept the existing 4px row gap and 1px value offset. No other HUD elements or gameplay code changed.
 - No browser visual test or GitHub Pages deployment verification was performed.
+
+
+## 2026-12-13 — Increase invisible reserve spacer to 6px
+
+- Increased only the invisible leading spacer above the first reserve value from 4px to 6px.
+- Preserved the 4px gaps between reserve values, the existing 1px value offset, and all other HUD styling. No browser visual test or GitHub Pages deployment verification was performed.
