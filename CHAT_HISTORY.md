@@ -622,3 +622,13 @@ User said the five-pixel top offset made the four reserve values disappear and s
 ## 2026-12-13 — Place reserve invisible lines at requested rows
 
 - Configured exactly three 4px invisible lines: above 40, below 40, and below 8. Removed the second leading line and the line between the two zeros. No browser visual test or GitHub Pages deployment verification was performed.
+
+
+
+## 2026-12-13 — Align reserve-ammo values with printed HUD rows
+
+- User reviewed `Screenshot_11111.jpg` and asked for the four reserve-ammo numbers to sit level with their corresponding printed labels. User explicitly asked to leave the ROKT/rocket row in place.
+- Added a final, narrowly scoped CSS override in `index.html` so the four live reserve values occupy four equal-height rows and are vertically centred against the existing BULL, SHEL, ROKT and CELL artwork. The ROKT row and its zero value remain present.
+- No labels, ammo values, gameplay logic, other HUD panels, or mobile controls were changed.
+- Game source commit: `7b0c1c1fa04778b47655cfbb8a2164078ab9d69e`.
+- No browser/device visual test or GitHub Pages deployment verification has been performed. User should inspect the updated HUD in-game and report whether the numbers now line up with the printed rows.
