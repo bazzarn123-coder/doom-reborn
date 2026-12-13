@@ -11,7 +11,7 @@ A browser-based retro first-person shooter prototype. The game currently runs fr
 - Shooting, ammunition, health, armour, pickups, and kill counter.
 - Yellow, red, and blue keycards with a three-switch progression puzzle.
 - Exit door unlocks after the blue switch is activated.
-- Classic bottom status-bar HUD with a central pixel-art marine portrait that changes expression on damage and at low health; health, armour, kills, ammunition, weapon, keycards and switches remain displayed. Sound toggle, automap, and mobile landscape prompt.
+- Classic bottom status-bar HUD with a central pixel-art marine portrait that changes expression on damage and at low health; health, armour, kills, ammunition, weapon, keycards and switches remain displayed. Reserve-ammo values are arranged in four rows aligned with the printed BULL/SHEL/ROKT/CELL artwork. Sound toggle, automap, and mobile landscape prompt.
 - Walls use the repository's uploaded repeating textures: Blood Brick (Level 1), Damp Rock (Levels 2 and 5), Light Metal (Level 3), and Dark Metal (Level 4). A mirrored-tile seam-reduction trial is currently awaiting the user's Level 2 playtest. Doors, switches and machinery retain their existing metal finishes. Level Four retains its darker lighting and heavy vignette.
 
 ## Art assets
