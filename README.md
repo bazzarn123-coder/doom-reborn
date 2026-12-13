@@ -732,3 +732,11 @@ HUD note: The temporary 14px downward readout offset was removed, restoring the 
 - Increased the reserve grid row gap from 1px to 3px. Reduced the invisible leading spacer from 3px to 1px so the combined spacer-plus-first-gap remains 4px, keeping the first value's starting position as close as possible.
 - Kept the 12px bottom padding and existing 1px number offset. No other HUD elements or gameplay code were changed.
 - No browser visual test or live deployment verification was performed; awaiting the user's visual check.
+
+
+### 2026-12-13 — Reserve-row gap cascade correction
+
+- Investigation found a later HUD artwork-alignment rule explicitly set the reserve panel's grid gap to 0px, overriding the earlier 1px and 3px spacing trials.
+- Added a final, narrowly scoped reserve-panel override after the later HUD styles: a 3px row gap with the existing 1px invisible leading spacer retained. This is intended to preserve the current downward position while making the requested gaps effective.
+- No other HUD elements or gameplay code were changed.
+- No browser visual test or live deployment verification was performed; awaiting the user's visual check.
