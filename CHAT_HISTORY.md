@@ -312,3 +312,15 @@ Validation: inline JavaScript syntax parsing passed. No browser visual verificat
 - First wall seam attempt committed as `d192172bc39f4ed5a5414b2d37aa85b14038b5bb`: stopped alternating between two different texture files and adjusted source cropping. User later confirmed visible seams remained.
 - Second wall sampling attempt committed as `9cb55e7` (full SHA not recorded in this chat); it changed sampling to wrap at the texture's right edge. User reported no apparent improvement.
 - The current mirrored-tile trial supersedes those unsuccessful seam attempts as the active experiment; do not assume it has worked until the user confirms.
+
+
+## 2026-12-13 — Disable mirrored rock tiles after Level 2 playtest
+
+- User confirmed the mirrored-tile change had deployed: Level 2 visibly alternated between original and horizontally mirrored Damp Rock tiles.
+- User reported that the alternating rock imagery looked poor, making some rock formations appear unnaturally skinny and upright. The experiment did not remove the visible seams at the joins.
+- User's preference is to retain the mirrored-tile idea for the Blood Brick texture, but remove it from the rock texture.
+- Changed only the shared wall-texture selection expression in `index.html`: mirrored variants are now selected only when `levelNumber===1` (Blood Brick). Levels 2–5 use their original, unmirrored texture images.
+- Game-code commit: `638199e67dbae7ba5bb51dc8330a71cf4b767633` (`Disable mirrored wall tiles outside Blood Brick level`). No other gameplay or renderer logic was changed.
+- The seam issue remains unresolved. User confirmed the seams are still visible; no new seam-fixing technique has been attempted in this change.
+- User playtested the previous mirrored version in Level 2 and confirmed deployment. The new restriction is committed but has not yet been confirmed in the live game.
+- Continue with one isolated change per commit. Investigate the actual texture edges and sampling before proposing another renderer adjustment.
