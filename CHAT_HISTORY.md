@@ -677,3 +677,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - No gameplay logic, other HUD panels, or controls were changed.
 - Game source commit: 57c06bb41d71b4d77d9d1eb94aa65cfa2d6adb10.
 - No browser/device visual test or GitHub Pages deployment verification has been performed; user should inspect the updated HUD.
+
+
+## 2026-12-13 — Make reserve-ammo 2px gaps override the final calibration
+
+- User reported that the prior 2px row-gap change produced no visible spacing.
+- Inspected the CSS cascade and found the later `hud-reserve-label-row-calibration` block reset `row-gap` to `0!important`, overriding the earlier rule.
+- Re-applied `row-gap:2px!important` in a final style block after all existing HUD calibration rules, so it takes precedence. No values, labels, artwork, or other HUD elements were changed.
+- Game source commit: e60c7496ef15c6897c1db5fc887a0dbb23fabd71.
+- No browser/device visual test or deployment verification has been performed.
