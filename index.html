@@ -532,7 +532,7 @@ for(let x=0;x<W;x+=2){
  const textureSets={1:wallTextures.brick,2:wallTextures.stone,3:wallTextures.lightMetal,4:wallTextures.darkMetal,5:wallTextures.stone};
  const textureSet=textureSets[levelNumber]||wallTextures.brick;
  const baseTexture=textureSet[0];
- const texture=((tileX+tileY)&1)&&baseTexture?baseTexture._mirrorCanvas:baseTexture;
+ const texture=levelNumber===1&&((tileX+tileY)&1)&&baseTexture?baseTexture._mirrorCanvas:baseTexture;
  const textureWidth=texture&&(texture.naturalWidth||texture.width);
  const textureHeight=texture&&(texture.naturalHeight||texture.height);
  const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;
