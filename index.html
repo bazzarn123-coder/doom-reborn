@@ -186,7 +186,7 @@ let audioCtx=null,soundEnabled=true,weaponKick=0,walkPhase=0,hitMarker=0,groanCo
 let activeWeapon='rifle',shells=8,shotsFired=0,shotgunFired=0,runStartedAt=0;const weaponOrder=['rifle','shotgun','pistol'];
 function audioReady(){if(!soundEnabled)return false;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();return true}catch(e){return false}}
 function sfx(freq=180,duration=.09,type='square',volume=.045,slide=0){if(!audioReady())return;const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.015)}
-function sound(name){if(!soundEnabled)return;if(name==='shotgun'){sfx(82,.22,'sawtooth',.12,-55);sfx(48,.18,'square',.07,-22)}else if(name==='pistol'){sfx(185,.075,'square',.065,-120)}else if(name==='shot'){sfx(125,.12,'sawtooth',.075,-85);sfx(62,.09,'square',.035,-25)}else if(name==='hit'){sfx(420,.055,'square',.025,-180)}else if(name==='kill'){sfx(190,.22,'sawtooth',.05,-145);sfx(78,.25,'triangle',.035,-35)}else if(name==='hurt'){sfx(105,.2,'sawtooth',.065,-55)}else if(name==='pickup'){sfx(520,.09,'triangle',.04,180);setTimeout(()=>sfx(760,.12,'triangle',.035,130),75)}else if(name==='switch'){sfx(240,.1,'square',.035,130);setTimeout(()=>sfx(480,.12,'triangle',.035,180),90)}else if(name==='unlock'){sfx(330,.16,'triangle',.04,190);setTimeout(()=>sfx(495,.18,'triangle',.04,220),130);setTimeout(()=>sfx(660,.24,'triangle',.04,260),270)}else if(name==='groan'){sfx(92,.62,'sawtooth',.025,-48);sfx(58,.58,'triangle',.018,-20)}}
+function sound(name){if(!soundEnabled)return;if(name==='shotgun'){sfx(82,.22,'sawtooth',.12,-55);sfx(48,.18,'square',.07,-22)}else if(name==='pistol'){sfx(185,.075,'square',.065,-120)}else if(name==='shot'){sfx(125,.12,'sawtooth',.075,-85);sfx(62,.09,'square',.035,-25)}else if(name==='hit'){sfx(420,.055,'square',.025,-180)}else if(name==='kill'){sfx(190,.22,'sawtooth',.05,-145);sfx(78,.25,'triangle',.035,-35)}else if(name==='hurt'){sfx(105,.2,'sawtooth',.065,-55)}else if(name==='pickup'){sfx(520,.09,'triangle',.04,180);setTimeout(()=>sfx(760,.12,'triangle',.035,130),75)}else if(name==='switch'){sfx(240,.1,'square',.035,130);setTimeout(()=>sfx(480,.12,'triangle',.035,180),90)}else if(name==='unlock'){sfx(330,.16,'triangle',.04,190);setTimeout(()=>sfx(495,.18,'triangle',.04,220),130);setTimeout(()=>sfx(660,.24,'triangle',.04,260),270)}}
 
 function resize(){W=canvas.width=Math.max(320,innerWidth);H=canvas.height=Math.max(240,innerHeight);zbuf=new Array(W)}
 addEventListener('resize',resize);resize();
@@ -628,7 +628,7 @@ for(let enemyIndex=0;enemyIndex<enemies.length;enemyIndex++){
   }
  }
 }
-if(demonAudible&&groanCooldown<=0){sound('groan');groanCooldown=3.1;}
+
 for(const p of pickups){if(p.taken||p.locked||Math.hypot(player.x-p.x,player.y-p.y)>.82)continue;p.taken=true;sound('pickup');if(p.type==='ammo'){player.ammo=Math.min(120,player.ammo+30);shells=Math.min(32,shells+6);document.getElementById('ammo').textContent=player.ammo;document.getElementById('reserveBullets').textContent=player.ammo;document.getElementById('shells').textContent=shells;}if(p.type==='health')player.hp=Math.min(100,player.hp+35);if(p.type==='armor')player.armor=Math.min(100,player.armor+35);if(p.type==='key'&&levelNumber!==5){player.cards[p.color]=true;document.getElementById('help').textContent=p.color.toUpperCase()+' KEYCARD COLLECTED · FIND THE '+p.color.toUpperCase()+' SWITCH';}if(p.type==='wardenkey'){wardenKey=true;doorOpen=true;sound('unlock');document.getElementById('help').textContent='WARDEN KEY COLLECTED · THE FINAL EXIT IS UNLOCKED';}}
 if(levelNumber===5){
  for(let i=projectiles.length-1;i>=0;i--){
@@ -1160,5 +1160,56 @@ requestAnimationFrame(frame);
     min-height:82px!important;
     grid-template-columns:15.2fr 29.5fr 11fr 11fr 18fr 26.3fr!important;
   }
+}
+</style>
+
+
+<style id="hud-final-spacing-fix">
+/* Keep the weapon selector inside its own narrow panel and clear the face artwork. */
+#hud{
+  grid-template-columns:15.2fr 29.5fr 11fr 11fr 18fr 26.3fr!important;
+}
+#hud .ammoCell{grid-column:1!important}
+#hud .healthCell{grid-column:2!important}
+#hud .armsCell{
+  grid-column:3!important;
+  left:0!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  gap:0!important;
+}
+#hud .armsCell>span,
+#hud .armsCell #weaponName{display:none!important}
+#hud .weaponSlots{
+  display:flex!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  gap:0!important;
+  justify-content:space-evenly!important;
+  overflow:hidden!important;
+}
+#hud .weaponSlots b{
+  flex:1 1 0!important;
+  min-width:0!important;
+  padding:0!important;
+  font-size:clamp(12px,1.35vw,17px)!important;
+  line-height:1!important;
+}
+#hud .armorCell{grid-column:5!important}
+#hud .reserveCell{grid-column:6!important}
+#hud .doomCell>span,
+#hud .reserveCell div span{display:none!important}
+#hud .doomCell>b{font-size:clamp(36px,4vw,54px)!important;line-height:1!important;letter-spacing:-2px!important}
+#hud .reserveCell{font-size:clamp(12px,1.15vw,17px)!important}
+#hud .reserveCell div b{font-size:clamp(15px,1.5vw,21px)!important}
+@media(pointer:coarse),(max-width:1000px){
+  #hud{
+    width:min(600px,62vw)!important;
+    height:82px!important;
+    min-height:82px!important;
+    grid-template-columns:15.2fr 29.5fr 11fr 11fr 18fr 26.3fr!important;
+  }
+  #hud .weaponSlots b{font-size:clamp(12px,1.35vw,17px)!important}
 }
 </style>
