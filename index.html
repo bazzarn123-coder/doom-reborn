@@ -521,7 +521,7 @@ for(let x=0;x<W;x+=2){
  zbuf[x]=dist;zbuf[x+1]=dist;
  const tileX=Math.floor(hit.x),tileY=Math.floor(hit.y);
  const variant=((tileX*17+tileY*31+levelNumber*7)&1);
- const textureSet=levelNumber===1?wallTextures.brick:levelNumber===2?wallTextures.stone:levelNumber===3?wallTextures.lightMetal:levelNumber===4?wallTextures.darkMetal:wallTextures.bloodBrick;
+ const textureSet=levelNumber===1?wallTextures.brick:levelNumber===2?wallTextures.stone:levelNumber===3?wallTextures.lightMetal:levelNumber===4?wallTextures.darkMetal:wallTextures.stone;
  const texture=textureSet[variant]||textureSet[0];
  const tex=((hit.side===0?hit.y:hit.x)%1+1)%1;
  if(texture&&texture.complete&&texture.naturalWidth){
