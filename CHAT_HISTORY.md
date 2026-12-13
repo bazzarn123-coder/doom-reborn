@@ -649,3 +649,13 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - At the start of each screenshot comparison, inspect the repository root and relevant folders for the named image (for example, `Screenshot_2027.jpg`), retrieve it from GitHub, and compare it directly with prior screenshots as needed.
 - Do not ask the user to re-upload an image that is already present in the repository. If a named file genuinely cannot be found or accessed, explain the specific limitation only after checking the repository.
 - For this comparison, retrieved `Screenshot_2027.jpg` from the repository root. The four reserve values appear substantially better aligned with BULL, SHEL, ROKT and CELL; ROKT remains in place.
+
+
+## 2026-12-13 — Reserve-ammo label readability adjustment
+
+- User observed that the red reserve-ammo values looked too tight relative to the small BULL/SHEL/ROKT/CELL lettering in the HUD artwork, and suggested enlarging the lettering.
+- Rechecked `Screenshot_2027.jpg` in the repository and inspected the actual HUD sprite sheet, `percentage .png`. The four printed labels are noticeably smaller than the overlaid red values.
+- Updated `index.html` with a final CSS override that makes the live BULL/SHEL/ROKT/CELL label text visible over the matching artwork at a slightly larger size (12–15px, depending on viewport), with heavier weight and subtle contrast treatment.
+- Kept the four-row grid, current reserve-number alignment, panel geometry, and rocket row unchanged. This is a label-legibility adjustment only.
+- Source commit: `4608cb0e9625aae99bf375a57b356db0456123ae`.
+- **Not yet verified:** no browser screenshot or mobile playtest has been performed after this CSS change. Inspect the reserve panel on the deployed game; check that the enlarged labels cover/replace the small printed lettering cleanly and do not crowd the red values.
