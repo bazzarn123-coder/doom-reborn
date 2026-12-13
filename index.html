@@ -1381,9 +1381,9 @@ requestAnimationFrame(frame);
 
 
 <style id="hud-reserve-four-pixel-row-gap">
-/* Keep the two leading invisible lines; add a 4px invisible separation below each of the first three values. */
+/* One 4px invisible line above 40, one below 40, and one below 8. */
 #hud .reserveCell{
-  grid-template-rows:4px 4px repeat(4,minmax(0,1fr))!important;
+  grid-template-rows:4px minmax(0,1fr) 4px minmax(0,1fr) 4px minmax(0,1fr) minmax(0,1fr)!important;
   row-gap:0!important;
 }
 #hud .reserveCell::after{
@@ -1394,14 +1394,9 @@ requestAnimationFrame(frame);
   height:4px;
   visibility:hidden;
 }
-#hud .reserveCell::before{
-  grid-column:1;
-  grid-row:2;
-  height:4px;
-  visibility:hidden;
-}
-#hud .reserveCell div:nth-of-type(1){grid-row:3!important;margin-bottom:4px!important}
-#hud .reserveCell div:nth-of-type(2){grid-row:4!important;margin-bottom:4px!important}
-#hud .reserveCell div:nth-of-type(3){grid-row:5!important;margin-bottom:4px!important}
-#hud .reserveCell div:nth-of-type(4){grid-row:6!important}
+#hud .reserveCell::before{display:none!important}
+#hud .reserveCell div:nth-of-type(1){grid-row:2!important;margin:0!important}
+#hud .reserveCell div:nth-of-type(2){grid-row:4!important;margin:0!important}
+#hud .reserveCell div:nth-of-type(3){grid-row:6!important;margin:0!important}
+#hud .reserveCell div:nth-of-type(4){grid-row:7!important;margin:0!important}
 </style>
