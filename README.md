@@ -785,3 +785,12 @@ Reserve-ammo row spacing was restored to the earlier four-row layout, retaining 
 
 - Set exactly one 4px invisible line above 40, one below 40, and one below 8. Removed the extra leading line and the separator previously placed between the two zeros. Kept the four reserve values in order.
 - No browser visual test or GitHub Pages deployment verification was performed.
+
+
+### 2026-12-13 — Reserve-ammo label readability adjustment
+
+- Revisited the reserve-ammo HUD after the user noted that the red numbers looked too large/tight relative to the small printed BULL/SHEL/ROKT/CELL labels.
+- Inspected the repository screenshot `Screenshot_2027.jpg` and the original HUD sprite sheet `percentage .png`. Added visible live label text over the artwork at a slightly larger, heavier size, with a subtle contrast treatment.
+- Preserved the calibrated four-row number positions, the rocket row, and all HUD panel dimensions.
+- Commit: `4608cb0e9625aae99bf375a57b356db0456123ae`.
+- Browser/mobile visual verification remains outstanding.
