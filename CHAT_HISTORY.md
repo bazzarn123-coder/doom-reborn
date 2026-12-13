@@ -668,3 +668,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - No other HUD panels, artwork, gameplay logic or controls were changed.
 - This restores the previous number-only overlay arrangement. No browser/device visual test or GitHub Pages deployment verification has been performed.
 - Source commit: 992278e646b7c548dece4809142a4dec13bc76fc.
+
+
+## 2026-12-13 — Add 2px gaps between reserve-ammo values
+
+- User confirmed the four red reserve values (40, 8, 0 and 0) were touching and requested a 2px gap between each value.
+- Added a final CSS override setting a 2px grid row gap in the reserve-ammo panel. This separates the four existing value rows without adding labels or changing their order, font size, artwork, or horizontal alignment.
+- No gameplay logic, other HUD panels, or controls were changed.
+- Game source commit: 57c06bb41d71b4d77d9d1eb94aa65cfa2d6adb10.
+- No browser/device visual test or GitHub Pages deployment verification has been performed; user should inspect the updated HUD.
