@@ -176,10 +176,21 @@ html,body{height:100%;height:100dvh}
 </style>
 
 
-<style id="hud-reserve-values-padding-trial">
-/* Restore the previous 1px number offset; lower the reserve values by reducing space beneath the rows. */
+<style id="hud-reserve-invisible-spacer">
+/* Add a small invisible spacer above the first reserve value to move the four-row stack down. */
+#hud .reserveCell{
+  grid-template-rows:4px repeat(4,minmax(0,1fr))!important;
+  padding-bottom:12px!important;
+}
+#hud .reserveCell::before{
+  content:"";
+  display:block;
+  grid-column:1;
+  grid-row:1;
+  height:4px;
+  visibility:hidden;
+}
 #hud .reserveCell div b{position:relative;top:1px!important}
-#hud .reserveCell{padding-bottom:8px!important}
 </style>
 </head>
 <body>
