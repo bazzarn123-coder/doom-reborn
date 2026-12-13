@@ -550,3 +550,11 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Replaced the bottom-padding trial with a 4px invisible grid spacer at the top of the reserve panel. The four reserve rows remain in their existing order and share the remaining panel height.
 - Restored the reserve panel bottom padding to 12px and kept the reserve-number offset at 1px. No other HUD elements or gameplay code were changed.
 - No browser visual test or live deployment verification was performed. Await the user's visual feedback before further adjustment.
+
+
+## 2026-12-13 — Reserve-ammo row spacing trial
+
+- User confirmed the 4px invisible spacer puts the first reserve value (40) in the correct vertical position, but the four values appear too tightly packed.
+- Added a 1px grid row gap between reserve rows and reduced the invisible spacer from 4px to 3px to compensate, preserving the first value's starting position as closely as the grid layout allows.
+- Kept the 12px bottom padding and existing 1px number offset. No other HUD elements or gameplay code were changed.
+- No browser visual test or live deployment verification was performed; awaiting the user's visual check.
