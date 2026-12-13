@@ -659,3 +659,12 @@ User said the five-pixel top offset made the four reserve values disappear and s
 - Kept the four-row grid, current reserve-number alignment, panel geometry, and rocket row unchanged. This is a label-legibility adjustment only.
 - Source commit: `4608cb0e9625aae99bf375a57b356db0456123ae`.
 - **Not yet verified:** no browser screenshot or mobile playtest has been performed after this CSS change. Inspect the reserve panel on the deployed game; check that the enlarged labels cover/replace the small printed lettering cleanly and do not crowd the red values.
+
+
+## 2026-12-13 — Remove unwanted reserve-ammo overlay labels
+
+- User clarified that the BULL, SHEL, ROKT and CELL labels must come only from the existing HUD sprite artwork. Do not add duplicate live text labels over the artwork.
+- Removed the most recent `hud-reserve-label-legibility` CSS block, which had re-enabled and enlarged the live HTML labels. The four live red values remain; their existing row positioning and sizing rules are otherwise unchanged.
+- No other HUD panels, artwork, gameplay logic or controls were changed.
+- This restores the previous number-only overlay arrangement. No browser/device visual test or GitHub Pages deployment verification has been performed.
+- Source commit: 992278e646b7c548dece4809142a4dec13bc76fc.
