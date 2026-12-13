@@ -761,3 +761,9 @@ Reserve-ammo row spacing was restored to the earlier four-row layout, retaining 
 
 - Increased only the invisible leading spacer above the first reserve value from 4px to 6px. Kept the 4px gaps between values and all other HUD styling unchanged.
 - No browser visual test or live deployment verification was performed; awaiting the user's visual check.
+
+
+### 2026-12-13 — Add a second invisible reserve spacer
+
+- Restored the original 4px invisible spacer above the first reserve value and added a separate 4px invisible spacer above it. Preserved the 4px gaps between values and existing number offset.
+- No browser visual test or GitHub Pages deployment verification was performed.
